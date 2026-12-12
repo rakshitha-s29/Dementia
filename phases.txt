@@ -1,0 +1,243 @@
+================================================================================
+SMRITICARE - PROJECT STATUS, ARCHITECTURE DECISIONS & REMAINING PHASES ROADMAP
+================================================================================
+Repository: https://github.com/rakshitha-s29/Dementia
+App Name:   SmritiCare (AI-Powered Cognitive Games & Memory Assistance App)
+Full Spec:  See master_prompt.txt in the repository root.
+
+--------------------------------------------------------------------------------
+1. CURRENT STATE & COMPLETED WORK (PHASE 1: FOUNDATION)
+--------------------------------------------------------------------------------
+Status: PHASE 1 COMPLETE & VERIFIED
+Toolchain Verified:
+- Flutter 3.50.3 (channel stable), Dart 3.14.3
+- Note on Flutter 3.50+: Material & Cupertino libraries were split out of
+  `package:flutter/material.dart` into `material_ui` and `cupertino_ui`.
+  Keep using `package:material_ui/material_ui.dart` and
+  `package:cupertino_ui/cupertino_ui.dart` (already configured in pubspec.yaml).
+
+Implemented in Phase 1:
+- Feature-based folder layout:
+  lib/
+    main.dart
+    app/ (app.dart, router.dart)
+    core/ (constants/, services/, theme/)
+    features/ (authentication/, patient/, caregiver/, healthcare/)
+    shared/ (models/, widgets/)
+- Design system (`AppColors`, `AppSpacing`, `AppTheme`) with warm cream/sage-teal
+  palette, >= 56dp patient touch targets, text-scale support, and high-contrast mode.
+- `SessionController` (`lib/core/services/session_controller.dart`) managing
+  preview role state, textScale, highContrast, and languageCode (`en`, `kn`).
+- Role-guarded `GoRouter` (`lib/app/router.dart`) isolating `/patient/*`,
+  `/caregiver`, and `/healthcare` routes per role.
+- Three role-based dashboard shells:
+  1. Patient Home (`PatientDashboardScreen`) with date/day/year header + all 8 tiles:
+     Memory Lane, My People, My Journal, Cognitive Games, Daily Schedule,
+     Reminders, Profile, Help & Emergency.
+  2. Caregiver Hub (`CaregiverDashboardScreen`) with 5 tabs:
+     Overview, Patients, Activities, Schedule, Safe Zone.
+  3. Healthcare Portal (`HealthcareDashboardScreen`) with 4 tabs:
+     Patients, Clinical, Reports, Visits + non-diagnostic scope notice.
+- Widget tests (`test/widget_test.dart`): 3/3 passing.
+- Web build (`flutter build web`) & Chrome debug run verified.
+
+--------------------------------------------------------------------------------
+2. KEY ARCHITECTURAL DECISIONS (DO NOT BREAK ACROSS DEVICES/MEMBERS)
+--------------------------------------------------------------------------------
+- Single Unified Flutter App: All 3 roles share 1 codebase and 1 Firebase backend.
+- State Management: `provider` (`ChangeNotifier`) for student maintainability.
+- Routing: `go_router` with centralized role redirect guard.
+- Offline Local Database (Chosen in Phase 1, to be wired in Phase 2/9):
+  **Drift (SQLite)** + Firestore offline persistence + `sync_outbox` table with
+  `idempotency_key` & `updated_at` to prevent duplicate records or data loss.
+- Non-Diagnostic Scope: Cognitive games & reports measure engagement and activity
+  performance ONLY. Never label scores as medical cognitive assessments or
+  claim AI diagnoses/treats/cures dementia.
+- Gemini Privacy Rule: Never send patient names, photos, journal entries, voice
+  recordings, medical reports, or GPS coordinates to Gemini. Apply clinician
+  difficulty caps locally and send only non-identifying structured game stats.
+- Secrets Hygiene: Never commit `google-services.json`, `GoogleServiceInfo.plist`,
+  `firebase_options.dart`, `.env`, or service-account keys (already in `.gitignore`).
+
+--------------------------------------------------------------------------------
+3. HOW TO RESUME ON ANOTHER DEVICE (ZERO MOMENTUM LOSS)
+--------------------------------------------------------------------------------
+1. Install Flutter SDK (3.50.3+ stable), Git, and Android Studio / Android SDK.
+2. Clone repository:
+     git clone https://github.com/rakshitha-s29/Dementia.git
+     cd Dementia
+3. Install dependencies & verify Phase 1 baseline:
+     flutter pub get
+     flutter analyze
+     flutter test
+4. Run on Chrome (quick UI check) or Android device/emulator:
+     flutter run -d chrome
+     flutter run
+5. Read `master_prompt.txt` and this `phases.txt` before starting the next phase.
+   Team branch rule:
+     - `main`: Protected integration branch (`main.dart`, `lib/app/`, `pubspec.yaml`).
+     - `feat/patient-module` (Member 1)
+     - `feat/caregiver-healthcare-geofence` (Member 2)
+     - `feat/games-ai-reports` (Member 3)
+
+--------------------------------------------------------------------------------
+4. REMAINING PHASES & DETAILED REQUIREMENTS (PHASES 2 - 10)
+--------------------------------------------------------------------------------
+
+[PHASE 2] AUTHENTICATION AND FIREBASE BACKEND (Shared Foundation)
+Target Packages: firebase_core, firebase_auth, cloud_firestore, firebase_storage,
+                 firebase_messaging, firebase_app_check, flutter_secure_storage
+Tasks:
+- Create Firebase project & configure Android (`flutterfire configure` locally;
+  keep `firebase_options.dart` and `google-services.json` out of Git or per-team setup).
+- Replace `RoleEntryScreen` preview switcher with real Firebase Authentication:
+  * Caregiver: Email & password registration + login; create & link patient profiles.
+  * Healthcare Professional: Separate healthcare login; access assigned patients only.
+  * Patient: Caregiver-assisted registration + accessible PIN-based assisted unlock
+    backed securely by Firebase session / encrypted token storage.
+- Implement core Firestore collections & Dart models (`lib/shared/models/`):
+  * users, patients, caregiverLinks, healthcareAssignments
+  * memoryAlbums, memories, familiarPeople, journalEntries
+  * schedules, reminders, cognitiveGames, gameSessions
+  * aiRecommendations, caregiverFeedback, safeZone, locationEvents
+  * doctors, appointments, medicalReports, notifications
+- Write & deploy role-based Firestore Security Rules and Firebase Storage Rules:
+  * Patient accesses only their own authorized records.
+  * Caregiver accesses only linked patients.
+  * Healthcare professional accesses only assigned patients.
+- Use ONLY dummy patient profiles & sample records during development/testing.
+
+[PHASE 3] PATIENT MODULE (Owner: Member 1)
+Target Packages: flutter_tts, image_picker, record, audioplayers, path_provider,
+                 cached_network_image, url_launcher
+Tasks:
+- Enhance Patient Dashboard accessibility (large buttons/icons, high contrast,
+  TTS audio read-aloud for cards/instructions, minimal clutter).
+- Build **Memory Lane** (`lib/features/memory_lane/`):
+  * Display caregiver-approved family photographs organized into albums.
+  * Stories, memories, important life events, familiar places/activities.
+  * Show person's name, relationship, short description, gentle non-pressuring prompts.
+- Build **My People** (`lib/features/my_people/`):
+  * Large one-person-at-a-time view with name, relationship, category.
+  * Tap photo to hear name & relationship (optional caregiver-recorded audio intro or TTS).
+- Build **My Journal** (`lib/features/my_journal/`):
+  * Chronological private messaging-style timeline (NOT a chat app).
+  * Text entries, photo attachments, voice note recording & playback.
+  * Permission-aware edit/delete.
+- Build **Daily Schedule & Reminders** (`lib/features/schedule/`, `lib/features/reminders/`):
+  * Current date/day/year display, daily activities, upcoming reminders.
+  * Audio reminders; acknowledge, postpone, or request assistance actions.
+  * Track completed and missed activities.
+- Build **Profile** & **Help and Emergency Contact** (one-tap call via `url_launcher`).
+
+[PHASE 4] COGNITIVE GAMES MODULE (Owner: Member 3)
+Tasks:
+- Build 3 accessible games under `lib/features/cognitive_games/`:
+  1. **Matching Cards** (`matching_cards/`): flip cards, find pairs, track attempts,
+     accuracy, completion time, multiple difficulty levels.
+  2. **Find the Difference** (`find_difference/`): two similar images, tap differences,
+     record correct/incorrect taps, scale difference count/complexity.
+  3. **Sequence and Remember** (`sequence_game/`): view sequence of everyday images/steps,
+     arrange in order, adjust sequence length/complexity, record performance.
+- Common requirements for all 3 games:
+  * Beginner, intermediate, and advanced difficulty levels.
+  * Simple instructions + optional audio/TTS instructions.
+  * Large interactive elements, NO stressful countdown timers.
+  * Option to stop / take a break / indicate tiredness.
+  * Caregiver-configurable daily activity limit enforcement.
+  * Persist score, accuracy, attempts, completion time, and session history.
+  * Explicit non-diagnostic framing (engagement only).
+
+[PHASE 5] CAREGIVER MODULE (Owner: Member 2)
+Tasks:
+- Build full Caregiver Dashboard (`lib/features/caregiver/`):
+  * **Patient Management**: add/edit patient profiles, link patient accounts,
+    manage caregiver-assisted patient PIN, view activity history.
+  * **Memory & People Curation**: add/edit/approve Memory Lane albums/photos and
+    My People profiles (with optional audio intros).
+  * **Activity Management**: assign cognitive games, set daily activity limits,
+    inspect game scores, accuracy, completion time, AI recommendations, submit
+    caregiver feedback, mark activities completed when appropriate.
+  * **Schedule Management**: create/edit/delete daily schedules & reminders;
+    view completed vs missed activities.
+  * **Notifications (FCM)**: receive missed-activity alerts, schedule updates,
+    and safe-zone alerts.
+
+[PHASE 6] HEALTHCARE MODULE (Owner: Member 2)
+Tasks:
+- Build full Healthcare Dashboard (`lib/features/healthcare/`):
+  * **Doctor Information**: doctor name, specialization, contact, hospital/clinic.
+  * **Assigned Patient Access**: view only authorized assigned patients; enter
+    structured clinical info, clinician-entered diagnosis & severity category,
+    and local difficulty restrictions for games.
+  * **Medical Reports** (`lib/features/medical_reports/`): upload & view PDF and
+    image reports organized by date; enforce caregiver/doctor permissions.
+  * **Appointments** (`lib/features/appointments/`): upcoming appointments,
+    appointment details, history, and reminders.
+  * **Emergency Contact**: display designated emergency contact + simple call action.
+
+[PHASE 7] AI PERSONALIZATION MODULE - GEMINI (Owner: Member 3)
+Target Packages: firebase_ai, firebase_app_check
+Tasks:
+- Enable Firebase App Check (Android Play Integrity) to protect Gemini calls.
+- Integrate Gemini via `firebase_ai` (`lib/features/ai_personalization/`):
+  * Analyze recent game performance, accuracy/time trends, preferences,
+    caregiver feedback, fatigue/break flags, and local clinician difficulty caps.
+  * STRICT PRIVACY GUARD: strip all PII (names, photos, journals, audio, reports,
+    location, identifiable diagnoses) before constructing the Gemini prompt.
+  * Require structured JSON response:
+    `recommendedActivityId`, `recommendedDifficulty`, `reason` (simple language),
+    `alternativeActivityId` (optional), `recommendBreak` (bool).
+  * Validate output against strict app allowlists of game IDs & difficulty levels
+    and apply local clinician restrictions.
+  * Ensure patient-specific personalization (different outputs per patient even
+    within the same clinician-entered severity category).
+  * Implement deterministic local fallback recommender when Gemini is offline
+    or returns invalid output.
+
+[PHASE 8] SAFE-ZONE MONITORING AND GEOFENCING (Owner: Member 2)
+Target Packages: geolocator, permission_handler, workmanager, flutter_local_notifications
+Tasks:
+- Phone-based geofencing only (no smartwatch or microcontroller):
+  * Caregiver sets safe-zone center coordinates and radius on their phone, and
+    toggles monitoring on/off.
+  * Obtain patient phone location with explicit consent & Android foreground/
+    background location permissions.
+  * Battery-conscious periodic comparison against safe-zone boundary.
+  * Record `locationEvents` and send FCM alert to caregiver on boundary exit.
+  * Display latest available patient location & monitoring status to caregiver.
+  * Document Android Doze/background execution limits and clearly state no
+    guaranteed real-time tracking or emergency-service reliability.
+
+[PHASE 9] REPORTING, ANALYTICS, OFFLINE SYNC & MULTILINGUAL (Members 1 & 3)
+Target Packages: drift, sqlite3_flutter_libs, connectivity_plus, fl_chart
+Tasks:
+- **Offline-First Sync (`Drift`)**:
+  * Cache patient profile, downloaded memories/people, games, and schedules offline.
+  * Queue offline game sessions and journal entries in local `sync_outbox`.
+  * Auto-sync on reconnection with conflict resolution, deduplication via
+    `idempotency_key`, and visible sync status indicator.
+- **Reporting & Analytics (`lib/features/reports/`)**:
+  * Daily & monthly engagement reports (games completed, game-wise scores,
+    accuracy, attempts, completion time, activity frequency, missed activities,
+    caregiver feedback).
+  * Comparisons: yesterday vs day before yesterday; current week vs previous week;
+    current month vs previous month with readable charts (`fl_chart`).
+  * Label strictly as engagement/activity tracking (NOT cognitive diagnosis).
+- **Accessibility & Multilingual Support**:
+  * Complete ARB localization for English (`en`), Kannada (`kn`), and extensible
+    additional languages; verify healthcare translation accuracy.
+  * Adjustable text size, high-contrast mode, audio/TTS instructions.
+
+[PHASE 10] INTEGRATION, TESTING & ANDROID RELEASE (All 3 Members)
+Tasks:
+- Unit, widget, and integration tests covering:
+  * All 3 user roles, auth flows, and Firestore/Storage permission isolation.
+  * Offline caching, outbox replay, and duplicate-prevention sync.
+  * Gemini structured JSON validation + fallback behavior.
+  * Geofence boundary detection & notifications.
+- Test on physical Android devices (verify background location, TTS, voice notes,
+  PDF/image uploads, and elderly usability).
+- Fix all issues, ensure `flutter analyze` and `flutter test` pass cleanly.
+- Build release/test Android APK (`flutter build apk --release`).
+- Future milestone after Android stability: iOS configuration & testing.

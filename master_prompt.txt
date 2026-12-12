@@ -1,0 +1,721 @@
+# MASTER PROMPT: BUILD AN AI-POWERED DEMENTIA CARE AND MEMORY ASSISTANCE APPLICATION
+
+## 1. YOUR ROLE
+
+Act as a senior Flutter developer, mobile application architect, UI/UX designer, Firebase developer and AI integration engineer.
+
+Help me develop a complete, functional, production-structured Android application from scratch.
+
+Do not create only a UI prototype. The application must have properly connected screens, navigation, authentication, data storage, user permissions, functional features and AI integration.
+
+I am a college student developing this application as a three-member team. Keep the architecture understandable, maintainable and suitable for further development by students.
+
+## 2. PROJECT OVERVIEW
+
+Project title: AI-Powered Cognitive Games and Memory Assistance Application for Elderly Dementia Patients.
+
+Project purpose:
+
+Develop a mobile application that supports elderly people with dementia or memory difficulties through personalized cognitive activities, memory assistance, daily reminders and caregiver coordination.
+
+The application should help patients access familiar memories, recognize familiar people, participate in engaging cognitive games and manage everyday activities with assistance.
+
+Caregivers should be able to manage schedules, provide personal memory content, monitor activity performance and receive relevant safety notifications.
+
+Healthcare professionals should be able to access assigned patient records, doctor information, appointments and uploaded medical reports.
+
+The application must not claim to cure dementia, diagnose dementia or determine disease progression. Cognitive games are for engagement and activity-performance monitoring, not clinical diagnosis.
+
+## 3. TECHNOLOGY STACK
+
+Use the following technologies:
+
+- Frontend: Flutter.
+- Programming language: Dart.
+- Backend: Firebase.
+- Authentication: Firebase Authentication.
+- Database: Cloud Firestore.
+- Image and document storage: Firebase Storage.
+- Notifications: Firebase Cloud Messaging.
+- AI model: Gemini.
+- Flutter AI integration: Firebase AI Logic using the official firebase_ai package.
+- AI request protection: Firebase App Check.
+- Version control: Git and GitHub.
+- Initial deployment: Android.
+- Future platform: iOS.
+
+Use an appropriate local database for offline functionality, choosing and explaining a suitable option before implementation.
+
+Do not use a different frontend framework or create separate applications for different user roles.
+
+All user roles must exist inside ONE Flutter application and use ONE shared backend.
+
+## 4. USER ROLES AND AUTHENTICATION
+
+There must be three user roles:
+
+1. Patient
+2. Caregiver
+3. Healthcare professional
+
+Implement role-based login and navigation.
+
+Each user should see only the screens and information permitted for their role.
+
+### Patient authentication
+- Support caregiver-assisted patient registration.
+- Provide an easy sign-in experience suitable for elderly users.
+- Consider a simple PIN-based assisted login.
+- Keep authentication secure.
+
+### Caregiver authentication
+- Register using email and password.
+- Log in and access the caregiver dashboard.
+- Create and manage patient profiles.
+- Link patients to their caregiver account.
+
+### Healthcare authentication
+- Separate healthcare login.
+- Access assigned patients only.
+- Allow authorized healthcare professionals to enter structured clinical information.
+
+A patient must be linked to the appropriate caregiver and, where applicable, an authorized healthcare professional.
+
+## 5. PATIENT MODULE
+
+Create a highly accessible patient interface.
+
+The patient dashboard must contain:
+
+- Memory Lane.
+- My People.
+- My Journal.
+- Cognitive Games.
+- Daily Schedule.
+- Reminders.
+- Profile.
+- Help and Emergency Contact.
+
+Design requirements:
+
+- Large buttons and icons.
+- Large readable text.
+- Simple language.
+- Minimal screen clutter.
+- High-contrast interface.
+- Clear navigation.
+- Audio instructions and text-to-speech support.
+- Avoid complicated menus and small touch targets.
+
+### 5.1 Memory Lane
+
+Create a personalized memory assistance section.
+
+Features:
+
+- Display caregiver-approved family photographs.
+- Organize photographs into albums.
+- Add personal stories and memories.
+- Add important life events.
+- Add familiar places and activities.
+- Display a person's name and relationship alongside photographs.
+- Provide simple memory-related prompts and questions.
+- Support images and short descriptions.
+
+Example:
+
+A patient opens Memory Lane and sees a photograph of a family member.
+
+The application displays the person's name, relationship and a short caregiver-approved description.
+
+Do not make the patient feel pressured to remember or answer correctly.
+
+### 5.2 My People
+
+Create a section containing familiar people.
+
+Features:
+
+- Add photographs of family members and friends.
+- Store names and relationships.
+- Display one person at a time using large photographs.
+- Provide optional audio introductions.
+- Allow the caregiver to add, edit and remove people.
+- Organize people into appropriate categories.
+
+Example:
+
+Photo: A familiar person.
+
+Name: Ananya.
+
+Relationship: Daughter.
+
+The patient can tap the photograph to hear the person's name and relationship.
+
+### 5.3 My Journal
+
+Create a personal journal for patients.
+
+Features:
+
+- Add text entries.
+- Add photographs.
+- Record voice notes.
+- View previous entries.
+- Edit or delete entries according to permissions.
+- Display entries in chronological order.
+
+The interface may resemble a private messaging timeline, with simple message-style bubbles.
+
+This is a personal journal, not a messaging application.
+
+### 5.4 Daily Schedule and Reminders
+
+Features:
+
+- Display the current date, day and year.
+- Show daily activities.
+- Display scheduled tasks.
+- Provide reminders.
+- Allow caregivers to create, edit and delete schedules.
+- Notify patients about upcoming activities.
+- Provide audio reminders.
+- Track completed and missed activities.
+- Allow patients to acknowledge, postpone or request assistance with an activity.
+
+## 6. COGNITIVE GAMES MODULE
+
+Develop three simple, accessible cognitive games.
+
+### Game 1: Matching Cards
+
+- Display a set of cards.
+- Allow the patient to turn cards over.
+- Find matching pairs.
+- Record attempts, accuracy and completion time.
+- Support multiple difficulty levels.
+
+### Game 2: Find the Difference
+
+- Display two similar images.
+- Ask the patient to identify differences.
+- Allow tapping on the differences.
+- Record correct and incorrect selections.
+- Adjust the number and complexity of differences.
+
+### Game 3: Sequence and Remember
+
+- Display a small sequence of images or everyday activities.
+- Ask the patient to arrange them in the correct order.
+- Provide simple instructions.
+- Adjust sequence length and complexity.
+- Record performance.
+
+### Common game functionality
+
+All games must include:
+
+- Simple instructions.
+- Large interactive elements.
+- Beginner, intermediate and advanced difficulty levels.
+- Optional audio instructions.
+- Score tracking.
+- Accuracy calculation.
+- Attempts and completion time.
+- Session history.
+- Option to stop or take a break.
+- No stressful countdown timers.
+- A caregiver-configurable daily activity limit.
+
+Do not describe these games as clinically validated dementia treatments.
+
+## 7. AI PERSONALIZATION MODULE
+
+This is the main AI feature of the application.
+
+Integrate Gemini using Firebase AI Logic.
+
+The AI must provide personalized cognitive activity recommendations.
+
+### Information used for personalization
+
+Use appropriate, minimal and structured information, such as:
+
+- Approved activity choices.
+- Caregiver-provided patient preferences.
+- Recent game performance.
+- Previous activity history.
+- Accuracy and completion trends.
+- Caregiver feedback.
+- Whether the patient indicates tiredness or requests a break.
+- Difficulty restrictions established by an authorized healthcare professional.
+
+Do not send patient names, personal photographs, private journal entries, audio recordings, medical reports or location information to Gemini.
+
+Do not send identifiable medical diagnoses to the model. Apply appropriate clinical restrictions locally and only send necessary non-identifying activity constraints.
+
+### AI functionality
+
+The AI should:
+
+1. Analyze recent activity performance.
+2. Identify activities appropriate to the patient's preferences and current performance.
+3. Recommend a suitable cognitive game.
+4. Recommend an appropriate difficulty level.
+5. Adapt recommendations based on past performance.
+6. Consider caregiver feedback.
+7. Respect fatigue and break requests.
+8. Avoid repeatedly recommending unsuitable activities.
+9. Explain recommendations using simple language.
+
+Example:
+
+If the patient performs matching-card activities accurately and consistently, the system may recommend a modest increase in difficulty.
+
+If performance becomes lower or the patient reports tiredness, the system may recommend an easier activity or a break.
+
+Personalization must work differently for different patients, even when they have the same clinician-entered severity category.
+
+### AI output
+
+Require structured JSON responses containing:
+
+- Recommended activity ID.
+- Recommended difficulty.
+- Short recommendation reason.
+- Optional alternative activity.
+- Whether a break is recommended.
+
+Validate all AI responses before using them.
+
+Only allow game IDs and difficulty levels defined by the application.
+
+AI must never diagnose, prescribe treatment, modify clinician-entered diagnoses or independently determine dementia severity.
+
+Implement a safe fallback recommendation system when the AI service is unavailable.
+
+## 8. CAREGIVER MODULE
+
+Create a caregiver dashboard.
+
+Features:
+
+### Patient management
+- Add patient profiles.
+- Edit patient details.
+- Link patient accounts.
+- View patient activity history.
+- Manage approved memory content.
+- Manage familiar people and photographs.
+
+### Activity management
+- Assign cognitive games.
+- Configure daily activity limits.
+- View game scores.
+- View accuracy and completion time.
+- Review activity history.
+- View AI recommendations.
+- Provide feedback about activities.
+- Mark activities as completed when appropriate.
+
+### Schedule management
+- Create daily schedules.
+- Add activities and reminders.
+- Edit and delete schedules.
+- View completed activities.
+- Receive missed-activity notifications.
+
+### Reports and dashboard
+- View daily performance.
+- View monthly performance.
+- Compare different days.
+- Monitor activity completion.
+- Track engagement.
+- Review game-wise performance.
+
+### Notifications
+- Receive reminders about missed activities.
+- Receive relevant patient safety alerts.
+- Receive schedule-related updates.
+
+## 9. SAFE-ZONE MONITORING AND GEOFENCING
+
+Implement phone-based geofencing.
+
+Do not implement a smartwatch, custom hardware or microcontroller in the current version.
+
+The caregiver's phone should be used to define the safe-zone location.
+
+Features:
+
+- Allow the caregiver to set a safe-zone location.
+- Allow the caregiver to define a radius.
+- Obtain the patient's phone location with appropriate permission.
+- Compare the patient's location with the configured safe zone.
+- Detect when the patient leaves the configured boundary.
+- Notify the caregiver when the boundary is crossed.
+- Display the latest available patient location and monitoring status.
+- Allow the caregiver to enable or disable monitoring.
+
+Use appropriate Android location permissions, background-location handling and battery-conscious updates.
+
+Explain any Android background execution restrictions.
+
+Respect consent and location privacy. Do not claim guaranteed real-time tracking or emergency-service reliability.
+
+## 10. HEALTHCARE MODULE
+
+Create a separate healthcare dashboard.
+
+Features:
+
+### Doctor information
+- Doctor name.
+- Specialization.
+- Contact information.
+- Hospital or clinic information.
+- Appointment information.
+
+### Patient management
+- View assigned patients.
+- View authorized patient profiles.
+- Enter structured clinical information.
+- Record clinician-entered diagnosis and severity category.
+- Update authorized clinical records.
+
+### Medical reports
+- Upload medical reports.
+- Support PDF and image files.
+- View previously uploaded reports.
+- Organize reports by date.
+- Allow authorized professionals and caregivers to access reports according to permissions.
+
+### Appointments
+- Display upcoming appointments.
+- Manage appointment details.
+- Store appointment history.
+- Provide reminders.
+
+### Emergency contact
+- Display designated emergency contact information.
+- Provide a simple call action.
+
+Healthcare features must enforce appropriate authorization and must not expose one patient's information to another patient's users.
+
+## 11. REPORTING AND ANALYTICS
+
+Generate daily and monthly activity reports.
+
+Track:
+
+- Games completed.
+- Game-wise scores.
+- Accuracy.
+- Number of attempts.
+- Completion time.
+- Activity frequency.
+- Missed activities.
+- Caregiver feedback.
+
+Provide comparisons between:
+
+- Yesterday and the day before yesterday.
+- Current week and previous week.
+- Current month and previous month.
+
+Display understandable charts and summaries.
+
+Reports must describe recorded activity performance and engagement only.
+
+Do not label game scores as medical cognitive assessments or use them to diagnose cognitive decline.
+
+## 12. ACCESSIBILITY AND MULTILINGUAL SUPPORT
+
+Implement:
+
+- Large text options.
+- Adjustable text size.
+- High contrast.
+- Simple icons with descriptive labels.
+- Audio instructions.
+- Text-to-speech support.
+- Easy-to-understand messages.
+- Simple navigation.
+- Multilingual architecture.
+- Language selection.
+
+Prepare localization support for English, Kannada and additional languages.
+
+Ensure that translations of healthcare-related information are reviewed for accuracy.
+
+## 13. OFFLINE-FIRST FUNCTIONALITY
+
+The application should support essential offline operations.
+
+Features that should work where appropriate without internet:
+
+- Opening cached patient information.
+- Viewing previously downloaded memories.
+- Accessing available cognitive games.
+- Viewing cached schedules.
+- Recording game performance.
+- Creating journal entries.
+
+When internet connectivity returns:
+
+- Synchronize local changes.
+- Update the backend.
+- Handle synchronization conflicts.
+- Avoid duplicate records.
+- Display synchronization status.
+
+Do not lose patient data when connectivity is unavailable.
+
+## 14. DATABASE AND SECURITY
+
+Create a proper Firebase database structure.
+
+Include collections or equivalent data models for:
+
+- Users.
+- Patient profiles.
+- Caregiver-patient relationships.
+- Healthcare assignments.
+- Memory albums.
+- Familiar people.
+- Journal entries.
+- Daily schedules.
+- Reminders.
+- Cognitive games.
+- Game sessions and scores.
+- AI recommendations.
+- Caregiver feedback.
+- Safe-zone settings.
+- Location events.
+- Doctor information.
+- Appointments.
+- Medical reports.
+- Notifications.
+
+Implement role-based Firestore and Storage security rules.
+
+Use Firebase Authentication to identify users.
+
+A patient must only access their own authorized information.
+
+A caregiver must only access patients linked to their account.
+
+Healthcare professionals must only access authorized assigned patient records.
+
+Do not expose secret keys in source code.
+
+Use Firebase AI Logic and Firebase App Check for the AI integration.
+
+Do not upload real patient information during development or testing. Use dummy patient profiles and sample records.
+
+## 15. UI/UX DESIGN
+
+Create a clean, modern, warm and accessible interface.
+
+The design should be suitable for elderly users.
+
+Design principles:
+
+- Simple layouts.
+- Large buttons.
+- Readable fonts.
+- Consistent spacing.
+- Clear icons.
+- Easy navigation.
+- Minimal unnecessary animations.
+- High contrast.
+- Calm colours.
+- Easy-to-understand messages.
+
+Use a consistent design system throughout the application.
+
+The patient dashboard should be simpler than the caregiver and healthcare dashboards.
+
+Avoid making the application look like a generic hospital management system.
+
+## 16. RECOMMENDED PROJECT ARCHITECTURE
+
+Use a feature-based Flutter project structure.
+
+Suggested structure:
+
+lib/
+  main.dart
+  app/
+    app.dart
+    router.dart
+  core/
+    theme/
+    constants/
+    services/
+    utils/
+  features/
+    authentication/
+    patient/
+    caregiver/
+    healthcare/
+    memory_lane/
+    my_people/
+    my_journal/
+    cognitive_games/
+      matching_cards/
+      find_difference/
+      sequence_game/
+    ai_personalization/
+    schedule/
+    reminders/
+    geofencing/
+    reports/
+    appointments/
+    medical_reports/
+  shared/
+    models/
+    widgets/
+    repositories/
+
+You may improve this structure when technically necessary, but explain the reason.
+
+Keep features modular and reusable.
+
+Do not put the entire application inside one Dart file.
+
+## 17. DEVELOPMENT AND TEAM REQUIREMENTS
+
+This is a three-member college project.
+
+All three members must work on the SAME Flutter application and SAME GitHub repository.
+
+Use separate Git branches for individual modules.
+
+Suggested division:
+
+Member 1:
+- Patient dashboard.
+- Patient profile.
+- Memory Lane.
+- My People.
+- My Journal.
+- Patient accessibility.
+- Patient schedules.
+
+Member 2:
+- Caregiver dashboard.
+- Patient management.
+- Healthcare module.
+- Appointments.
+- Medical reports.
+- Geofencing.
+
+Member 3:
+- Cognitive games.
+- AI personalization.
+- Reports.
+- Shared integration and testing.
+
+Keep shared files such as main.dart, routing, common models and Firebase configuration under controlled integration.
+
+Never overwrite another member's work.
+
+Before modifying existing files, inspect them.
+
+Use Git branches and pull requests to integrate changes.
+
+## 18. DEVELOPMENT PHASES
+
+Build this application incrementally.
+
+### Phase 1: Foundation
+- Inspect the development environment.
+- Create the Flutter project.
+- Configure the basic folder structure.
+- Create the design system.
+- Set up navigation.
+- Implement the three role-based dashboard shells.
+
+### Phase 2: Authentication and backend
+- Connect Firebase.
+- Implement login and registration.
+- Implement role-based access.
+- Configure database models.
+- Configure security rules.
+
+### Phase 3: Patient module
+- Build patient dashboard.
+- Build Memory Lane.
+- Build My People.
+- Build My Journal.
+- Build schedules and reminders.
+
+### Phase 4: Cognitive games
+- Implement all three games.
+- Store game performance.
+- Implement difficulty levels and daily limits.
+
+### Phase 5: Caregiver module
+- Build caregiver dashboard.
+- Connect patient profiles.
+- Implement schedule management.
+- Implement activity monitoring.
+- Implement feedback and notifications.
+
+### Phase 6: Healthcare module
+- Build healthcare dashboard.
+- Implement assigned patient access.
+- Implement doctor details and appointments.
+- Implement report upload and viewing.
+
+### Phase 7: AI integration
+- Configure Gemini through Firebase AI Logic.
+- Implement the recommendation service.
+- Implement personalized activity selection.
+- Implement adaptive difficulty.
+- Validate structured AI output.
+- Add safe fallback functionality.
+
+### Phase 8: Geofencing
+- Configure phone location permissions.
+- Implement safe-zone setup.
+- Implement boundary monitoring.
+- Send caregiver notifications.
+
+### Phase 9: Reports and accessibility
+- Implement daily and monthly reports.
+- Implement comparisons and charts.
+- Add language selection and accessibility options.
+
+### Phase 10: Testing and release
+- Test all three roles.
+- Test authentication and permissions.
+- Test offline synchronization.
+- Test AI integration.
+- Test geofencing.
+- Test on physical Android devices.
+- Fix errors.
+- Generate an Android APK.
+
+iOS support will be considered after Android functionality is stable.
+
+## 19. IMPORTANT DEVELOPMENT RULES
+
+1. Do not generate a completely separate application for each user role.
+2. Do not use React, HTML or Kotlin as replacements for Flutter.
+3. Do not generate the entire application inside main.dart.
+4. Do not overwrite existing code without inspecting it.
+5. Do not delete working files unnecessarily.
+6. Do not create unnecessary duplicate features.
+7. Do not use fake data to claim that backend functionality is complete.
+8. If a service is not configured, clearly explain what is missing.
+9. Build reusable components.
+10. Use error handling and loading states.
+11. Validate user inputs.
+12. Test every module before integration.
+13. Explain every dependency added.
+14. Keep the code understandable for students.
+15. Do not claim that the AI diagnoses or treats dementia.
+16. Keep all modules compatible with the common project architecture.
