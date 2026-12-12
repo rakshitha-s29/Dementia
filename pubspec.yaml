@@ -1,0 +1,35 @@
+name: dementia_care
+description: AI-Powered Cognitive Games and Memory Assistance Application for Elderly Dementia Patients.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State management: simple ChangeNotifier + Provider pattern suited for a 3-student team
+  provider: ^6.1.2
+
+  # Declarative routing with role-based redirect support
+  go_router: ^14.6.2
+
+  # Formatting dates, times, and future multilingual l10n support
+  intl: ^0.20.3
+
+  # Standard iOS-style icons used alongside Material icons
+  cupertino_icons: ^1.0.8
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
