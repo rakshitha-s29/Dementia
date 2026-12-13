@@ -26,6 +26,28 @@ dependencies:
   material_ui: ^1.13.0
   cupertino_ui: ^1.1.8
 
+  # Firebase core initialization & authentication across all 3 roles
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+
+  # Cloud Firestore database & offline persistence
+  cloud_firestore: ^7.2.0
+
+  # Cloud Storage for memory photos, voice notes, and medical reports
+  firebase_storage: ^14.1.0
+
+  # Push notifications (missed activities & safe-zone alerts)
+  firebase_messaging: ^17.1.0
+
+  # App Check (Android Play Integrity / Debug provider) to protect backend & Gemini calls
+  firebase_app_check: ^0.5.2
+
+  # Encrypted local storage for caregiver-assisted patient PIN & session unlock metadata
+  flutter_secure_storage: ^11.2.0
+
+  # SHA-256 salted hashing for patient assisted-unlock PIN verification
+  crypto: ^3.0.8
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

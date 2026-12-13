@@ -1,0 +1,262 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userExists() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userRole() {
+      return userExists()
+        ? get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+        : '';
+    }
+
+    function patientExists(patientId) {
+      return exists(/databases/$(database)/documents/patients/$(patientId));
+    }
+
+    function patientData(patientId) {
+      return get(/databases/$(database)/documents/patients/$(patientId)).data;
+    }
+
+    function isPatientOwner(patientId) {
+      return isSignedIn() &&
+        patientExists(patientId) &&
+        patientData(patientId).patientUid == request.auth.uid;
+    }
+
+    function isLinkedCaregiver(patientId) {
+      return isSignedIn() &&
+        patientExists(patientId) &&
+        request.auth.uid in patientData(patientId).caregiverUids;
+    }
+
+    function isAssignedHealthcare(patientId) {
+      return isSignedIn() &&
+        patientExists(patientId) &&
+        request.auth.uid in patientData(patientId).assignedHealthcareUids;
+    }
+
+    // Users collection: each user controls only their own user document and cannot escalate role.
+    match /users/{uid} {
+      allow read: if isSignedIn() && request.auth.uid == uid;
+      allow create: if isSignedIn() &&
+        request.auth.uid == uid &&
+        request.resource.data.uid == uid &&
+        request.resource.data.role in ['patient', 'caregiver', 'healthcare'];
+      allow update: if isSignedIn() &&
+        request.auth.uid == uid &&
+        request.resource.data.role == resource.data.role;
+      allow delete: if false;
+    }
+
+    // Patient profiles: strict role-based isolation.
+    match /patients/{patientId} {
+      allow read: if isSignedIn() && (
+        resource.data.patientUid == request.auth.uid ||
+        request.auth.uid in resource.data.caregiverUids ||
+        request.auth.uid in resource.data.assignedHealthcareUids
+      );
+
+      allow create: if isSignedIn() &&
+        userRole() == 'caregiver' &&
+        request.resource.data.primaryCaregiverUid == request.auth.uid &&
+        request.auth.uid in request.resource.data.caregiverUids;
+
+      allow update: if isSignedIn() && (
+        request.auth.uid in resource.data.caregiverUids ||
+        request.auth.uid in resource.data.assignedHealthcareUids ||
+        (
+          resource.data.patientUid == request.auth.uid &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['preferredLanguage', 'updatedAt'])
+        )
+      );
+
+      allow delete: if false;
+    }
+
+    // Caregiver links
+    match /caregiverLinks/{linkId} {
+      allow read: if isSignedIn() && (
+        resource.data.caregiverUid == request.auth.uid ||
+        resource.data.patientUid == request.auth.uid
+      );
+      allow create: if isSignedIn() &&
+        userRole() == 'caregiver' &&
+        request.resource.data.caregiverUid == request.auth.uid;
+      allow update, delete: if isSignedIn() &&
+        resource.data.caregiverUid == request.auth.uid;
+    }
+
+    // Healthcare assignments
+    match /healthcareAssignments/{assignmentId} {
+      allow read: if isSignedIn() && (
+        resource.data.healthcareUid == request.auth.uid ||
+        resource.data.assignedByCaregiverUid == request.auth.uid ||
+        resource.data.patientUid == request.auth.uid
+      );
+      allow create, update: if isSignedIn() &&
+        isLinkedCaregiver(request.resource.data.patientId);
+      allow delete: if isSignedIn() &&
+        isLinkedCaregiver(resource.data.patientId);
+    }
+
+    // Memory Lane albums & memories
+    match /memoryAlbums/{albumId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId);
+      allow create, update: if isLinkedCaregiver(request.resource.data.patientId);
+      allow delete: if isLinkedCaregiver(resource.data.patientId);
+    }
+
+    match /memories/{memoryId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId);
+      allow create, update: if isLinkedCaregiver(request.resource.data.patientId);
+      allow delete: if isLinkedCaregiver(resource.data.patientId);
+    }
+
+    // Familiar people
+    match /familiarPeople/{personId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId);
+      allow create, update: if isLinkedCaregiver(request.resource.data.patientId);
+      allow delete: if isLinkedCaregiver(resource.data.patientId);
+    }
+
+    // Private patient journal entries
+    match /journalEntries/{entryId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId);
+      allow create: if isPatientOwner(request.resource.data.patientId) ||
+        isLinkedCaregiver(request.resource.data.patientId);
+      allow update: if isLinkedCaregiver(resource.data.patientId) ||
+        (isPatientOwner(resource.data.patientId) &&
+         resource.data.authorUid == request.auth.uid);
+      allow delete: if isLinkedCaregiver(resource.data.patientId) ||
+        (isPatientOwner(resource.data.patientId) &&
+         resource.data.canPatientDelete == true &&
+         resource.data.authorUid == request.auth.uid);
+    }
+
+    // Daily schedules & reminders
+    match /schedules/{scheduleId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId);
+      allow create: if isLinkedCaregiver(request.resource.data.patientId);
+      allow update: if isLinkedCaregiver(resource.data.patientId) ||
+        (isPatientOwner(resource.data.patientId) &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['status', 'completedAt', 'assistanceRequested', 'updatedAt']));
+      allow delete: if isLinkedCaregiver(resource.data.patientId);
+    }
+
+    match /reminders/{reminderId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId);
+      allow create: if isLinkedCaregiver(request.resource.data.patientId);
+      allow update: if isLinkedCaregiver(resource.data.patientId) ||
+        (isPatientOwner(resource.data.patientId) &&
+         request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['status', 'postponedUntil', 'updatedAt']));
+      allow delete: if isLinkedCaregiver(resource.data.patientId);
+    }
+
+    // Cognitive game catalog (read-only for clients)
+    match /cognitiveGames/{gameId} {
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // Cognitive game sessions & AI recommendations
+    match /gameSessions/{sessionId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId) ||
+        isAssignedHealthcare(resource.data.patientId);
+      allow create: if isPatientOwner(request.resource.data.patientId) ||
+        isLinkedCaregiver(request.resource.data.patientId);
+      allow update, delete: if false;
+    }
+
+    match /aiRecommendations/{recommendationId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId) ||
+        isAssignedHealthcare(resource.data.patientId);
+      allow create: if isPatientOwner(request.resource.data.patientId) ||
+        isLinkedCaregiver(request.resource.data.patientId);
+      allow update, delete: if false;
+    }
+
+    // Caregiver feedback
+    match /caregiverFeedback/{feedbackId} {
+      allow read: if isLinkedCaregiver(resource.data.patientId) ||
+        isAssignedHealthcare(resource.data.patientId);
+      allow create, update: if isLinkedCaregiver(request.resource.data.patientId);
+      allow delete: if isLinkedCaregiver(resource.data.patientId);
+    }
+
+    // Safe-zone geofencing settings & events
+    match /safeZone/{patientId} {
+      allow read: if isPatientOwner(patientId) || isLinkedCaregiver(patientId);
+      allow create, update: if isLinkedCaregiver(patientId);
+      allow delete: if false;
+    }
+
+    match /locationEvents/{eventId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId);
+      allow create: if isPatientOwner(request.resource.data.patientId) ||
+        isLinkedCaregiver(request.resource.data.patientId);
+      allow update, delete: if false;
+    }
+
+    // Healthcare doctors, appointments, and medical reports
+    match /doctors/{doctorUid} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() &&
+        request.auth.uid == doctorUid &&
+        userRole() == 'healthcare';
+      allow delete: if false;
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId) ||
+        isAssignedHealthcare(resource.data.patientId);
+      allow create, update: if isAssignedHealthcare(request.resource.data.patientId) ||
+        isLinkedCaregiver(request.resource.data.patientId);
+      allow delete: if isAssignedHealthcare(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId);
+    }
+
+    match /medicalReports/{reportId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId) ||
+        isAssignedHealthcare(resource.data.patientId);
+      allow create, update: if isAssignedHealthcare(request.resource.data.patientId) ||
+        isLinkedCaregiver(request.resource.data.patientId);
+      allow delete: if isAssignedHealthcare(resource.data.patientId);
+    }
+
+    // Notifications
+    match /notifications/{notificationId} {
+      allow read: if isSignedIn() && resource.data.recipientUid == request.auth.uid;
+      allow create: if isSignedIn() && (
+        isPatientOwner(request.resource.data.patientId) ||
+        isLinkedCaregiver(request.resource.data.patientId) ||
+        isAssignedHealthcare(request.resource.data.patientId)
+      );
+      allow update: if isSignedIn() &&
+        resource.data.recipientUid == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']);
+      allow delete: if false;
+    }
+  }
+}

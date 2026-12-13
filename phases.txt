@@ -6,9 +6,15 @@ App Name:   SmritiCare (AI-Powered Cognitive Games & Memory Assistance App)
 Full Spec:  See master_prompt.txt in the repository root.
 
 --------------------------------------------------------------------------------
-1. CURRENT STATE & COMPLETED WORK (PHASE 1: FOUNDATION)
+1. CURRENT STATE & COMPLETED WORK (PHASES 1 - 2)
 --------------------------------------------------------------------------------
-Status: PHASE 1 COMPLETE & VERIFIED
+Status:
+- PHASE 1 COMPLETE & VERIFIED
+- PHASE 2 CODE COMPLETE & FIRESTORE RULES DEPLOYED
+  (Remaining cloud step before marking Phase 2 100% closed: enable Firebase
+   Storage in Firebase Console and run `firebase deploy --only storage`, plus
+   verify Email/Password sign-in is enabled in Authentication.)
+
 Toolchain Verified:
 - Flutter 3.50.3 (channel stable), Dart 3.14.3
 - Note on Flutter 3.50+: Material & Cupertino libraries were split out of
@@ -23,23 +29,53 @@ Implemented in Phase 1:
     app/ (app.dart, router.dart)
     core/ (constants/, services/, theme/)
     features/ (authentication/, patient/, caregiver/, healthcare/)
-    shared/ (models/, widgets/)
+    shared/ (models/, repositories/, widgets/)
 - Design system (`AppColors`, `AppSpacing`, `AppTheme`) with warm cream/sage-teal
   palette, >= 56dp patient touch targets, text-scale support, and high-contrast mode.
-- `SessionController` (`lib/core/services/session_controller.dart`) managing
-  preview role state, textScale, highContrast, and languageCode (`en`, `kn`).
 - Role-guarded `GoRouter` (`lib/app/router.dart`) isolating `/patient/*`,
   `/caregiver`, and `/healthcare` routes per role.
 - Three role-based dashboard shells:
-  1. Patient Home (`PatientDashboardScreen`) with date/day/year header + all 8 tiles:
-     Memory Lane, My People, My Journal, Cognitive Games, Daily Schedule,
-     Reminders, Profile, Help & Emergency.
-  2. Caregiver Hub (`CaregiverDashboardScreen`) with 5 tabs:
-     Overview, Patients, Activities, Schedule, Safe Zone.
-  3. Healthcare Portal (`HealthcareDashboardScreen`) with 4 tabs:
-     Patients, Clinical, Reports, Visits + non-diagnostic scope notice.
-- Widget tests (`test/widget_test.dart`): 3/3 passing.
-- Web build (`flutter build web`) & Chrome debug run verified.
+  1. Patient Home (`PatientDashboardScreen`) with date/day/year header + all 8 tiles.
+  2. Caregiver Hub (`CaregiverDashboardScreen`) with 5 tabs.
+  3. Healthcare Portal (`HealthcareDashboardScreen`) with 4 tabs + non-diagnostic notice.
+
+Implemented in Phase 2 (`feat/firebase-setup`):
+- Firebase project `dementia-77259` configured locally via `flutterfire configure`
+  (`firebase.json`, Gradle `com.google.gms.google-services`, untracked
+  `lib/firebase_options.dart` & `android/app/google-services.json`).
+- `FirebaseBootstrap` (`lib/core/services/firebase_bootstrap.dart`) wired into
+  `main.dart` with Cloud Firestore unlimited offline persistence and `FirebaseAppCheck`.
+- Added Phase 2 packages in `pubspec.yaml`: `firebase_core`, `firebase_auth`,
+  `cloud_firestore`, `firebase_storage`, `firebase_messaging`, `firebase_app_check`,
+  `flutter_secure_storage`, `crypto`.
+- Shared Firestore models (`lib/shared/models/`) and `FirestoreCollections`
+  covering all 20 collections (`users`, `patients`, `caregiverLinks`,
+  `healthcareAssignments`, `memoryAlbums`, `memories`, `familiarPeople`,
+  `journalEntries`, `schedules`, `reminders`, `cognitiveGames`, `gameSessions`,
+  `aiRecommendations`, `caregiverFeedback`, `safeZone`, `locationEvents`,
+  `doctors`, `appointments`, `medicalReports`, `notifications`) with
+  `idempotencyKey` & `updatedAt` fields for offline sync.
+- `FirestoreUserRepository` (`lib/shared/repositories/firestore_user_repository.dart`)
+  for user/doctor docs, caregiver-patient batch creation/linking, healthcare
+  assignments, and role-scoped patient queries.
+- Real Firebase Authentication & elderly PIN unlock:
+  * `SecurePinService` (`lib/core/services/secure_pin_service.dart`): 4-digit PIN
+    validation, salted SHA-256 hashing, and `FlutterSecureStorage` pairing.
+  * `FirebaseAuthService` (`lib/features/authentication/services/auth_service.dart`)
+    & `SessionController` (`lib/core/services/session_controller.dart`).
+  * `RoleEntryScreen`, `CaregiverAuthScreen`, `HealthcareAuthScreen`, and
+    `PatientPinUnlockScreen` replacing the Phase 1 preview switcher.
+  * Caregiver `Patients` tab wired to create & link dummy/test patient profiles
+    and pair devices for PIN unlock; Healthcare `Patients` tab wired to assigned
+    patients stream.
+- Role-based security rules written (`firestore.rules`, `storage.rules`,
+  `firestore.indexes.json`):
+  * `firestore.rules` deployed to `dementia-77259`.
+  * `storage.rules` pending `firebase deploy --only storage` after Firebase Storage
+    is initialized in Firebase Console.
+- Tests (`test/models_and_pin_test.dart`, `test/widget_test.dart`):
+  8/8 passing with in-memory `KeyValueSecureStore` and `_FakeAuthService`;
+  `flutter analyze` passes with 0 issues.
 
 --------------------------------------------------------------------------------
 2. KEY ARCHITECTURAL DECISIONS (DO NOT BREAK ACROSS DEVICES/MEMBERS)
@@ -66,8 +102,9 @@ Implemented in Phase 1:
 2. Clone repository:
      git clone https://github.com/rakshitha-s29/Dementia.git
      cd Dementia
-3. Install dependencies & verify Phase 1 baseline:
+3. Install dependencies, configure local Firebase options, & verify baseline:
      flutter pub get
+     flutterfire configure   # generates gitignored firebase_options.dart & google-services.json
      flutter analyze
      flutter test
 4. Run on Chrome (quick UI check) or Android device/emulator:
@@ -84,28 +121,27 @@ Implemented in Phase 1:
 4. REMAINING PHASES & DETAILED REQUIREMENTS (PHASES 2 - 10)
 --------------------------------------------------------------------------------
 
-[PHASE 2] AUTHENTICATION AND FIREBASE BACKEND (Shared Foundation)
+[PHASE 2] AUTHENTICATION AND FIREBASE BACKEND (Shared Foundation) — CODE COMPLETE (Storage deploy pending)
 Target Packages: firebase_core, firebase_auth, cloud_firestore, firebase_storage,
-                 firebase_messaging, firebase_app_check, flutter_secure_storage
+                 firebase_messaging, firebase_app_check, flutter_secure_storage, crypto
 Tasks:
-- Create Firebase project & configure Android (`flutterfire configure` locally;
-  keep `firebase_options.dart` and `google-services.json` out of Git or per-team setup).
-- Replace `RoleEntryScreen` preview switcher with real Firebase Authentication:
+- [x] Create Firebase project & configure Android (`flutterfire configure` locally;
+      keep `firebase_options.dart` and `google-services.json` out of Git).
+- [x] Replace `RoleEntryScreen` preview switcher with real Firebase Authentication:
   * Caregiver: Email & password registration + login; create & link patient profiles.
   * Healthcare Professional: Separate healthcare login; access assigned patients only.
   * Patient: Caregiver-assisted registration + accessible PIN-based assisted unlock
-    backed securely by Firebase session / encrypted token storage.
-- Implement core Firestore collections & Dart models (`lib/shared/models/`):
+    backed securely by Firebase session / `flutter_secure_storage`.
+- [x] Implement core Firestore collections & Dart models (`lib/shared/models/`):
   * users, patients, caregiverLinks, healthcareAssignments
   * memoryAlbums, memories, familiarPeople, journalEntries
   * schedules, reminders, cognitiveGames, gameSessions
   * aiRecommendations, caregiverFeedback, safeZone, locationEvents
   * doctors, appointments, medicalReports, notifications
-- Write & deploy role-based Firestore Security Rules and Firebase Storage Rules:
-  * Patient accesses only their own authorized records.
-  * Caregiver accesses only linked patients.
-  * Healthcare professional accesses only assigned patients.
-- Use ONLY dummy patient profiles & sample records during development/testing.
+- [x] Write & deploy Firestore Security Rules (`firestore.rules` deployed to `dementia-77259`).
+- [ ] Enable Firebase Storage in Firebase Console (`dementia-77259`) & deploy `storage.rules`.
+- [ ] Verify Email/Password sign-in & live Auth/Firestore flows on Android device/emulator
+      with dummy patient profiles.
 
 [PHASE 3] PATIENT MODULE (Owner: Member 1)
 Target Packages: flutter_tts, image_picker, record, audioplayers, path_provider,

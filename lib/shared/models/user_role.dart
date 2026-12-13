@@ -28,6 +28,18 @@ enum UserRole {
     }
   }
 
+  String get firestoreValue => name;
+
+  static UserRole? fromValue(String? value) {
+    if (value == null) return null;
+    for (final role in UserRole.values) {
+      if (role.name == value) {
+        return role;
+      }
+    }
+    return null;
+  }
+
   String get homeRoute {
     switch (this) {
       case UserRole.patient:

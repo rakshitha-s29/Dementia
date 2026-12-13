@@ -1,0 +1,29 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "dementia-77259",
+          "appId": "1:736070216758:android:d62d386304f3c41e633c97",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "dementia-77259",
+          "configurations": {
+            "android": "1:736070216758:android:d62d386304f3c41e633c97",
+            "web": "1:736070216758:web:418e42ba30f25603633c97"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  }
+}

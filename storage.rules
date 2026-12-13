@@ -1,0 +1,58 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function patientData(patientId) {
+      return firestore.get(/databases/(default)/documents/patients/$(patientId)).data;
+    }
+
+    function isPatientOwner(patientId) {
+      return isSignedIn() && patientData(patientId).patientUid == request.auth.uid;
+    }
+
+    function isLinkedCaregiver(patientId) {
+      return isSignedIn() && request.auth.uid in patientData(patientId).caregiverUids;
+    }
+
+    function isAssignedHealthcare(patientId) {
+      return isSignedIn() &&
+        request.auth.uid in patientData(patientId).assignedHealthcareUids;
+    }
+
+    // Memory Lane photos & Familiar People photos/audio intros
+    match /patients/{patientId}/memories/{allPaths=**} {
+      allow read: if isPatientOwner(patientId) || isLinkedCaregiver(patientId);
+      allow write: if isLinkedCaregiver(patientId) &&
+        request.resource.size < 15 * 1024 * 1024;
+    }
+
+    match /patients/{patientId}/people/{allPaths=**} {
+      allow read: if isPatientOwner(patientId) || isLinkedCaregiver(patientId);
+      allow write: if isLinkedCaregiver(patientId) &&
+        request.resource.size < 15 * 1024 * 1024;
+    }
+
+    // Patient journal photos and voice notes
+    match /patients/{patientId}/journal/{allPaths=**} {
+      allow read, write: if (isPatientOwner(patientId) || isLinkedCaregiver(patientId)) &&
+        (request.resource == null || request.resource.size < 15 * 1024 * 1024);
+    }
+
+    // Medical reports (PDFs & images)
+    match /patients/{patientId}/reports/{allPaths=**} {
+      allow read: if isPatientOwner(patientId) ||
+        isLinkedCaregiver(patientId) ||
+        isAssignedHealthcare(patientId);
+      allow write: if (isAssignedHealthcare(patientId) || isLinkedCaregiver(patientId)) &&
+        (request.resource == null || (
+          request.resource.size < 25 * 1024 * 1024 &&
+          (request.resource.contentType.matches('application/pdf') ||
+           request.resource.contentType.matches('image/.*'))
+        ));
+    }
+  }
+}

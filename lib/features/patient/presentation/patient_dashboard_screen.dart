@@ -31,9 +31,9 @@ class PatientDashboardScreen extends StatelessWidget {
             },
           ),
           IconButton(
-            tooltip: 'Switch role',
+            tooltip: 'Lock screen',
             icon: const Icon(Icons.logout_rounded, size: 26),
-            onPressed: session.signOut,
+            onPressed: () => session.signOut(),
           ),
         ],
       ),
@@ -53,7 +53,11 @@ class PatientDashboardScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Good Day',
+                      session.activePatient != null
+                          ? 'Good Day, ${session.activePatient!.preferredName}'
+                          : session.currentUser != null
+                              ? 'Good Day, ${session.currentUser!.displayName}'
+                              : 'Good Day',
                       style: textTheme.headlineMedium,
                     ),
                     const SizedBox(height: 4),

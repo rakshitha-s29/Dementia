@@ -31,6 +31,9 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
     _ownsController = widget.sessionController == null;
     _sessionController = widget.sessionController ?? SessionController();
     _router = AppRouter.create(_sessionController);
+    if (_ownsController) {
+      _sessionController.initialize();
+    }
   }
 
   @override

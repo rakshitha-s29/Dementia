@@ -1,14 +1,14 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/constants/app_constants.dart';
+import 'package:dementia_care/core/constants/app_routes.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/shared/models/user_role.dart';
 
-/// Phase 1 entry screen allowing role-based shell preview before Phase 2
-/// integrates Firebase Authentication (PIN-assisted patient, caregiver, and
-/// healthcare logins).
+/// Unified entry screen directing users to role-specific Firebase authentication.
 class RoleEntryScreen extends StatelessWidget {
   const RoleEntryScreen({super.key});
 
@@ -19,88 +19,115 @@ class RoleEntryScreen extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: AppSpacing.md),
-                  Container(
-                    padding: const EdgeInsets.all(AppSpacing.lg),
-                    decoration: BoxDecoration(
-                      color: AppColors.primarySoft,
-                      borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-                    ),
+        child: session.isInitializing
+            ? const Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(),
+                    SizedBox(height: AppSpacing.md),
+                    Text('Checking your session...'),
+                  ],
+                ),
+              )
+            : SingleChildScrollView(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Icon(
-                          Icons.favorite_rounded,
-                          size: 48,
-                          color: AppColors.primary,
+                        const SizedBox(height: AppSpacing.md),
+                        Container(
+                          padding: const EdgeInsets.all(AppSpacing.lg),
+                          decoration: BoxDecoration(
+                            color: AppColors.primarySoft,
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.cardRadius),
+                          ),
+                          child: Column(
+                            children: [
+                              const Icon(
+                                Icons.favorite_rounded,
+                                size: 48,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(
+                                AppConstants.appName,
+                                style: textTheme.headlineMedium,
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                AppConstants.appTagline,
+                                style: textTheme.bodyLarge,
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.lg),
                         Text(
-                          AppConstants.appName,
-                          style: textTheme.headlineMedium,
-                          textAlign: TextAlign.center,
+                          'Sign In by Role',
+                          style: textTheme.titleLarge,
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
-                          AppConstants.appTagline,
-                          style: textTheme.bodyLarge,
-                          textAlign: TextAlign.center,
+                          session.pairedPatient != null
+                              ? 'Paired patient on this device: ${session.pairedPatient!.displayName}.'
+                              : 'Select your role to sign in securely with Firebase Authentication.',
+                          style: textTheme.bodyMedium,
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        _RoleCard(
+                          role: UserRole.patient,
+                          icon: Icons.accessibility_new_rounded,
+                          accentColor: AppColors.primary,
+                          subtitleOverride: session.pairedPatient != null
+                              ? 'Unlock ${session.pairedPatient!.displayName}\'s home with 4-digit PIN'
+                              : null,
+                          onTap: () {
+                            session.clearError();
+                            context.push(AppRoutes.patientAuth);
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        _RoleCard(
+                          role: UserRole.caregiver,
+                          icon: Icons.family_restroom_rounded,
+                          accentColor: AppColors.secondary,
+                          onTap: () {
+                            session.clearError();
+                            context.push(AppRoutes.caregiverAuth);
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        _RoleCard(
+                          role: UserRole.healthcare,
+                          icon: Icons.medical_information_rounded,
+                          accentColor: AppColors.warmAmber,
+                          onTap: () {
+                            session.clearError();
+                            context.push(AppRoutes.healthcareAuth);
+                          },
+                        ),
+                        const SizedBox(height: AppSpacing.lg),
+                        Card(
+                          child: SwitchListTile(
+                            title: const Text('High-Contrast Mode'),
+                            subtitle:
+                                const Text('Stronger borders and dark text'),
+                            value: session.highContrast,
+                            onChanged: (_) => session.toggleHighContrast(),
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    'Choose Your Role',
-                    style: textTheme.titleLarge,
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    'Phase 1 Foundation Preview: Firebase Authentication will replace this selector in Phase 2.',
-                    style: textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  _RoleCard(
-                    role: UserRole.patient,
-                    icon: Icons.accessibility_new_rounded,
-                    accentColor: AppColors.primary,
-                    onTap: () => session.enterRolePreview(UserRole.patient),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  _RoleCard(
-                    role: UserRole.caregiver,
-                    icon: Icons.family_restroom_rounded,
-                    accentColor: AppColors.secondary,
-                    onTap: () => session.enterRolePreview(UserRole.caregiver),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  _RoleCard(
-                    role: UserRole.healthcare,
-                    icon: Icons.medical_information_rounded,
-                    accentColor: AppColors.warmAmber,
-                    onTap: () => session.enterRolePreview(UserRole.healthcare),
-                  ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Card(
-                    child: SwitchListTile(
-                      title: const Text('High-Contrast Mode'),
-                      subtitle: const Text('Stronger borders and dark text'),
-                      value: session.highContrast,
-                      onChanged: (_) => session.toggleHighContrast(),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -112,12 +139,14 @@ class _RoleCard extends StatelessWidget {
     required this.icon,
     required this.accentColor,
     required this.onTap,
+    this.subtitleOverride,
   });
 
   final UserRole role;
   final IconData icon;
   final Color accentColor;
   final VoidCallback onTap;
+  final String? subtitleOverride;
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +172,10 @@ class _RoleCard extends StatelessWidget {
                   children: [
                     Text(role.displayName, style: textTheme.titleMedium),
                     const SizedBox(height: 4),
-                    Text(role.subtitle, style: textTheme.bodyMedium),
+                    Text(
+                      subtitleOverride ?? role.subtitle,
+                      style: textTheme.bodyMedium,
+                    ),
                   ],
                 ),
               ),

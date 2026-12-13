@@ -2,6 +2,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:dementia_care/core/constants/app_routes.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
+import 'package:dementia_care/features/authentication/presentation/caregiver_auth_screen.dart';
+import 'package:dementia_care/features/authentication/presentation/healthcare_auth_screen.dart';
+import 'package:dementia_care/features/authentication/presentation/patient_pin_unlock_screen.dart';
 import 'package:dementia_care/features/authentication/presentation/role_entry_screen.dart';
 import 'package:dementia_care/features/caregiver/presentation/caregiver_dashboard_screen.dart';
 import 'package:dementia_care/features/healthcare/presentation/healthcare_dashboard_screen.dart';
@@ -20,12 +23,13 @@ class AppRouter {
       redirect: (context, state) {
         final role = session.activeRole;
         final location = state.matchedLocation;
+        final isAuthRoute = location.startsWith(AppRoutes.roleEntry);
 
         if (role == null) {
-          return location == AppRoutes.roleEntry ? null : AppRoutes.roleEntry;
+          return isAuthRoute ? null : AppRoutes.roleEntry;
         }
 
-        if (location == AppRoutes.roleEntry) {
+        if (isAuthRoute) {
           return role.homeRoute;
         }
 
@@ -51,6 +55,18 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.roleEntry,
           builder: (context, state) => const RoleEntryScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.patientAuth,
+          builder: (context, state) => const PatientPinUnlockScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.caregiverAuth,
+          builder: (context, state) => const CaregiverAuthScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.healthcareAuth,
+          builder: (context, state) => const HealthcareAuthScreen(),
         ),
         GoRoute(
           path: AppRoutes.patientDashboard,

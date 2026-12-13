@@ -3,6 +3,9 @@ class AppRoutes {
   AppRoutes._();
 
   static const String roleEntry = '/auth';
+  static const String patientAuth = '/auth/patient';
+  static const String caregiverAuth = '/auth/caregiver';
+  static const String healthcareAuth = '/auth/healthcare';
 
   // Patient module routes
   static const String patientDashboard = '/patient';
