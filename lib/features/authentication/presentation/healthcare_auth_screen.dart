@@ -5,6 +5,7 @@ import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/authentication/presentation/auth_error_banner.dart';
 import 'package:dementia_care/shared/models/user_role.dart';
+import 'package:dementia_care/shared/widgets/input_rules.dart';
 
 /// Separate login & registration screen for authorized healthcare professionals.
 class HealthcareAuthScreen extends StatefulWidget {
@@ -80,8 +81,7 @@ class _HealthcareAuthScreenState extends State<HealthcareAuthScreen> {
                       padding: const EdgeInsets.all(AppSpacing.md),
                       decoration: BoxDecoration(
                         color: AppColors.warmAmberSoft,
-                        borderRadius:
-                            BorderRadius.circular(AppSpacing.cardRadius),
+                        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
                       ),
                       child: Row(
                         children: [
@@ -159,18 +159,14 @@ class _HealthcareAuthScreenState extends State<HealthcareAuthScreen> {
                       TextFormField(
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
+                        inputFormatters: InputRules.phone,
                         textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Contact Phone',
                           prefixIcon: Icon(Icons.phone_outlined),
                           border: OutlineInputBorder(),
                         ),
-                        validator: (value) {
-                          if (value == null || value.trim().length < 7) {
-                            return 'Enter a valid contact number.';
-                          }
-                          return null;
-                        },
+                        validator: (value) => InputRules.phoneNumber(value, required: true),
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ],
@@ -200,9 +196,7 @@ class _HealthcareAuthScreenState extends State<HealthcareAuthScreen> {
                         border: const OutlineInputBorder(),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
+                            _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                           ),
                           onPressed: () {
                             setState(
@@ -220,8 +214,7 @@ class _HealthcareAuthScreenState extends State<HealthcareAuthScreen> {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     ElevatedButton(
-                      onPressed:
-                          session.isBusy ? null : () => _submit(session),
+                      onPressed: session.isBusy ? null : () => _submit(session),
                       child: session.isBusy
                           ? const SizedBox(
                               height: 24,
@@ -232,9 +225,7 @@ class _HealthcareAuthScreenState extends State<HealthcareAuthScreen> {
                               ),
                             )
                           : Text(
-                              _isRegisterMode
-                                  ? 'Register Healthcare Account'
-                                  : 'Sign In to Healthcare Portal',
+                              _isRegisterMode ? 'Register Healthcare Account' : 'Sign In to Healthcare Portal',
                             ),
                     ),
                     const SizedBox(height: AppSpacing.sm),
@@ -248,9 +239,7 @@ class _HealthcareAuthScreenState extends State<HealthcareAuthScreen> {
                               );
                             },
                       child: Text(
-                        _isRegisterMode
-                            ? 'Already registered? Sign In'
-                            : 'Register new healthcare account',
+                        _isRegisterMode ? 'Already registered? Sign In' : 'Register new healthcare account',
                       ),
                     ),
                   ],

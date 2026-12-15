@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -16,6 +17,7 @@ import 'package:dementia_care/features/cognitive_games/data/game_repository.dart
 import 'package:dementia_care/features/cognitive_games/domain/game_catalog.dart';
 import 'package:dementia_care/features/cognitive_games/presentation/cognitive_games_screen.dart';
 import 'package:dementia_care/shared/models/models.dart';
+import 'package:dementia_care/shared/widgets/input_rules.dart';
 
 const _caregiverUid = 'uid_caregiver';
 const _patientId = 'pat_1';
@@ -56,6 +58,31 @@ class _Auth implements AuthService {
 
   final UserRole role;
   final PatientProfile? profile;
+
+  /// When set, patient creation fails with this message.
+  String? createFailure;
+  final List<Map<String, Object?>> createCalls = [];
+
+  @override
+  Future<PatientProvisioningResult> createAndLinkPatient({
+    required String caregiverUid,
+    required String fullName,
+    required String preferredName,
+    required String pin,
+    required String relationship,
+    int? age,
+    String? emergencyContactName,
+    String? emergencyContactPhone,
+    String? patientEmail,
+  }) async {
+    createCalls.add({'age': age, 'pin': pin, 'phone': emergencyContactPhone});
+    if (createFailure != null) throw AuthFailure(createFailure!);
+    return PatientProvisioningResult(
+      patientProfile: _patient(),
+      patientLoginEmail: 'patient.ramesh.123456@smriticare.local',
+      assistedCredential: 'Secret123!',
+    );
+  }
 
   @override
   Future<AuthSessionResult> signInWithEmailAndPassword({
@@ -219,13 +246,14 @@ Future<SessionController> _pump(
   required _FakeCaregiverRepository repo,
   UserRole role = UserRole.caregiver,
   PatientProfile? patientProfile,
+  _Auth? auth,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
 
   final pinService = SecurePinService(store: _InMemoryStore());
-  final session = SessionController(authService: _Auth(role, profile: patientProfile), pinService: pinService);
+  final session = SessionController(authService: auth ?? _Auth(role, profile: patientProfile), pinService: pinService);
   await session.signInWithEmail(email: 'x@test', password: 'x', role: role);
 
   await tester.pumpWidget(
@@ -260,7 +288,74 @@ Future<void> _openTab(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+String _format(List<TextInputFormatter> rules, String typed) {
+  var value = TextEditingValue.empty;
+  for (final ch in typed.split('')) {
+    var next = TextEditingValue(text: value.text + ch, selection: TextSelection.collapsed(offset: value.text.length + 1));
+    for (final rule in rules) {
+      next = rule.formatEditUpdate(value, next);
+    }
+    value = next;
+  }
+  return value.text;
+}
+
 void main() {
+  group('InputRules', () {
+    test('age, PIN, and phone fields drop letters as they are typed', () {
+      expect(_format(InputRules.age, 'sda78x'), '78');
+      expect(_format(InputRules.age, '12345'), '123');
+      expect(_format(InputRules.pin, '1a2b3c4d5'), '1234');
+      expect(_format(InputRules.phone, 'sdf+91 98765-43210'), '+919876543210');
+      expect(_format(InputRules.phone, '98+76'), '9876', reason: '+ only allowed first');
+    });
+
+    test('validators', () {
+      expect(InputRules.optionalAge(''), isNull);
+      expect(InputRules.optionalAge('78'), isNull);
+      expect(InputRules.optionalAge('0'), isNotNull);
+      expect(InputRules.optionalAge('150'), isNotNull);
+      expect(InputRules.phoneNumber(''), isNull);
+      expect(InputRules.phoneNumber('', required: true), 'Required');
+      expect(InputRules.phoneNumber('+919876543210'), isNull);
+      expect(InputRules.phoneNumber('9876543210'), isNull);
+      expect(InputRules.phoneNumber('12345'), isNotNull);
+    });
+  });
+
+  testWidgets('Create patient: letters are ignored and failures stay visible in the dialog', (tester) async {
+    final auth = _Auth(UserRole.caregiver)..createFailure = 'Firebase refused to save the patient (permission denied).';
+    final repo = _FakeCaregiverRepository()..patients = [];
+    await _pump(tester, CaregiverDashboardScreen(clock: () => _now), repo: repo, auth: auth);
+    await _openTab(tester, 'Patients');
+
+    await tester.tap(find.text('Create & Link Patient Profile'));
+    await tester.pumpAndSettle();
+    Finder field(String label) => find.widgetWithText(TextFormField, label);
+    await tester.enterText(field('Patient Full Name (Dummy/Test)'), 'Ramesh Kumar');
+    await tester.enterText(field('Preferred Name'), 'Ramesh');
+    await tester.enterText(field('Age (optional)'), 'sda');
+    await tester.enterText(field('4-Digit Patient PIN'), 'ab12');
+    expect(find.text('sda'), findsNothing, reason: 'letters are filtered from age');
+    await tester.enterText(field('Age (optional)'), '78');
+    await tester.enterText(field('4-Digit Patient PIN'), '2580');
+    await tester.enterText(field('Emergency Contact Phone'), 'sdf');
+    expect(find.text('sdf'), findsNothing, reason: 'letters are filtered from phone');
+    await tester.enterText(field('Emergency Contact Phone'), '+919876543210');
+
+    await tester.tap(find.text('Create Patient'));
+    await tester.pumpAndSettle();
+    expect(auth.createCalls.single, {'age': 78, 'pin': '2580', 'phone': '+919876543210'});
+    // Still open, with the reason shown inside the dialog.
+    expect(find.text('Create & Link Patient'), findsOneWidget);
+    expect(find.textContaining('permission denied'), findsOneWidget);
+
+    auth.createFailure = null;
+    await tester.tap(find.text('Create Patient'));
+    await tester.pumpAndSettle();
+    expect(find.text('Patient Linked Successfully'), findsOneWidget);
+  });
+
   testWidgets('Overview shows unread alerts, marks them read, and summarises today', (tester) async {
     final repo = _FakeCaregiverRepository()
       ..notifications = [
@@ -314,6 +409,7 @@ void main() {
     expect(id, _patientId);
     expect(fields['preferredName'], 'Ramu');
     expect(fields['age'], 78);
+    expect(fields['emergencyContactPhone'], '+919876543210', reason: 'legacy spaces are stripped');
 
     await tester.tap(find.text('Reset PIN'));
     await tester.pumpAndSettle();

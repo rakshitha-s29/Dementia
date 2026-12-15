@@ -5,6 +5,7 @@ import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/authentication/presentation/auth_error_banner.dart';
 import 'package:dementia_care/shared/models/user_role.dart';
+import 'package:dementia_care/shared/widgets/input_rules.dart';
 
 /// Caregiver email/password registration and login screen.
 class CaregiverAuthScreen extends StatefulWidget {
@@ -41,9 +42,7 @@ class _CaregiverAuthScreenState extends State<CaregiverAuthScreen> {
         email: _emailController.text,
         password: _passwordController.text,
         displayName: _nameController.text,
-        phoneNumber: _phoneController.text.trim().isEmpty
-            ? null
-            : _phoneController.text,
+        phoneNumber: _phoneController.text.trim().isEmpty ? null : _phoneController.text,
       );
     } else {
       await session.signInWithEmail(
@@ -76,8 +75,7 @@ class _CaregiverAuthScreenState extends State<CaregiverAuthScreen> {
                       padding: const EdgeInsets.all(AppSpacing.md),
                       decoration: BoxDecoration(
                         color: AppColors.secondarySoft,
-                        borderRadius:
-                            BorderRadius.circular(AppSpacing.cardRadius),
+                        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
                       ),
                       child: Row(
                         children: [
@@ -125,12 +123,14 @@ class _CaregiverAuthScreenState extends State<CaregiverAuthScreen> {
                       TextFormField(
                         controller: _phoneController,
                         keyboardType: TextInputType.phone,
+                        inputFormatters: InputRules.phone,
                         textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           labelText: 'Phone Number (optional)',
                           prefixIcon: Icon(Icons.phone_outlined),
                           border: OutlineInputBorder(),
                         ),
+                        validator: InputRules.phoneNumber,
                       ),
                       const SizedBox(height: AppSpacing.md),
                     ],
@@ -160,9 +160,7 @@ class _CaregiverAuthScreenState extends State<CaregiverAuthScreen> {
                         border: const OutlineInputBorder(),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
+                            _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                           ),
                           onPressed: () {
                             setState(
@@ -180,8 +178,7 @@ class _CaregiverAuthScreenState extends State<CaregiverAuthScreen> {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     ElevatedButton(
-                      onPressed:
-                          session.isBusy ? null : () => _submit(session),
+                      onPressed: session.isBusy ? null : () => _submit(session),
                       child: session.isBusy
                           ? const SizedBox(
                               height: 24,
@@ -192,9 +189,7 @@ class _CaregiverAuthScreenState extends State<CaregiverAuthScreen> {
                               ),
                             )
                           : Text(
-                              _isRegisterMode
-                                  ? 'Create Caregiver Account'
-                                  : 'Sign In as Caregiver',
+                              _isRegisterMode ? 'Create Caregiver Account' : 'Sign In as Caregiver',
                             ),
                     ),
                     const SizedBox(height: AppSpacing.sm),

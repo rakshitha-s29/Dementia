@@ -1,6 +1,8 @@
 import 'dart:math';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:dementia_care/core/services/secure_pin_service.dart';
 import 'package:dementia_care/firebase_options.dart';
@@ -275,17 +277,16 @@ class FirebaseAuthService implements AuthService {
     final secondaryApp = await _getProvisionerApp();
     final secondaryAuth = FirebaseAuth.instanceFor(app: secondaryApp);
 
-    final sanitizedSlug =
-        preferredName.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
-    final randomSuffix =
-        Random.secure().nextInt(900000) + 100000; // 6-digit suffix
+    final sanitizedSlug = preferredName.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    final randomSuffix = Random.secure().nextInt(900000) + 100000; // 6-digit suffix
     final email = (patientEmail != null && patientEmail.trim().isNotEmpty)
         ? patientEmail.trim()
         : 'patient.${sanitizedSlug.isEmpty ? 'user' : sanitizedSlug}.$randomSuffix@smriticare.local';
     final assistedCredential = _generateStrongSecret();
 
+    UserCredential? credential;
     try {
-      final credential = await secondaryAuth.createUserWithEmailAndPassword(
+      credential = await secondaryAuth.createUserWithEmailAndPassword(
         email: email,
         password: assistedCredential,
       );
@@ -337,8 +338,15 @@ class FirebaseAuthService implements AuthService {
         createdAt: now,
       );
 
+      // 1. The patient's own user document, written while signed in as the
+      //    new patient on the secondary app (rules: users may only create
+      //    their own user document).
+      await FirestoreUserRepository(
+        firestore: FirebaseFirestore.instanceFor(app: secondaryApp),
+      ).saveUser(patientUser);
+
+      // 2. Patient profile + caregiver link, written as the caregiver.
       await _userRepository.createPatientWithCaregiverLink(
-        patientUser: patientUser,
         patientProfile: patientProfile,
         caregiverLink: caregiverLink,
       );
@@ -350,8 +358,29 @@ class FirebaseAuthService implements AuthService {
         patientLoginEmail: email,
         assistedCredential: assistedCredential,
       );
-    } on FirebaseAuthException catch (e) {
-      throw AuthFailure(_mapFirebaseAuthError(e));
+    } catch (error) {
+      // Don't leave an orphaned patient login behind when setup fails part-way.
+      await _deleteProvisionedUser(credential?.user);
+      await secondaryAuth.signOut();
+      debugPrint('Patient provisioning failed: $error');
+      if (error is AuthFailure) rethrow;
+      if (error is FirebaseAuthException) throw AuthFailure(_mapFirebaseAuthError(error));
+      if (error is FirebaseException && error.code == 'permission-denied') {
+        throw const AuthFailure(
+          'Firebase refused to save the patient (permission denied). '
+          'Make sure the latest firestore.rules are deployed.',
+        );
+      }
+      throw AuthFailure('Could not create the patient profile: $error');
+    }
+  }
+
+  Future<void> _deleteProvisionedUser(User? user) async {
+    if (user == null) return;
+    try {
+      await user.delete();
+    } catch (deleteError) {
+      debugPrint('Could not remove partially created patient login: $deleteError');
     }
   }
 
@@ -450,8 +479,7 @@ class FirebaseAuthService implements AuthService {
   }
 
   String _generateStrongSecret() {
-    const chars =
-        'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#%';
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#%';
     final rand = Random.secure();
     return List<String>.generate(
       20,

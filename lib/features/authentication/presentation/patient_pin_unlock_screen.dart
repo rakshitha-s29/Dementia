@@ -5,6 +5,7 @@ import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/authentication/presentation/auth_error_banner.dart';
+import 'package:dementia_care/shared/widgets/input_rules.dart';
 
 /// Elderly-accessible 4-digit PIN unlock screen + caregiver-assisted device pairing.
 class PatientPinUnlockScreen extends StatefulWidget {
@@ -284,6 +285,7 @@ class _PatientPinUnlockScreenState extends State<PatientPinUnlockScreen> {
           TextFormField(
             controller: _pinSetupController,
             keyboardType: TextInputType.number,
+            inputFormatters: InputRules.pin,
             maxLength: 4,
             decoration: const InputDecoration(
               labelText: '4-Digit Patient PIN',
@@ -344,8 +346,7 @@ class _PinKeyButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
-        backgroundColor:
-            isSecondary ? AppColors.primarySoft : AppColors.surface,
+        backgroundColor: isSecondary ? AppColors.primarySoft : AppColors.surface,
         foregroundColor: AppColors.textPrimary,
         side: const BorderSide(color: AppColors.border, width: 1.5),
         shape: RoundedRectangleBorder(

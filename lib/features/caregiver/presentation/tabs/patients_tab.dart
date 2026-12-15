@@ -11,6 +11,7 @@ import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart'
 import 'package:dementia_care/features/caregiver/presentation/caregiver_ui.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/text_controllers_scope.dart';
+import 'package:dementia_care/shared/widgets/input_rules.dart';
 
 /// Linked patients: create & link, select, edit details, reset PIN, curate content.
 class PatientsTab extends StatelessWidget {
@@ -135,7 +136,9 @@ Future<void> _editDetails(BuildContext context, CaregiverRepository repo, Patien
         p.preferredName,
         p.age?.toString() ?? '',
         p.emergencyContactName ?? '',
-        p.emergencyContactPhone ?? '',
+        // Numbers saved before the digits-only rule may contain spaces or
+        // dashes; strip them so older profiles still pass validation.
+        (p.emergencyContactPhone ?? '').replaceAll(RegExp(r'[^0-9+]'), ''),
       ],
       builder: (dialogContext, c) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
@@ -157,19 +160,18 @@ Future<void> _editDetails(BuildContext context, CaregiverRepository repo, Patien
                   TextFormField(
                     controller: c[2],
                     keyboardType: TextInputType.number,
+                    inputFormatters: InputRules.age,
                     decoration: const InputDecoration(labelText: 'Age (optional)'),
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) return null;
-                      final n = int.tryParse(v.trim());
-                      return n == null || n < 1 || n > 120 ? 'Enter a valid age' : null;
-                    },
+                    validator: InputRules.optionalAge,
                   ),
                   TextFormField(
                       controller: c[3], decoration: const InputDecoration(labelText: 'Emergency contact name')),
                   TextFormField(
                     controller: c[4],
                     keyboardType: TextInputType.phone,
+                    inputFormatters: InputRules.phone,
                     decoration: const InputDecoration(labelText: 'Emergency contact phone'),
+                    validator: InputRules.phoneNumber,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   DropdownButtonFormField<String>(
@@ -229,6 +231,7 @@ Future<void> _resetPin(BuildContext context, CaregiverRepository repo, PatientPr
               TextFormField(
                 controller: c[0],
                 keyboardType: TextInputType.number,
+                inputFormatters: InputRules.pin,
                 maxLength: 4,
                 obscureText: true,
                 decoration: const InputDecoration(labelText: 'New 4-digit PIN'),
@@ -237,6 +240,7 @@ Future<void> _resetPin(BuildContext context, CaregiverRepository repo, PatientPr
               TextFormField(
                 controller: c[1],
                 keyboardType: TextInputType.number,
+                inputFormatters: InputRules.pin,
                 maxLength: 4,
                 obscureText: true,
                 decoration: const InputDecoration(labelText: 'Type it again'),
@@ -295,6 +299,11 @@ Future<void> _createAndLinkPatient(
 ) async {
   final formKey = GlobalKey<FormState>();
 
+  // Errors stay inside the dialog so a failed attempt is never silent. Kept
+  // out here so dialog rebuilds (e.g. the keyboard opening) don't reset them.
+  String? error;
+  var busy = false;
+
   final created = await showDialog<(PatientProvisioningResult, String)>(
     context: context,
     builder: (dialogContext) => TextControllersScope(
@@ -309,89 +318,117 @@ Future<void> _createAndLinkPatient(
       ],
       builder: (dialogContext, c) {
         final [fullName, preferredName, relationship, age, pin, emergencyName, emergencyPhone] = c;
-        return AlertDialog(
-          title: const Text('Create & Link Patient'),
-          content: SingleChildScrollView(
-            child: Form(
-              key: formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextFormField(
-                    controller: fullName,
-                    decoration: const InputDecoration(
-                        labelText: 'Patient Full Name (Dummy/Test)', border: OutlineInputBorder()),
-                    validator: (v) => v == null || v.trim().length < 2 ? 'Required' : null,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextFormField(
-                    controller: preferredName,
-                    decoration: const InputDecoration(labelText: 'Preferred Name', border: OutlineInputBorder()),
-                    validator: requiredText,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextFormField(
-                    controller: relationship,
-                    decoration: const InputDecoration(
-                      labelText: 'Your Relationship (e.g. Daughter, Son)',
-                      border: OutlineInputBorder(),
+        return StatefulBuilder(
+            builder: (dialogContext, setDialogState) => AlertDialog(
+                  title: const Text('Create & Link Patient'),
+                  content: SingleChildScrollView(
+                    child: Form(
+                      key: formKey,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextFormField(
+                            controller: fullName,
+                            decoration: const InputDecoration(
+                                labelText: 'Patient Full Name (Dummy/Test)', border: OutlineInputBorder()),
+                            validator: (v) => v == null || v.trim().length < 2 ? 'Required' : null,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          TextFormField(
+                            controller: preferredName,
+                            decoration:
+                                const InputDecoration(labelText: 'Preferred Name', border: OutlineInputBorder()),
+                            validator: requiredText,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          TextFormField(
+                            controller: relationship,
+                            decoration: const InputDecoration(
+                              labelText: 'Your Relationship (e.g. Daughter, Son)',
+                              border: OutlineInputBorder(),
+                            ),
+                            validator: requiredText,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          TextFormField(
+                            controller: age,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: InputRules.age,
+                            decoration:
+                                const InputDecoration(labelText: 'Age (optional)', border: OutlineInputBorder()),
+                            validator: InputRules.optionalAge,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          TextFormField(
+                            controller: pin,
+                            keyboardType: TextInputType.number,
+                            inputFormatters: InputRules.pin,
+                            maxLength: 4,
+                            decoration:
+                                const InputDecoration(labelText: '4-Digit Patient PIN', border: OutlineInputBorder()),
+                            validator: (v) => v != null && SecurePinService.isValidPin(v) ? null : 'Enter 4 digits',
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          TextFormField(
+                            controller: emergencyName,
+                            decoration: const InputDecoration(
+                                labelText: 'Emergency Contact Name', border: OutlineInputBorder()),
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          TextFormField(
+                            controller: emergencyPhone,
+                            keyboardType: TextInputType.phone,
+                            inputFormatters: InputRules.phone,
+                            decoration: const InputDecoration(
+                                labelText: 'Emergency Contact Phone', border: OutlineInputBorder()),
+                            validator: InputRules.phoneNumber,
+                          ),
+                          if (error != null) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(error!, style: const TextStyle(color: AppColors.gentleCoral)),
+                          ],
+                        ],
+                      ),
                     ),
-                    validator: requiredText,
                   ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextFormField(
-                    controller: age,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(labelText: 'Age (optional)', border: OutlineInputBorder()),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextFormField(
-                    controller: pin,
-                    keyboardType: TextInputType.number,
-                    maxLength: 4,
-                    decoration: const InputDecoration(labelText: '4-Digit Patient PIN', border: OutlineInputBorder()),
-                    validator: (v) => v != null && SecurePinService.isValidPin(v) ? null : 'Enter 4 digits',
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextFormField(
-                    controller: emergencyName,
-                    decoration:
-                        const InputDecoration(labelText: 'Emergency Contact Name', border: OutlineInputBorder()),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextFormField(
-                    controller: emergencyPhone,
-                    keyboardType: TextInputType.phone,
-                    decoration:
-                        const InputDecoration(labelText: 'Emergency Contact Phone', border: OutlineInputBorder()),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
-            ElevatedButton(
-              onPressed: () async {
-                if (!(formKey.currentState?.validate() ?? false)) return;
-                final pinValue = pin.text;
-                final result = await session.createAndLinkPatient(
-                  fullName: fullName.text,
-                  preferredName: preferredName.text,
-                  pin: pinValue,
-                  relationship: relationship.text,
-                  age: int.tryParse(age.text.trim()),
-                  emergencyContactName: trimmedOrNull(emergencyName.text),
-                  emergencyContactPhone: trimmedOrNull(emergencyPhone.text),
-                );
-                if (dialogContext.mounted) {
-                  Navigator.of(dialogContext).pop(result == null ? null : (result, pinValue));
-                }
-              },
-              child: const Text('Create Patient'),
-            ),
-          ],
-        );
+                  actions: [
+                    TextButton(
+                        onPressed: busy ? null : () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
+                    ElevatedButton(
+                      onPressed: busy
+                          ? null
+                          : () async {
+                              if (!(formKey.currentState?.validate() ?? false)) return;
+                              setDialogState(() {
+                                busy = true;
+                                error = null;
+                              });
+                              final pinValue = pin.text;
+                              final result = await session.createAndLinkPatient(
+                                fullName: fullName.text,
+                                preferredName: preferredName.text,
+                                pin: pinValue,
+                                relationship: relationship.text,
+                                age: int.tryParse(age.text.trim()),
+                                emergencyContactName: trimmedOrNull(emergencyName.text),
+                                emergencyContactPhone: trimmedOrNull(emergencyPhone.text),
+                              );
+                              if (!dialogContext.mounted) return;
+                              if (result == null) {
+                                setDialogState(() {
+                                  busy = false;
+                                  error = session.errorMessage ?? 'Could not create the patient. Please try again.';
+                                });
+                                return;
+                              }
+                              Navigator.of(dialogContext).pop((result, pinValue));
+                            },
+                      child: busy
+                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Text('Create Patient'),
+                    ),
+                  ],
+                ));
       },
     ),
   );
@@ -401,8 +438,6 @@ Future<void> _createAndLinkPatient(
     final (result, pinValue) = created;
     onCreated(result.patientProfile.patientId);
     await _showProvisionedDialog(context, session, result, pinValue);
-  } else if (session.errorMessage != null) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(session.errorMessage!)));
   }
 }
 

@@ -13,8 +13,12 @@ abstract class UserRepository {
   Stream<List<PatientProfile>> watchPatientsForCaregiver(String caregiverUid);
   Stream<List<PatientProfile>> watchPatientsForHealthcare(String healthcareUid);
 
+  /// Writes the patient profile and the caregiver link, as the caregiver.
+  ///
+  /// The patient's own `users/{uid}` document must be written separately while
+  /// signed in as the patient: `firestore.rules` only lets a user create their
+  /// own user document.
   Future<void> createPatientWithCaregiverLink({
-    required AppUser patientUser,
     required PatientProfile patientProfile,
     required CaregiverLink caregiverLink,
   });
@@ -113,15 +117,11 @@ class FirestoreUserRepository implements UserRepository {
 
   @override
   Future<void> createPatientWithCaregiverLink({
-    required AppUser patientUser,
     required PatientProfile patientProfile,
     required CaregiverLink caregiverLink,
   }) async {
     final batch = _firestore.batch();
 
-    final userRef = _firestore
-        .collection(FirestoreCollections.users)
-        .doc(patientUser.uid);
     final patientRef = _firestore
         .collection(FirestoreCollections.patients)
         .doc(patientProfile.patientId);
@@ -129,7 +129,6 @@ class FirestoreUserRepository implements UserRepository {
         .collection(FirestoreCollections.caregiverLinks)
         .doc(caregiverLink.linkId);
 
-    batch.set(userRef, patientUser.toMap());
     batch.set(patientRef, patientProfile.toMap());
     batch.set(linkRef, caregiverLink.toMap());
 
