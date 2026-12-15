@@ -239,7 +239,26 @@ Tasks:
   * **Notifications (FCM)**: receive missed-activity alerts, schedule updates,
     and safe-zone alerts.
 
-[PHASE 6] HEALTHCARE MODULE (Owner: Member 2)
+[PHASE 6] HEALTHCARE MODULE (Owner: Member 2) — CODE COMPLETE on `feat/caregiver-healthcare-geofence` (rules deploy + device verification pending)
+Status notes:
+- Portal tabs: Patients (assigned only), Appointments (upcoming across all assigned patients),
+  My Profile (doctor info; email stored lower-case so caregivers can find it).
+- Patient page `/healthcare/patients/:id`: emergency contact + Call, clinical record (clinician-recorded
+  severity, diagnosis note, conditions, medications, allergies, care notes, game level cap), game
+  activity (engagement only), links to reports and appointments.
+- Shared screens for doctors AND caregivers: `lib/features/medical_reports/` (PDF/JPG/PNG up to 25 MB,
+  grouped by month; delete = healthcare or the caregiver who uploaded) and `lib/features/appointments/`
+  (upcoming/history, add/edit/complete/cancel; patient reminder 1 h before as reminders/appt_<id>;
+  caregiver gets an `appointment` notification when a doctor books/changes/cancels).
+- Caregiver hub: Care Team card (add a doctor by sign-in email, remove), Reports + Appointments buttons.
+- New dependency: file_picker (PDFs + images, works on web via bytes).
+- firestore.rules tightened: caregivers can't write clinician fields or pre-fill them at creation;
+  healthcare can write ONLY clinician fields; healthcare may manage only appt_ reminders; uploader
+  caregiver may delete their own reports. Compiled OK via `firebase deploy --only firestore:rules --dry-run`.
+  MUST DEPLOY: `firebase deploy --only firestore:rules` (doctor-booked appointment reminders fail until then).
+- Reports need Firebase Storage enabled + `firebase deploy --only storage` (still pending from Phase 2).
+- Fixed: healthcare app bar overflowed on phone widths (role badge moved into the header strip).
+- Tests: `test/healthcare_module_test.dart` (10 cases). `flutter analyze` clean, 61/61 tests passing.
 Tasks:
 - Build full Healthcare Dashboard (`lib/features/healthcare/`):
   * **Doctor Information**: doctor name, specialization, contact, hospital/clinic.

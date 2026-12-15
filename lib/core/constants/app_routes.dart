@@ -23,14 +23,23 @@ class AppRoutes {
   static const String caregiverDashboard = '/caregiver';
   static const String caregiverMemories = '/caregiver/patients/:patientId/memories';
   static const String caregiverPeople = '/caregiver/patients/:patientId/people';
+  static const String caregiverReports = '/caregiver/patients/:patientId/reports';
+  static const String caregiverAppointments = '/caregiver/patients/:patientId/appointments';
 
   // Healthcare module routes
   static const String healthcareDashboard = '/healthcare';
+  static const String healthcarePatient = '/healthcare/patients/:patientId';
+  static const String healthcareReports = '/healthcare/patients/:patientId/reports';
+  static const String healthcareAppointments = '/healthcare/patients/:patientId/appointments';
 
   static String caregiverMemoriesPath(String patientId) => '/caregiver/patients/$patientId/memories';
   static String caregiverPeoplePath(String patientId) => '/caregiver/patients/$patientId/people';
+  static String caregiverReportsPath(String patientId) => '/caregiver/patients/$patientId/reports';
+  static String caregiverAppointmentsPath(String patientId) => '/caregiver/patients/$patientId/appointments';
+  static String healthcarePatientPath(String patientId) => '/healthcare/patients/$patientId';
+  static String healthcareReportsPath(String patientId) => '/healthcare/patients/$patientId/reports';
+  static String healthcareAppointmentsPath(String patientId) => '/healthcare/patients/$patientId/appointments';
 
   /// Location for a specific game at a requested difficulty level.
-  static String gamePlayPath(String gameId, Enum level) =>
-      '/patient/cognitive-games/play/$gameId?level=${level.name}';
+  static String gamePlayPath(String gameId, Enum level) => '/patient/cognitive-games/play/$gameId?level=${level.name}';
 }

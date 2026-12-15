@@ -1,6 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter_localizations/flutter_localizations.dart'
-    show GlobalWidgetsLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -14,6 +13,7 @@ import 'package:dementia_care/core/services/tts_service.dart';
 import 'package:dementia_care/core/theme/app_theme.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
 import 'package:dementia_care/features/cognitive_games/data/game_repository.dart';
+import 'package:dementia_care/features/healthcare/data/healthcare_repository.dart';
 import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
 
 /// Root application widget holding global session, theme, and router state.
@@ -27,6 +27,7 @@ class DementiaCareApp extends StatefulWidget {
     this.gameRepository,
     this.caregiverRepository,
     this.pushNotificationService,
+    this.healthcareRepository,
   });
 
   /// Optional controller injection to simplify unit and widget testing.
@@ -50,6 +51,9 @@ class DementiaCareApp extends StatefulWidget {
   /// Optional push registration injection (null disables it in tests).
   final PushNotificationService? pushNotificationService;
 
+  /// Optional healthcare repository injection for widget tests.
+  final HealthcareRepository? healthcareRepository;
+
   @override
   State<DementiaCareApp> createState() => _DementiaCareAppState();
 }
@@ -62,6 +66,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
   late final GameRepository? _gameRepository;
   late final CaregiverRepository? _caregiverRepository;
   late final PushNotificationService? _pushNotificationService;
+  late final HealthcareRepository? _healthcareRepository;
   late final GoRouter _router;
   late final bool _ownsController;
   late final bool _ownsTts;
@@ -73,20 +78,17 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
     _ownsTts = widget.ttsService == null;
     _sessionController = widget.sessionController ?? SessionController();
     _ttsService = widget.ttsService ?? FlutterTtsService();
-    _patientDataRepository = widget.patientDataRepository ??
-        (FirebaseBootstrap.isInitialized
-            ? FirestorePatientDataRepository()
-            : null);
-    _patientMediaService = widget.patientMediaService ??
-        (FirebaseBootstrap.isInitialized
-            ? FirebasePatientMediaService()
-            : null);
-    _gameRepository = widget.gameRepository ??
-        (FirebaseBootstrap.isInitialized ? FirestoreGameRepository() : null);
-    _caregiverRepository = widget.caregiverRepository ??
-        (FirebaseBootstrap.isInitialized ? FirestoreCaregiverRepository() : null);
-    _pushNotificationService = widget.pushNotificationService ??
-        (FirebaseBootstrap.isInitialized ? FirebasePushNotificationService() : null);
+    _patientDataRepository =
+        widget.patientDataRepository ?? (FirebaseBootstrap.isInitialized ? FirestorePatientDataRepository() : null);
+    _patientMediaService =
+        widget.patientMediaService ?? (FirebaseBootstrap.isInitialized ? FirebasePatientMediaService() : null);
+    _gameRepository = widget.gameRepository ?? (FirebaseBootstrap.isInitialized ? FirestoreGameRepository() : null);
+    _caregiverRepository =
+        widget.caregiverRepository ?? (FirebaseBootstrap.isInitialized ? FirestoreCaregiverRepository() : null);
+    _pushNotificationService =
+        widget.pushNotificationService ?? (FirebaseBootstrap.isInitialized ? FirebasePushNotificationService() : null);
+    _healthcareRepository =
+        widget.healthcareRepository ?? (FirebaseBootstrap.isInitialized ? FirestoreHealthcareRepository() : null);
     _router = AppRouter.create(_sessionController);
     if (_ownsController) {
       _sessionController.initialize();
@@ -118,6 +120,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
         Provider<GameRepository?>.value(value: _gameRepository),
         Provider<CaregiverRepository?>.value(value: _caregiverRepository),
         Provider<PushNotificationService?>.value(value: _pushNotificationService),
+        Provider<HealthcareRepository?>.value(value: _healthcareRepository),
       ],
       child: Consumer<SessionController>(
         builder: (context, session, _) {

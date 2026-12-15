@@ -6,7 +6,7 @@ import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
-import 'package:dementia_care/features/caregiver/presentation/caregiver_ui.dart';
+import 'package:dementia_care/shared/widgets/hub_ui.dart';
 import 'package:dementia_care/features/cognitive_games/domain/game_catalog.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/text_controllers_scope.dart';
@@ -54,7 +54,7 @@ class _SettingsCard extends StatelessWidget {
       patient.preferredActivities.isEmpty ? GameIds.all.toSet() : patient.preferredActivities.toSet();
 
   void _setLimit(BuildContext context, int value) {
-    runCaregiverWrite(
+    runWrite(
       context,
       repo.updatePatient(patient.patientId, {'dailyActivityLimit': value}),
       success: 'Daily limit set to $value.',
@@ -70,7 +70,7 @@ class _SettingsCard extends StatelessWidget {
       );
       return;
     }
-    runCaregiverWrite(
+    runWrite(
       context,
       repo.updatePatient(patient.patientId, {
         'preferredActivities': [
@@ -232,7 +232,7 @@ class _HistoryCard extends StatelessWidget {
     );
     if (text == null || !context.mounted || (text.isEmpty && mood == null)) return;
     final uid = context.read<SessionController>().currentUser?.uid ?? '';
-    await runCaregiverWrite(
+    await runWrite(
       context,
       repo.saveFeedback(CaregiverFeedback(
         feedbackId: repo.newId(FirestoreCollections.caregiverFeedback),

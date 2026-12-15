@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
-import 'package:dementia_care/features/caregiver/presentation/caregiver_ui.dart';
+import 'package:dementia_care/shared/widgets/hub_ui.dart';
 import 'package:dementia_care/features/cognitive_games/data/game_repository.dart';
 import 'package:dementia_care/features/schedule/domain/patient_task_status.dart';
 import 'package:dementia_care/shared/models/models.dart';
@@ -65,7 +65,7 @@ class AlertsCard extends StatelessWidget {
           trailing: unread.isEmpty
               ? null
               : TextButton(
-                  onPressed: () => runCaregiverWrite(
+                  onPressed: () => runWrite(
                     context,
                     Future.wait([for (final n in unread) repo.markNotificationRead(n.notificationId)]),
                     success: 'All alerts marked as read.',
@@ -94,7 +94,7 @@ class AlertsCard extends StatelessWidget {
                             : IconButton(
                                 tooltip: 'Mark as read',
                                 icon: const Icon(Icons.done_rounded),
-                                onPressed: () => runCaregiverWrite(
+                                onPressed: () => runWrite(
                                   context,
                                   repo.markNotificationRead(n.notificationId),
                                   success: 'Marked as read.',

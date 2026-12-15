@@ -6,7 +6,7 @@ import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
-import 'package:dementia_care/features/caregiver/presentation/caregiver_ui.dart';
+import 'package:dementia_care/shared/widgets/hub_ui.dart';
 import 'package:dementia_care/features/caregiver/presentation/media_fields.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/smriti_network_image.dart';
@@ -85,8 +85,7 @@ class PeopleCurationScreen extends StatelessWidget {
                                 message: 'They will no longer appear in the patient\'s My People.',
                               );
                               if (ok && context.mounted) {
-                                await runCaregiverWrite(context, repo.deletePerson(person.personId),
-                                    success: 'Person removed.');
+                                await runWrite(context, repo.deletePerson(person.personId), success: 'Person removed.');
                               }
                             },
                           ),
@@ -150,7 +149,7 @@ class _PersonFormPageState extends State<_PersonFormPage> {
       );
       if (!mounted) return;
       final uid = context.read<SessionController>().currentUser?.uid ?? '';
-      final saved = await runCaregiverWrite(
+      final saved = await runWrite(
         context,
         repo.savePerson(FamiliarPerson(
           personId: widget.person?.personId ?? repo.newId(FirestoreCollections.familiarPeople),

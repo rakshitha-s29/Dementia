@@ -5,6 +5,7 @@ import 'package:dementia_care/features/authentication/presentation/caregiver_aut
 import 'package:dementia_care/features/authentication/presentation/healthcare_auth_screen.dart';
 import 'package:dementia_care/features/authentication/presentation/patient_pin_unlock_screen.dart';
 import 'package:dementia_care/features/authentication/presentation/role_entry_screen.dart';
+import 'package:dementia_care/features/appointments/presentation/appointments_screen.dart';
 import 'package:dementia_care/features/caregiver/presentation/caregiver_dashboard_screen.dart';
 import 'package:dementia_care/features/caregiver/presentation/memory_curation_screen.dart';
 import 'package:dementia_care/features/caregiver/presentation/people_curation_screen.dart';
@@ -12,6 +13,8 @@ import 'package:dementia_care/features/cognitive_games/presentation/cognitive_ga
 import 'package:dementia_care/features/cognitive_games/presentation/game_play_screen.dart';
 import 'package:dementia_care/features/emergency_help/presentation/emergency_help_screen.dart';
 import 'package:dementia_care/features/healthcare/presentation/healthcare_dashboard_screen.dart';
+import 'package:dementia_care/features/healthcare/presentation/patient_clinical_screen.dart';
+import 'package:dementia_care/features/medical_reports/presentation/medical_reports_screen.dart';
 import 'package:dementia_care/features/memory_lane/presentation/memory_lane_screen.dart';
 import 'package:dementia_care/features/my_journal/presentation/my_journal_screen.dart';
 import 'package:dementia_care/features/my_people/presentation/my_people_screen.dart';
@@ -43,10 +46,8 @@ class AppRouter {
         }
 
         final isPatientRoute = location.startsWith(AppRoutes.patientDashboard);
-        final isCaregiverRoute =
-            location.startsWith(AppRoutes.caregiverDashboard);
-        final isHealthcareRoute =
-            location.startsWith(AppRoutes.healthcareDashboard);
+        final isCaregiverRoute = location.startsWith(AppRoutes.caregiverDashboard);
+        final isHealthcareRoute = location.startsWith(AppRoutes.healthcareDashboard);
 
         if (role == UserRole.patient && !isPatientRoute) {
           return UserRole.patient.homeRoute;
@@ -133,8 +134,28 @@ class AppRouter {
           builder: (context, state) => PeopleCurationScreen(patientId: state.pathParameters['patientId'] ?? ''),
         ),
         GoRoute(
+          path: AppRoutes.caregiverReports,
+          builder: (context, state) => MedicalReportsScreen(patientId: state.pathParameters['patientId'] ?? ''),
+        ),
+        GoRoute(
+          path: AppRoutes.caregiverAppointments,
+          builder: (context, state) => AppointmentsScreen(patientId: state.pathParameters['patientId'] ?? ''),
+        ),
+        GoRoute(
           path: AppRoutes.healthcareDashboard,
           builder: (context, state) => const HealthcareDashboardScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.healthcarePatient,
+          builder: (context, state) => PatientClinicalScreen(patientId: state.pathParameters['patientId'] ?? ''),
+        ),
+        GoRoute(
+          path: AppRoutes.healthcareReports,
+          builder: (context, state) => MedicalReportsScreen(patientId: state.pathParameters['patientId'] ?? ''),
+        ),
+        GoRoute(
+          path: AppRoutes.healthcareAppointments,
+          builder: (context, state) => AppointmentsScreen(patientId: state.pathParameters['patientId'] ?? ''),
         ),
       ],
     );

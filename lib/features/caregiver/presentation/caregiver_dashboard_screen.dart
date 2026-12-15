@@ -5,7 +5,7 @@ import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
-import 'package:dementia_care/features/caregiver/presentation/caregiver_ui.dart';
+import 'package:dementia_care/shared/widgets/hub_ui.dart';
 import 'package:dementia_care/features/caregiver/presentation/tabs/activities_tab.dart';
 import 'package:dementia_care/features/caregiver/presentation/tabs/overview_tab.dart';
 import 'package:dementia_care/features/caregiver/presentation/tabs/patients_tab.dart';

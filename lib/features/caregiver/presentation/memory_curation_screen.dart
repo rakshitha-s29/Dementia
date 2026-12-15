@@ -6,7 +6,7 @@ import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
-import 'package:dementia_care/features/caregiver/presentation/caregiver_ui.dart';
+import 'package:dementia_care/shared/widgets/hub_ui.dart';
 import 'package:dementia_care/features/caregiver/presentation/media_fields.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/text_controllers_scope.dart';
@@ -70,7 +70,7 @@ class _MemoryCurationScreenState extends State<MemoryCurationScreen> {
     if (result == null || !mounted) return;
     final (title, description) = result;
 
-    await runCaregiverWrite(
+    await runWrite(
       context,
       repo.saveAlbum(MemoryAlbum(
         albumId: album?.albumId ?? repo.newId(FirestoreCollections.memoryAlbums),
@@ -99,7 +99,7 @@ class _MemoryCurationScreenState extends State<MemoryCurationScreen> {
     );
     if (!ok || !mounted) return;
     if (_albumFilter == album.albumId) setState(() => _albumFilter = null);
-    await runCaregiverWrite(
+    await runWrite(
       context,
       repo.deleteAlbum(patientId: widget.patientId, albumId: album.albumId),
       success: 'Album deleted.',
@@ -209,7 +209,7 @@ class _MemoryCurationScreenState extends State<MemoryCurationScreen> {
                       memory: memory,
                       albumTitle: albumTitles[memory.albumId] ?? 'Unknown album',
                       onEdit: () => _openMemoryForm(albums, memory),
-                      onToggleApproved: (value) => runCaregiverWrite(
+                      onToggleApproved: (value) => runWrite(
                         context,
                         repo.setMemoryApproved(memory.memoryId, value),
                         success: value ? 'Now visible to the patient.' : 'Hidden from the patient.',
@@ -221,8 +221,7 @@ class _MemoryCurationScreenState extends State<MemoryCurationScreen> {
                           message: 'The patient will no longer see this memory.',
                         );
                         if (ok && context.mounted) {
-                          await runCaregiverWrite(context, repo.deleteMemory(memory.memoryId),
-                              success: 'Memory deleted.');
+                          await runWrite(context, repo.deleteMemory(memory.memoryId), success: 'Memory deleted.');
                         }
                       },
                     ),
@@ -390,7 +389,7 @@ class _MemoryFormPageState extends State<_MemoryFormPage> {
       );
       if (!mounted) return;
       final uid = context.read<SessionController>().currentUser?.uid ?? '';
-      final saved = await runCaregiverWrite(
+      final saved = await runWrite(
         context,
         repo.saveMemory(MemoryItem(
           memoryId: widget.memory?.memoryId ?? repo.newId(FirestoreCollections.memories),

@@ -68,6 +68,7 @@ dependencies:
 
   # One-tap phone dialer for Help & Emergency Contact
   url_launcher: ^6.3.3
+  file_picker: ^13.6.3
 
 dev_dependencies:
   flutter_test:

@@ -35,7 +35,7 @@ class _KeyedStreamBuilderState<T> extends State<KeyedStreamBuilder<T>> {
 }
 
 /// Runs a Firestore write, reporting success (or "will sync") and errors.
-Future<bool> runCaregiverWrite(
+Future<bool> runWrite(
   BuildContext context,
   Future<void> write, {
   String success = 'Saved.',
@@ -50,7 +50,7 @@ Future<bool> runCaregiverWrite(
       ));
     return true;
   } catch (error) {
-    debugPrint('Caregiver write failed: $error');
+    debugPrint("Write failed: $error");
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(content: Text('Could not save: $error')));
@@ -62,6 +62,8 @@ Future<bool> confirmDelete(
   BuildContext context, {
   required String title,
   required String message,
+  String confirmLabel = 'Delete',
+  String cancelLabel = 'Cancel',
 }) async {
   final result = await showDialog<bool>(
     context: context,
@@ -69,11 +71,11 @@ Future<bool> confirmDelete(
       title: Text(title),
       content: Text(message),
       actions: [
-        TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(cancelLabel)),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: AppColors.gentleCoral),
           onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: const Text('Delete'),
+          child: Text(confirmLabel),
         ),
       ],
     ),

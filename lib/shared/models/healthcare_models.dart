@@ -115,6 +115,7 @@ class MedicalReport {
     required this.reportDate,
     required this.createdAt,
     this.notes,
+    this.storagePath,
   });
 
   final String reportId;
@@ -127,6 +128,9 @@ class MedicalReport {
   final String? notes;
   final DateTime createdAt;
 
+  /// Firebase Storage path of the file, used to delete it with the report.
+  final String? storagePath;
+
   factory MedicalReport.fromMap(Map<String, dynamic> map, {String? id}) {
     return MedicalReport(
       reportId: id ?? (map['reportId'] as String? ?? ''),
@@ -138,6 +142,7 @@ class MedicalReport {
       reportDate: FirestoreModelHelper.parseDateTime(map['reportDate']),
       notes: map['notes'] as String?,
       createdAt: FirestoreModelHelper.parseDateTime(map['createdAt']),
+      storagePath: map['storagePath'] as String?,
     );
   }
 
@@ -152,6 +157,67 @@ class MedicalReport {
       'reportDate': Timestamp.fromDate(reportDate),
       'notes': notes,
       'createdAt': Timestamp.fromDate(createdAt),
+      'storagePath': storagePath,
     };
   }
+}
+
+/// Clinician-entered structured clinical information, stored as the
+/// `clinicalInfo` map on `patients/{patientId}`. Only assigned healthcare
+/// professionals may write it (see firestore.rules).
+class ClinicalInfo {
+  const ClinicalInfo({
+    this.conditions,
+    this.medications,
+    this.allergies,
+    this.careNotes,
+    this.reviewedByUid,
+    this.reviewedAt,
+  });
+
+  final String? conditions;
+  final String? medications;
+  final String? allergies;
+  final String? careNotes;
+  final String? reviewedByUid;
+  final DateTime? reviewedAt;
+
+  bool get isEmpty => [conditions, medications, allergies, careNotes].every((v) => v == null || v.isEmpty);
+
+  factory ClinicalInfo.fromMap(Map<String, dynamic> map) {
+    return ClinicalInfo(
+      conditions: map['conditions'] as String?,
+      medications: map['medications'] as String?,
+      allergies: map['allergies'] as String?,
+      careNotes: map['careNotes'] as String?,
+      reviewedByUid: map['reviewedByUid'] as String?,
+      reviewedAt: FirestoreModelHelper.parseNullableDateTime(map['reviewedAt']),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'conditions': conditions,
+      'medications': medications,
+      'allergies': allergies,
+      'careNotes': careNotes,
+      'reviewedByUid': reviewedByUid,
+      'reviewedAt': reviewedAt != null ? Timestamp.fromDate(reviewedAt!) : null,
+    };
+  }
+}
+
+/// Clinician-recorded severity categories. Recorded by a professional only;
+/// the app never infers these from game results.
+class SeverityCategories {
+  SeverityCategories._();
+
+  static const values = ['not_specified', 'mild', 'moderate', 'severe'];
+
+  static String label(String? value) => switch (value) {
+        'mild' => 'Mild',
+        'moderate' => 'Moderate',
+        'severe' => 'Severe',
+        _ => 'Not specified',
+      };
 }

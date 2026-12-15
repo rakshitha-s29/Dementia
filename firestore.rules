@@ -56,6 +56,11 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Fields only an assigned healthcare professional may write.
+    function clinicianFields() {
+      return ['clinicianDiagnosisNote', 'clinicianSeverityCategory', 'maxAllowedDifficulty', 'clinicalInfo'];
+    }
+
     // Patient profiles: strict role-based isolation.
     match /patients/{patientId} {
       allow read: if isSignedIn() && (
@@ -64,14 +69,29 @@ service cloud.firestore {
         request.auth.uid in resource.data.assignedHealthcareUids
       );
 
+      // A caregiver creates the profile but may not pre-fill clinician fields.
       allow create: if isSignedIn() &&
         userRole() == 'caregiver' &&
         request.resource.data.primaryCaregiverUid == request.auth.uid &&
-        request.auth.uid in request.resource.data.caregiverUids;
+        request.auth.uid in request.resource.data.caregiverUids &&
+        request.resource.data.get('clinicianDiagnosisNote', null) == null &&
+        request.resource.data.get('clinicianSeverityCategory', null) == null &&
+        request.resource.data.get('clinicalInfo', null) == null &&
+        request.resource.data.get('maxAllowedDifficulty', 'advanced') == 'advanced';
 
+      // Caregivers: anything except clinician fields and the patient's identity.
+      // Healthcare: clinician fields only. Patient: language only.
       allow update: if isSignedIn() && (
-        request.auth.uid in resource.data.caregiverUids ||
-        request.auth.uid in resource.data.assignedHealthcareUids ||
+        (
+          request.auth.uid in resource.data.caregiverUids &&
+          !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(clinicianFields().concat(['patientUid', 'createdAt']))
+        ) ||
+        (
+          request.auth.uid in resource.data.assignedHealthcareUids &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(clinicianFields().concat(['updatedAt']))
+        ) ||
         (
           resource.data.patientUid == request.auth.uid &&
           request.resource.data.diff(resource.data).affectedKeys()
@@ -158,15 +178,27 @@ service cloud.firestore {
       allow delete: if isLinkedCaregiver(resource.data.patientId);
     }
 
+    // Assigned healthcare professionals may manage only appointment
+    // reminders, whose ids start with "appt_".
     match /reminders/{reminderId} {
       allow read: if isPatientOwner(resource.data.patientId) ||
         isLinkedCaregiver(resource.data.patientId);
-      allow create: if isLinkedCaregiver(request.resource.data.patientId);
+      allow create: if isLinkedCaregiver(request.resource.data.patientId) ||
+        (reminderId.matches('appt_.*') && isAssignedHealthcare(request.resource.data.patientId));
       allow update: if isLinkedCaregiver(resource.data.patientId) ||
+        (reminderId.matches('appt_.*') &&
+         isAssignedHealthcare(resource.data.patientId) &&
+         request.resource.data.patientId == resource.data.patientId) ||
         (isPatientOwner(resource.data.patientId) &&
          request.resource.data.diff(resource.data).affectedKeys()
            .hasOnly(['status', 'postponedUntil', 'updatedAt']));
-      allow delete: if isLinkedCaregiver(resource.data.patientId);
+      // Deleting a reminder that does not exist is harmless (lets a batch
+      // "remove the appointment reminder if any" succeed).
+      allow delete: if isSignedIn() && (
+        resource == null ||
+        isLinkedCaregiver(resource.data.patientId) ||
+        (reminderId.matches('appt_.*') && isAssignedHealthcare(resource.data.patientId))
+      );
     }
 
     // Cognitive game catalog (read-only for clients)
@@ -242,7 +274,8 @@ service cloud.firestore {
         isAssignedHealthcare(resource.data.patientId);
       allow create, update: if isAssignedHealthcare(request.resource.data.patientId) ||
         isLinkedCaregiver(request.resource.data.patientId);
-      allow delete: if isAssignedHealthcare(resource.data.patientId);
+      allow delete: if isAssignedHealthcare(resource.data.patientId) ||
+        (isLinkedCaregiver(resource.data.patientId) && resource.data.uploadedByUid == request.auth.uid);
     }
 
     // Notifications

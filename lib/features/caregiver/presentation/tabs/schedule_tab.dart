@@ -6,7 +6,7 @@ import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
-import 'package:dementia_care/features/caregiver/presentation/caregiver_ui.dart';
+import 'package:dementia_care/shared/widgets/hub_ui.dart';
 import 'package:dementia_care/features/schedule/domain/patient_task_status.dart';
 import 'package:dementia_care/shared/models/models.dart';
 
@@ -81,7 +81,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
             createdByUid: r.createdByUid,
             updatedAt: now,
           ));
-      await runCaregiverWrite(
+      await runWrite(
         context,
         Future.wait([
           repo.saveSchedules([updated]),
@@ -122,7 +122,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
         ));
       }
     }
-    await runCaregiverWrite(
+    await runWrite(
       context,
       Future.wait([repo.saveSchedules(activities), if (newReminders.isNotEmpty) repo.saveReminders(newReminders)]),
       success: form.repeatDays > 1 ? 'Added for ${form.repeatDays} days.' : 'Activity added.',
@@ -137,7 +137,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
       message: linked.isEmpty ? 'This activity will be removed.' : 'This also removes its reminder.',
     );
     if (!ok || !mounted) return;
-    await runCaregiverWrite(
+    await runWrite(
       context,
       Future.wait([repo.deleteSchedule(a.scheduleId), for (final r in linked) repo.deleteReminder(r.reminderId)]),
       success: 'Activity deleted.',
@@ -148,7 +148,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
     final form = await showDialog<_ReminderForm>(context: context, builder: (_) => const _ReminderDialog());
     if (form == null || !mounted) return;
     final at = DateTime(_day.year, _day.month, _day.day, form.time.hour, form.time.minute);
-    await runCaregiverWrite(
+    await runWrite(
       context,
       repo.saveReminders([
         ReminderItem(
@@ -242,7 +242,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
                         hasReminder: allReminders.any((r) => r.scheduleId == dayActivities[i].scheduleId),
                         onEdit: () => _addOrEditActivity(repo, allReminders, dayActivities[i]),
                         onDelete: () => _deleteActivity(repo, dayActivities[i], allReminders),
-                        onMarkDone: () => runCaregiverWrite(
+                        onMarkDone: () => runWrite(
                           context,
                           repo.markScheduleCompleted(dayActivities[i].scheduleId, _now()),
                           success: 'Marked as done.',
@@ -279,8 +279,7 @@ class _ScheduleTabState extends State<ScheduleTab> {
                           onPressed: () async {
                             if (await confirmDelete(context, title: 'Delete reminder?', message: r.title) &&
                                 context.mounted) {
-                              await runCaregiverWrite(context, repo.deleteReminder(r.reminderId),
-                                  success: 'Reminder deleted.');
+                              await runWrite(context, repo.deleteReminder(r.reminderId), success: 'Reminder deleted.');
                             }
                           },
                         ),

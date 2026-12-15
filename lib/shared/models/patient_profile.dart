@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:dementia_care/shared/models/firestore_model_helper.dart';
+import 'package:dementia_care/shared/models/healthcare_models.dart';
 
 /// Patient profile stored in `patients/{patientId}`.
 class PatientProfile {
@@ -22,6 +23,7 @@ class PatientProfile {
     this.clinicianDiagnosisNote,
     this.clinicianSeverityCategory,
     this.maxAllowedDifficulty = 'advanced',
+    this.clinicalInfo,
     this.pinHash,
     this.pinSalt,
   });
@@ -45,6 +47,9 @@ class PatientProfile {
   final String? clinicianSeverityCategory;
   final String maxAllowedDifficulty;
 
+  /// Structured clinical information entered by an assigned professional.
+  final ClinicalInfo? clinicalInfo;
+
   /// Salted SHA-256 hash of the patient's assisted-unlock PIN.
   final String? pinHash;
   final String? pinSalt;
@@ -60,19 +65,19 @@ class PatientProfile {
       preferredName: map['preferredName'] as String? ?? '',
       primaryCaregiverUid: map['primaryCaregiverUid'] as String? ?? '',
       caregiverUids: FirestoreModelHelper.parseStringList(map['caregiverUids']),
-      assignedHealthcareUids:
-          FirestoreModelHelper.parseStringList(map['assignedHealthcareUids']),
+      assignedHealthcareUids: FirestoreModelHelper.parseStringList(map['assignedHealthcareUids']),
       age: (map['age'] as num?)?.toInt(),
       preferredLanguage: map['preferredLanguage'] as String? ?? 'en',
       emergencyContactName: map['emergencyContactName'] as String?,
       emergencyContactPhone: map['emergencyContactPhone'] as String?,
       dailyActivityLimit: (map['dailyActivityLimit'] as num?)?.toInt() ?? 5,
-      preferredActivities:
-          FirestoreModelHelper.parseStringList(map['preferredActivities']),
+      preferredActivities: FirestoreModelHelper.parseStringList(map['preferredActivities']),
       clinicianDiagnosisNote: map['clinicianDiagnosisNote'] as String?,
       clinicianSeverityCategory: map['clinicianSeverityCategory'] as String?,
-      maxAllowedDifficulty:
-          map['maxAllowedDifficulty'] as String? ?? 'advanced',
+      maxAllowedDifficulty: map['maxAllowedDifficulty'] as String? ?? 'advanced',
+      clinicalInfo: map['clinicalInfo'] is Map
+          ? ClinicalInfo.fromMap(Map<String, dynamic>.from(map['clinicalInfo'] as Map))
+          : null,
       pinHash: map['pinHash'] as String?,
       pinSalt: map['pinSalt'] as String?,
       createdAt: FirestoreModelHelper.parseDateTime(map['createdAt']),
@@ -98,6 +103,7 @@ class PatientProfile {
       'clinicianDiagnosisNote': clinicianDiagnosisNote,
       'clinicianSeverityCategory': clinicianSeverityCategory,
       'maxAllowedDifficulty': maxAllowedDifficulty,
+      'clinicalInfo': clinicalInfo?.toMap(),
       'pinHash': pinHash,
       'pinSalt': pinSalt,
       'createdAt': Timestamp.fromDate(createdAt),

@@ -8,7 +8,8 @@ import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/authentication/services/auth_service.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
-import 'package:dementia_care/features/caregiver/presentation/caregiver_ui.dart';
+import 'package:dementia_care/features/healthcare/data/healthcare_repository.dart';
+import 'package:dementia_care/shared/widgets/hub_ui.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/text_controllers_scope.dart';
 import 'package:dementia_care/shared/widgets/input_rules.dart';
@@ -65,6 +66,7 @@ class PatientsTab extends StatelessWidget {
               ),
             ),
           if (selected != null) _SelectedPatientCard(patient: selected!, repo: repo),
+          if (selected != null) _CareTeamCard(patient: selected!),
         ],
       ],
     );
@@ -116,10 +118,165 @@ class _SelectedPatientCard extends StatelessWidget {
                 label: const Text('My People'),
                 onPressed: () => context.push(AppRoutes.caregiverPeoplePath(patient.patientId)),
               ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.description_rounded),
+                label: const Text('Medical Reports'),
+                onPressed: () => context.push(AppRoutes.caregiverReportsPath(patient.patientId)),
+              ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.event_rounded),
+                label: const Text('Appointments'),
+                onPressed: () => context.push(AppRoutes.caregiverAppointmentsPath(patient.patientId)),
+              ),
             ],
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Healthcare professionals who can see this patient, added by sign-in email.
+class _CareTeamCard extends StatelessWidget {
+  const _CareTeamCard({required this.patient});
+
+  final PatientProfile patient;
+
+  Future<void> _addDoctor(BuildContext context, HealthcareRepository repo) async {
+    final formKey = GlobalKey<FormState>();
+    final email = await showDialog<String>(
+      context: context,
+      builder: (_) => TextControllersScope(
+        initialValues: const [''],
+        builder: (dialogContext, c) => AlertDialog(
+          title: const Text('Add a Healthcare Professional'),
+          content: Form(
+            key: formKey,
+            child: TextFormField(
+              controller: c[0],
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'Their sign-in email',
+                helperText: 'They must already have a Healthcare Portal account.',
+              ),
+              validator: (v) => v != null && v.contains('@') ? null : 'Enter an email address',
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () {
+                if (formKey.currentState!.validate()) Navigator.of(dialogContext).pop(c[0].text.trim());
+              },
+              child: const Text('Find'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (email == null || !context.mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    DoctorProfile? doctor;
+    try {
+      doctor = await repo.findDoctorByEmail(email);
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text('Could not search: $error')));
+      return;
+    }
+    if (!context.mounted) return;
+    if (doctor == null) {
+      messenger.showSnackBar(SnackBar(content: Text('No Healthcare Portal account uses $email.')));
+      return;
+    }
+    if (patient.assignedHealthcareUids.contains(doctor.doctorUid)) {
+      messenger.showSnackBar(SnackBar(content: Text('${doctor.name} is already on the care team.')));
+      return;
+    }
+    final found = doctor;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Add ${found.name}?'),
+        content: Text(
+          '${found.specialization} · ${found.hospitalOrClinic}\n\n'
+          'They will be able to see ${patient.preferredName}\'s profile, medical reports, appointments, and game '
+          'activity, and record clinical information.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('Add')),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    await runWrite(
+      context,
+      repo.assignDoctor(
+        patientId: patient.patientId,
+        doctorUid: found.doctorUid,
+        caregiverUid: context.read<SessionController>().currentUser?.uid ?? '',
+      ),
+      success: '${found.name} added to the care team.',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = context.watch<HealthcareRepository?>();
+    if (repo == null) return const SizedBox.shrink();
+    final uids = patient.assignedHealthcareUids;
+    return SectionCard(
+      title: 'Care Team',
+      icon: Icons.medical_services_rounded,
+      trailing: TextButton.icon(
+        icon: const Icon(Icons.person_add_alt_rounded),
+        label: const Text('Add'),
+        onPressed: () => _addDoctor(context, repo),
+      ),
+      child: uids.isEmpty
+          ? const EmptyHint('No healthcare professionals yet. Add one by their sign-in email.')
+          : FutureBuilder<List<DoctorProfile>>(
+              key: ValueKey(uids.join(',')),
+              future: repo.getDoctors(uids),
+              builder: (context, snap) {
+                if (!snap.hasData) {
+                  return snap.hasError
+                      ? EmptyHint('Could not load the care team: ${snap.error}')
+                      : const LinearProgressIndicator();
+                }
+                return Column(
+                  children: [
+                    for (final d in snap.data!)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.badge_rounded, color: AppColors.secondary),
+                        title: Text(d.name),
+                        subtitle: Text('${d.specialization} · ${d.hospitalOrClinic}'),
+                        trailing: IconButton(
+                          tooltip: 'Remove ${d.name}',
+                          icon: const Icon(Icons.person_remove_rounded),
+                          onPressed: () async {
+                            if (await confirmDelete(
+                                  context,
+                                  title: 'Remove ${d.name}?',
+                                  message: 'They will no longer be able to see ${patient.preferredName}\'s records.',
+                                  confirmLabel: 'Remove',
+                                ) &&
+                                context.mounted) {
+                              await runWrite(
+                                context,
+                                repo.unassignDoctor(patientId: patient.patientId, doctorUid: d.doctorUid),
+                                success: '${d.name} removed.',
+                              );
+                            }
+                          },
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
     );
   }
 }
@@ -211,7 +368,7 @@ Future<void> _editDetails(BuildContext context, CaregiverRepository repo, Patien
   );
 
   if (fields != null && context.mounted) {
-    await runCaregiverWrite(context, repo.updatePatient(p.patientId, fields), success: 'Details saved.');
+    await runWrite(context, repo.updatePatient(p.patientId, fields), success: 'Details saved.');
   }
 }
 
@@ -266,7 +423,7 @@ Future<void> _resetPin(BuildContext context, CaregiverRepository repo, PatientPr
   final salt = SecurePinService.generateSalt();
   final hash = SecurePinService.hashPin(newPin, salt);
   final session = context.read<SessionController>();
-  final saved = await runCaregiverWrite(
+  final saved = await runWrite(
     context,
     repo.updatePatient(p.patientId, {'pinSalt': salt, 'pinHash': hash}),
     success: 'PIN updated.',
