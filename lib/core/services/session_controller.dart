@@ -26,12 +26,19 @@ class SessionController extends ChangeNotifier {
 
   double _textScale = 1.0;
   bool _highContrast = false;
+  bool _ttsEnabled = true;
   String _languageCode = 'en';
 
   AppUser? get currentUser => _currentUser;
   PatientProfile? get activePatient => _activePatient;
   PairedPatientRecord? get pairedPatient => _pairedPatient;
   UserRole? get activeRole => _currentUser?.role;
+
+  /// Patient document id for the signed-in patient (profile first, then user link).
+  String? get activePatientId {
+    final id = _activePatient?.patientId ?? _currentUser?.linkedPatientId;
+    return (id == null || id.isEmpty) ? null : id;
+  }
   bool get isSignedIn => _currentUser != null;
   bool get isInitializing => _isInitializing;
   bool get isBusy => _isBusy;
@@ -41,6 +48,7 @@ class SessionController extends ChangeNotifier {
 
   double get textScale => _textScale;
   bool get highContrast => _highContrast;
+  bool get ttsEnabled => _ttsEnabled;
   String get languageCode => _languageCode;
 
   AuthService? get _authService {
@@ -282,6 +290,11 @@ class SessionController extends ChangeNotifier {
 
   void toggleHighContrast() {
     _highContrast = !_highContrast;
+    notifyListeners();
+  }
+
+  void toggleTts() {
+    _ttsEnabled = !_ttsEnabled;
     notifyListeners();
   }
 

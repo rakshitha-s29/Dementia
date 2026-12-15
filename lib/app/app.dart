@@ -6,15 +6,34 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/app/router.dart';
 import 'package:dementia_care/core/constants/app_constants.dart';
+import 'package:dementia_care/core/services/firebase_bootstrap.dart';
+import 'package:dementia_care/core/services/patient_media_service.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
+import 'package:dementia_care/core/services/tts_service.dart';
 import 'package:dementia_care/core/theme/app_theme.dart';
+import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
 
 /// Root application widget holding global session, theme, and router state.
 class DementiaCareApp extends StatefulWidget {
-  const DementiaCareApp({super.key, this.sessionController});
+  const DementiaCareApp({
+    super.key,
+    this.sessionController,
+    this.ttsService,
+    this.patientDataRepository,
+    this.patientMediaService,
+  });
 
   /// Optional controller injection to simplify unit and widget testing.
   final SessionController? sessionController;
+
+  /// Optional TTS service injection to simplify testing without platform plugins.
+  final TtsService? ttsService;
+
+  /// Optional patient data repository injection for widget tests.
+  final PatientDataRepository? patientDataRepository;
+
+  /// Optional patient media upload service injection for widget tests.
+  final PatientMediaService? patientMediaService;
 
   @override
   State<DementiaCareApp> createState() => _DementiaCareAppState();
@@ -22,14 +41,28 @@ class DementiaCareApp extends StatefulWidget {
 
 class _DementiaCareAppState extends State<DementiaCareApp> {
   late final SessionController _sessionController;
+  late final TtsService _ttsService;
+  late final PatientDataRepository? _patientDataRepository;
+  late final PatientMediaService? _patientMediaService;
   late final GoRouter _router;
   late final bool _ownsController;
+  late final bool _ownsTts;
 
   @override
   void initState() {
     super.initState();
     _ownsController = widget.sessionController == null;
+    _ownsTts = widget.ttsService == null;
     _sessionController = widget.sessionController ?? SessionController();
+    _ttsService = widget.ttsService ?? FlutterTtsService();
+    _patientDataRepository = widget.patientDataRepository ??
+        (FirebaseBootstrap.isInitialized
+            ? FirestorePatientDataRepository()
+            : null);
+    _patientMediaService = widget.patientMediaService ??
+        (FirebaseBootstrap.isInitialized
+            ? FirebasePatientMediaService()
+            : null);
     _router = AppRouter.create(_sessionController);
     if (_ownsController) {
       _sessionController.initialize();
@@ -42,13 +75,23 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
     if (_ownsController) {
       _sessionController.dispose();
     }
+    if (_ownsTts) {
+      _ttsService.dispose();
+    }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<SessionController>.value(
-      value: _sessionController,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<SessionController>.value(
+          value: _sessionController,
+        ),
+        Provider<TtsService>.value(value: _ttsService),
+        Provider<PatientDataRepository?>.value(value: _patientDataRepository),
+        Provider<PatientMediaService?>.value(value: _patientMediaService),
+      ],
       child: Consumer<SessionController>(
         builder: (context, session, _) {
           return MaterialApp.router(

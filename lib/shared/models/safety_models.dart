@@ -116,7 +116,7 @@ class AppNotification {
   final String notificationId;
   final String recipientUid;
   final String patientId;
-  final String type; // missed_activity | safe_zone_exit | schedule_update | appointment
+  final String type; // missed_activity | assistance_request | safe_zone_exit | schedule_update | appointment
   final String title;
   final String body;
   final bool isRead;

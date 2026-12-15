@@ -143,7 +143,18 @@ Tasks:
 - [ ] Verify Email/Password sign-in & live Auth/Firestore flows on Android device/emulator
       with dummy patient profiles.
 
-[PHASE 3] PATIENT MODULE (Owner: Member 1)
+[PHASE 3] PATIENT MODULE (Owner: Member 1) — CODE COMPLETE on `feat/patient-module` (device verification pending)
+Status notes:
+- All 8 patient tiles route to real screens (Cognitive Games stays a Phase 4 placeholder).
+- `PatientDataRepository`, `TtsService`, `PatientMediaService` injected via Provider in `app.dart`.
+- Read-aloud honours Profile > Read Aloud via `context.speakAloud` (`patient_speech.dart`).
+- Overdue activities auto-marked `missed` (1h pending / 3h postponed) and caregiver notified once
+  (`missed_activity`); help buttons send `assistance_request` notifications.
+- Firestore writes use `confirmOrQueue` so buttons never hang offline; journal media falls back to a
+  local path if Storage upload fails or exceeds 25s.
+- Spoken reminders fire only while the Reminders screen is open; background alarms need FCM / local
+  notifications (later phase).
+- Tests: `test/patient_module_test.dart` (13 cases). `flutter analyze` clean, 21/21 tests passing.
 Target Packages: flutter_tts, image_picker, record, audioplayers, path_provider,
                  cached_network_image, url_launcher
 Tasks:

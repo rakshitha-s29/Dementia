@@ -48,6 +48,27 @@ dependencies:
   # SHA-256 salted hashing for patient assisted-unlock PIN verification
   crypto: ^3.0.8
 
+  # Text-to-speech accessibility read-aloud for elderly patients
+  flutter_tts: ^4.2.5
+
+  # Photo picker for patient journal entries
+  image_picker: ^1.2.4
+
+  # Voice note recording for My Journal
+  record: ^7.2.0
+
+  # Audio playback for My People intros and My Journal voice notes
+  audioplayers: ^6.8.1
+
+  # Local temporary/app directory paths for recorded audio files
+  path_provider: ^2.1.6
+
+  # Cached remote photo display for Memory Lane, My People, and My Journal
+  cached_network_image: ^4.1.1
+
+  # One-tap phone dialer for Help & Emergency Contact
+  url_launcher: ^6.3.3
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,0 +1,168 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
+import 'package:dementia_care/core/services/offline_write.dart';
+import 'package:dementia_care/core/services/patient_speech.dart';
+import 'package:dementia_care/core/services/session_controller.dart';
+import 'package:dementia_care/core/services/tts_service.dart';
+import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/theme/app_spacing.dart';
+import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
+
+/// Patient profile with text size, high contrast, read-aloud, and language.
+class PatientProfileScreen extends StatelessWidget {
+  const PatientProfileScreen({super.key});
+
+  static const _textSizes = <(String, double)>[
+    ('Normal', 1.0),
+    ('Large', 1.25), // matches the dashboard's quick text-size toggle
+    ('Largest', 1.35),
+  ];
+
+  Future<void> _changeLanguage(BuildContext context, String code) async {
+    final session = context.read<SessionController>();
+    final repository = context.read<PatientDataRepository?>();
+    final messenger = ScaffoldMessenger.of(context);
+    if (session.languageCode == code) return;
+    session.setLanguageCode(code);
+
+    final uid = session.currentUser?.uid;
+    if (repository == null || uid == null) return;
+    try {
+      await confirmOrQueue(repository.updateLanguagePreference(
+        uid: uid,
+        patientId: session.activePatientId ?? '',
+        languageCode: code,
+      ));
+    } catch (error) {
+      debugPrint('Language preference sync failed: $error');
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Language changed on this phone. It will sync later.')),
+      );
+    }
+  }
+
+  void _toggleReadAloud(BuildContext context) {
+    final session = context.read<SessionController>();
+    if (session.ttsEnabled) {
+      context.read<TtsService>().stop();
+    }
+    session.toggleTts();
+    if (session.ttsEnabled) {
+      context.speakAloud('Read aloud is on.', announceWhenOff: false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = context.watch<SessionController>();
+    final textTheme = Theme.of(context).textTheme;
+    final patient = session.activePatient;
+    final name = patient?.preferredName ?? session.currentUser?.displayName ?? 'Friend';
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Profile'),
+        actions: [
+          IconButton(
+            tooltip: 'Read screen aloud',
+            icon: const Icon(Icons.volume_up_rounded, size: 28),
+            onPressed: () => context.speakAloud(
+              'Your profile, $name. Here you can make the text bigger, '
+              'use stronger colours, turn reading aloud on or off, and choose your language.',
+            ),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      radius: 36,
+                      backgroundColor: AppColors.primarySoft,
+                      child: Icon(Icons.person_rounded, size: 40, color: AppColors.primary),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(name, style: textTheme.headlineSmall),
+                          if (patient != null && patient.fullName != patient.preferredName)
+                            Text(patient.fullName, style: textTheme.bodyLarge),
+                          if (patient?.age != null)
+                            Text('Age ${patient!.age}', style: textTheme.bodyLarge),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text('Text Size', style: textTheme.titleLarge),
+            const SizedBox(height: AppSpacing.xs),
+            SegmentedButton<double>(
+              showSelectedIcon: false,
+              segments: [
+                for (final (label, scale) in _textSizes)
+                  ButtonSegment(value: scale, label: Text(label)),
+              ],
+              selected: {
+                _textSizes
+                    .map((e) => e.$2)
+                    .reduce((a, b) => (session.textScale - a).abs() <= (session.textScale - b).abs() ? a : b),
+              },
+              onSelectionChanged: (selection) => session.setTextScale(selection.first),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Card(
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    secondary: const Icon(Icons.contrast_rounded, size: 30),
+                    title: Text('Stronger Colours', style: textTheme.titleMedium),
+                    subtitle: const Text('High contrast for easier reading'),
+                    value: session.highContrast,
+                    onChanged: (_) => session.toggleHighContrast(),
+                  ),
+                  const Divider(height: 1),
+                  SwitchListTile(
+                    secondary: const Icon(Icons.record_voice_over_rounded, size: 30),
+                    title: Text('Read Aloud', style: textTheme.titleMedium),
+                    subtitle: const Text('Speak cards, reminders and instructions'),
+                    value: session.ttsEnabled,
+                    onChanged: (_) => _toggleReadAloud(context),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Text('Language', style: textTheme.titleLarge),
+            const SizedBox(height: AppSpacing.xs),
+            SegmentedButton<String>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: 'en', label: Text('English')),
+                ButtonSegment(value: 'kn', label: Text('ಕನ್ನಡ')),
+              ],
+              selected: {session.languageCode},
+              onSelectionChanged: (selection) => _changeLanguage(context, selection.first),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.lock_rounded),
+              label: const Text('Lock Screen'),
+              onPressed: () => session.signOut(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

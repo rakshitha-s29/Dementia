@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/constants/app_routes.dart';
+import 'package:dementia_care/core/services/patient_speech.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
@@ -22,6 +23,16 @@ class PatientDashboardScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('My Home'),
         actions: [
+          IconButton(
+            tooltip: 'Read screen aloud',
+            icon: const Icon(Icons.volume_up_rounded, size: 28),
+            onPressed: () => context.speakAloud(
+              '${session.activePatient != null ? 'Good day, ${session.activePatient!.preferredName}. ' : 'Good day. '}'
+              'Today is $formattedDate. '
+              'Tap a large button to open Memory Lane, My People, My Journal, Cognitive Games, '
+              'Daily Schedule, Reminders, Profile, or Help and Emergency.',
+            ),
+          ),
           IconButton(
             tooltip: 'Toggle larger text',
             icon: const Icon(Icons.text_fields_rounded, size: 28),

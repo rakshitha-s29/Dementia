@@ -7,8 +7,15 @@ import 'package:dementia_care/features/authentication/presentation/healthcare_au
 import 'package:dementia_care/features/authentication/presentation/patient_pin_unlock_screen.dart';
 import 'package:dementia_care/features/authentication/presentation/role_entry_screen.dart';
 import 'package:dementia_care/features/caregiver/presentation/caregiver_dashboard_screen.dart';
+import 'package:dementia_care/features/emergency_help/presentation/emergency_help_screen.dart';
 import 'package:dementia_care/features/healthcare/presentation/healthcare_dashboard_screen.dart';
+import 'package:dementia_care/features/memory_lane/presentation/memory_lane_screen.dart';
+import 'package:dementia_care/features/my_journal/presentation/my_journal_screen.dart';
+import 'package:dementia_care/features/my_people/presentation/my_people_screen.dart';
 import 'package:dementia_care/features/patient/presentation/patient_dashboard_screen.dart';
+import 'package:dementia_care/features/profile/presentation/patient_profile_screen.dart';
+import 'package:dementia_care/features/reminders/presentation/reminders_screen.dart';
+import 'package:dementia_care/features/schedule/presentation/daily_schedule_screen.dart';
 import 'package:dementia_care/shared/models/user_role.dart';
 import 'package:dementia_care/shared/widgets/placeholder_feature_screen.dart';
 
@@ -74,33 +81,15 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.memoryLane,
-          builder: (context, state) => const PlaceholderFeatureScreen(
-            title: 'Memory Lane',
-            icon: Icons.photo_album_rounded,
-            description:
-                'Caregiver-approved family photo albums, life stories, and gentle memory prompts.',
-            plannedPhase: 'Planned for Phase 3 (Member 1)',
-          ),
+          builder: (context, state) => const MemoryLaneScreen(),
         ),
         GoRoute(
           path: AppRoutes.myPeople,
-          builder: (context, state) => const PlaceholderFeatureScreen(
-            title: 'My People',
-            icon: Icons.people_alt_rounded,
-            description:
-                'Large photographs of familiar family members and friends with optional audio introductions.',
-            plannedPhase: 'Planned for Phase 3 (Member 1)',
-          ),
+          builder: (context, state) => const MyPeopleScreen(),
         ),
         GoRoute(
           path: AppRoutes.myJournal,
-          builder: (context, state) => const PlaceholderFeatureScreen(
-            title: 'My Journal',
-            icon: Icons.book_rounded,
-            description:
-                'Personal chronological timeline for text thoughts, photos, and voice notes.',
-            plannedPhase: 'Planned for Phase 3 (Member 1)',
-          ),
+          builder: (context, state) => const MyJournalScreen(),
         ),
         GoRoute(
           path: AppRoutes.cognitiveGames,
@@ -114,43 +103,19 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.patientSchedule,
-          builder: (context, state) => const PlaceholderFeatureScreen(
-            title: 'Daily Schedule',
-            icon: Icons.calendar_today_rounded,
-            description:
-                'Today’s activities with simple options to acknowledge, postpone, or request help.',
-            plannedPhase: 'Planned for Phase 3 (Member 1)',
-          ),
+          builder: (context, state) => const DailyScheduleScreen(),
         ),
         GoRoute(
           path: AppRoutes.patientReminders,
-          builder: (context, state) => const PlaceholderFeatureScreen(
-            title: 'Reminders',
-            icon: Icons.notifications_active_rounded,
-            description:
-                'Gentle visual and audio reminders for upcoming daily tasks.',
-            plannedPhase: 'Planned for Phase 3 (Member 1)',
-          ),
+          builder: (context, state) => const RemindersScreen(),
         ),
         GoRoute(
           path: AppRoutes.patientProfile,
-          builder: (context, state) => const PlaceholderFeatureScreen(
-            title: 'Profile & Accessibility',
-            icon: Icons.person_rounded,
-            description:
-                'Manage text size, high-contrast display, speech assistance, and language.',
-            plannedPhase: 'Planned for Phase 3 & 9 (Member 1)',
-          ),
+          builder: (context, state) => const PatientProfileScreen(),
         ),
         GoRoute(
           path: AppRoutes.emergencyHelp,
-          builder: (context, state) => const PlaceholderFeatureScreen(
-            title: 'Help & Emergency Contact',
-            icon: Icons.phone_in_talk_rounded,
-            description:
-                'One-tap access to your designated caregiver and healthcare emergency contacts.',
-            plannedPhase: 'Planned for Phase 3 & 6',
-          ),
+          builder: (context, state) => const EmergencyHelpScreen(),
         ),
         GoRoute(
           path: AppRoutes.caregiverDashboard,
