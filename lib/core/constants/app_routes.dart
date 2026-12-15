@@ -21,9 +21,14 @@ class AppRoutes {
 
   // Caregiver module routes
   static const String caregiverDashboard = '/caregiver';
+  static const String caregiverMemories = '/caregiver/patients/:patientId/memories';
+  static const String caregiverPeople = '/caregiver/patients/:patientId/people';
 
   // Healthcare module routes
   static const String healthcareDashboard = '/healthcare';
+
+  static String caregiverMemoriesPath(String patientId) => '/caregiver/patients/$patientId/memories';
+  static String caregiverPeoplePath(String patientId) => '/caregiver/patients/$patientId/people';
 
   /// Location for a specific game at a requested difficulty level.
   static String gamePlayPath(String gameId, Enum level) =>

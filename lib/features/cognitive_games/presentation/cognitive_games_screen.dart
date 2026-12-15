@@ -106,6 +106,9 @@ class _CognitiveGamesScreenState extends State<CognitiveGamesScreen> {
                   const SizedBox(height: AppSpacing.md),
                 ],
                 for (final game in GameCatalog.games)
+                  if (patient == null ||
+                      patient.preferredActivities.isEmpty ||
+                      patient.preferredActivities.contains(game.id))
                   _GameCard(
                     game: game,
                     enabled: !limitReached,

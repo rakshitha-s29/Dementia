@@ -234,6 +234,30 @@ class SessionController extends ChangeNotifier {
     });
   }
 
+  /// After a caregiver resets a patient's PIN, keeps this phone's pairing in
+  /// step when it is paired to that patient. Returns true if it was updated.
+  Future<bool> updatePairedPinIfPaired({
+    required String patientId,
+    required String pinSalt,
+    required String pinHash,
+  }) async {
+    final paired = _pairedPatient;
+    if (paired == null || paired.patientId != patientId) return false;
+    final updated = PairedPatientRecord(
+      patientId: paired.patientId,
+      patientUid: paired.patientUid,
+      displayName: paired.displayName,
+      email: paired.email,
+      assistedCredential: paired.assistedCredential,
+      pinSalt: pinSalt,
+      pinHash: pinHash,
+    );
+    await _pinService.savePairedPatient(updated);
+    _pairedPatient = updated;
+    notifyListeners();
+    return true;
+  }
+
   Future<bool> unlockPatientWithPin(String pin) async {
     final paired = _pairedPatient;
     if (paired == null) {

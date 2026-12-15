@@ -206,7 +206,25 @@ Tasks:
   * Persist score, accuracy, attempts, completion time, and session history.
   * Explicit non-diagnostic framing (engagement only).
 
-[PHASE 5] CAREGIVER MODULE (Owner: Member 2)
+[PHASE 5] CAREGIVER MODULE (Owner: Member 2) — CODE COMPLETE on `feat/caregiver-healthcare-geofence` (stacked on `feat/games-ai-reports`; device verification pending)
+Status notes:
+- Hub tabs: Overview (alert inbox + today + last 7 days), Patients (create/link, edit details,
+  reset PIN, Memory Lane & My People curation), Activities (games/day, assigned games, suggestions,
+  game history + feedback), Schedule (day picker, done vs missed, add/edit/delete, linked reminders,
+  repeat for a week), Safe Zone placeholder (Phase 8).
+- `CaregiverRepository` (`lib/features/caregiver/data/`) + curation routes
+  `/caregiver/patients/:patientId/memories|people`.
+- Assigned games = `patients.preferredActivities` (empty = all); the patient games hub filters on it.
+- Curated photos / voice intros must upload to Storage (no local-path fallback, unlike the journal).
+- PIN reset updates Firestore + this phone's pairing; phones paired earlier keep the old PIN until re-paired.
+- Push: FCM 17 `register()` stores the Firebase Installation ID on `users/{uid}.fcmInstallationIds`.
+  STILL NEEDED: a server-side sender (e.g. Cloud Function on `notifications` create) for alerts
+  while the app is closed. The in-app inbox is live while the app is open.
+- Rules gap for Phase 6: `firestore.rules` lets caregivers update ANY patient field, including the
+  clinician-owned `maxAllowedDifficulty` / diagnosis fields (the UI never writes them).
+- Fixed: dialogs disposed TextEditingControllers before their closing animation finished (Phase 2
+  create-patient dialog + Phase 3 journal edit) — now owned by `TextControllersScope`.
+- Tests: `test/caregiver_module_test.dart` (8 cases). `flutter analyze` clean, 48/48 tests passing.
 Tasks:
 - Build full Caregiver Dashboard (`lib/features/caregiver/`):
   * **Patient Management**: add/edit patient profiles, link patient accounts,

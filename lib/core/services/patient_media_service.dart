@@ -25,6 +25,17 @@ abstract class PatientMediaService {
     required String folder, // 'photos' | 'voice'
     required String contentType,
   });
+
+  /// Uploads caregiver-curated Memory Lane / My People media.
+  ///
+  /// Unlike journal media there is no local fallback: the patient's phone could
+  /// never open a file stored on the caregiver's phone. Throws on failure.
+  Future<String> uploadCuratedFile({
+    required String patientId,
+    required String localPath,
+    required String area, // 'memories' | 'people'
+    required String contentType,
+  });
 }
 
 class FirebasePatientMediaService implements PatientMediaService {
@@ -51,27 +62,11 @@ class FirebasePatientMediaService implements PatientMediaService {
     }
 
     try {
-      final file = File(localPath);
-      if (!file.existsSync()) {
-        throw StateError('Selected file could not be found.');
-      }
-      final fileName = '${DateTime.now().millisecondsSinceEpoch}_'
-          '${localPath.split(Platform.pathSeparator).last}';
-      final ref = _storage
-          .ref()
-          .child('patients/$patientId/journal/$folder/$fileName');
-
-      // Bound the upload so an offline save falls back to the local file
-      // instead of retrying for the SDK default of ten minutes.
-      final task = ref.putFile(file, SettableMetadata(contentType: contentType));
-      await task.timeout(
-        uploadTimeout,
-        onTimeout: () async {
-          await task.cancel();
-          throw TimeoutException('Journal media upload timed out', uploadTimeout);
-        },
+      final downloadUrl = await _upload(
+        localPath: localPath,
+        storagePath: 'patients/$patientId/journal/$folder',
+        contentType: contentType,
       );
-      final downloadUrl = await ref.getDownloadURL();
       return UploadedMediaResult(
         urlOrPath: downloadUrl,
         uploadedToCloud: true,
@@ -87,5 +82,50 @@ class FirebasePatientMediaService implements PatientMediaService {
             'Saved on this phone (cloud media sync requires internet & Firebase Storage setup).',
       );
     }
+  }
+
+  @override
+  Future<String> uploadCuratedFile({
+    required String patientId,
+    required String localPath,
+    required String area,
+    required String contentType,
+  }) {
+    if (kIsWeb) {
+      throw UnsupportedError('Uploading photos and audio from the web app is not supported yet.');
+    }
+    if (area != 'memories' && area != 'people') {
+      throw ArgumentError.value(area, 'area', 'must be memories or people');
+    }
+    return _upload(
+      localPath: localPath,
+      storagePath: 'patients/$patientId/$area',
+      contentType: contentType,
+    );
+  }
+
+  Future<String> _upload({
+    required String localPath,
+    required String storagePath,
+    required String contentType,
+  }) async {
+    final file = File(localPath);
+    if (!file.existsSync()) {
+      throw StateError('Selected file could not be found.');
+    }
+    final fileName = '${DateTime.now().millisecondsSinceEpoch}_'
+        '${localPath.split(Platform.pathSeparator).last}';
+    final ref = _storage.ref().child('$storagePath/$fileName');
+
+    // Bound the upload instead of retrying for the SDK default of ten minutes.
+    final task = ref.putFile(file, SettableMetadata(contentType: contentType));
+    await task.timeout(
+      uploadTimeout,
+      onTimeout: () async {
+        await task.cancel();
+        throw TimeoutException('Media upload timed out', uploadTimeout);
+      },
+    );
+    return ref.getDownloadURL();
   }
 }

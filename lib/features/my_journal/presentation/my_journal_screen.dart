@@ -19,6 +19,7 @@ import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
 import 'package:dementia_care/shared/widgets/patient_empty_state.dart';
 import 'package:dementia_care/shared/widgets/smriti_network_image.dart';
+import 'package:dementia_care/shared/widgets/text_controllers_scope.dart';
 
 /// Private chronological journal: text thoughts, photos, and voice notes.
 ///
@@ -60,9 +61,7 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
     if (repository != _repository || patientId != _patientId) {
       _repository = repository;
       _patientId = patientId;
-      _stream = (repository != null && patientId != null)
-          ? repository.watchJournalEntries(patientId)
-          : null;
+      _stream = (repository != null && patientId != null) ? repository.watchJournalEntries(patientId) : null;
     }
   }
 
@@ -174,8 +173,7 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
         _recordingStartedAt = null;
         if (path != null && path.isNotEmpty) {
           _pendingVoicePath = path;
-          _pendingVoiceSeconds =
-              started == null ? null : DateTime.now().difference(started).inSeconds.clamp(1, 3600);
+          _pendingVoiceSeconds = started == null ? null : DateTime.now().difference(started).inSeconds.clamp(1, 3600);
         }
       });
     } catch (error) {
@@ -325,31 +323,32 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
   // ------------------------------------------------------------ edit/delete
 
   Future<void> _editEntry(JournalEntry entry) async {
-    final controller = TextEditingController(text: entry.textContent ?? '');
     final updated = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Change Entry'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          minLines: 3,
-          maxLines: 8,
-          style: Theme.of(dialogContext).textTheme.bodyLarge,
+      builder: (dialogContext) => TextControllersScope(
+        initialValues: [entry.textContent ?? ''],
+        builder: (dialogContext, c) => AlertDialog(
+          title: const Text('Change Entry'),
+          content: TextField(
+            controller: c[0],
+            autofocus: true,
+            minLines: 3,
+            maxLines: 8,
+            style: Theme.of(dialogContext).textTheme.bodyLarge,
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(c[0].text.trim()),
+              child: const Text('Save'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
-            child: const Text('Save'),
-          ),
-        ],
       ),
     );
-    controller.dispose();
     final repository = _repository;
     if (updated == null || repository == null || updated == (entry.textContent ?? '')) return;
     try {

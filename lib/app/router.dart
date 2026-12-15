@@ -6,6 +6,8 @@ import 'package:dementia_care/features/authentication/presentation/healthcare_au
 import 'package:dementia_care/features/authentication/presentation/patient_pin_unlock_screen.dart';
 import 'package:dementia_care/features/authentication/presentation/role_entry_screen.dart';
 import 'package:dementia_care/features/caregiver/presentation/caregiver_dashboard_screen.dart';
+import 'package:dementia_care/features/caregiver/presentation/memory_curation_screen.dart';
+import 'package:dementia_care/features/caregiver/presentation/people_curation_screen.dart';
 import 'package:dementia_care/features/cognitive_games/presentation/cognitive_games_screen.dart';
 import 'package:dementia_care/features/cognitive_games/presentation/game_play_screen.dart';
 import 'package:dementia_care/features/emergency_help/presentation/emergency_help_screen.dart';
@@ -121,6 +123,14 @@ class AppRouter {
         GoRoute(
           path: AppRoutes.caregiverDashboard,
           builder: (context, state) => const CaregiverDashboardScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.caregiverMemories,
+          builder: (context, state) => MemoryCurationScreen(patientId: state.pathParameters['patientId'] ?? ''),
+        ),
+        GoRoute(
+          path: AppRoutes.caregiverPeople,
+          builder: (context, state) => PeopleCurationScreen(patientId: state.pathParameters['patientId'] ?? ''),
         ),
         GoRoute(
           path: AppRoutes.healthcareDashboard,

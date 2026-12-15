@@ -1,454 +1,227 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:dementia_care/core/services/secure_pin_service.dart';
+import 'package:dementia_care/core/services/push_notification_service.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
-import 'package:dementia_care/features/authentication/services/auth_service.dart';
+import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
+import 'package:dementia_care/features/caregiver/presentation/caregiver_ui.dart';
+import 'package:dementia_care/features/caregiver/presentation/tabs/activities_tab.dart';
+import 'package:dementia_care/features/caregiver/presentation/tabs/overview_tab.dart';
+import 'package:dementia_care/features/caregiver/presentation/tabs/patients_tab.dart';
+import 'package:dementia_care/features/caregiver/presentation/tabs/schedule_tab.dart';
 import 'package:dementia_care/shared/models/models.dart';
-import 'package:dementia_care/shared/repositories/firestore_user_repository.dart';
-import 'package:dementia_care/shared/widgets/non_diagnostic_notice.dart';
 import 'package:dementia_care/shared/widgets/role_badge.dart';
 
-/// Role-based dashboard shell for caregivers (Phase 2 linked patient management + Phase 5 tab shells).
+/// Caregiver hub: alerts, linked patients, activities, schedules, safe zone.
 class CaregiverDashboardScreen extends StatefulWidget {
-  const CaregiverDashboardScreen({super.key, this.userRepository});
+  const CaregiverDashboardScreen({super.key, this.clock});
 
-  final UserRepository? userRepository;
+  /// Optional clock override for tests.
+  final DateTime Function()? clock;
 
   @override
-  State<CaregiverDashboardScreen> createState() =>
-      _CaregiverDashboardScreenState();
+  State<CaregiverDashboardScreen> createState() => _CaregiverDashboardScreenState();
 }
 
 class _CaregiverDashboardScreenState extends State<CaregiverDashboardScreen> {
-  int _selectedIndex = 0;
+  int _tab = 0;
+  String? _selectedPatientId;
 
-  static const List<_CaregiverTabData> _tabs = [
-    _CaregiverTabData(
-      title: 'Caregiver Overview',
-      summary:
-          'Monitor linked patient activity completion, missed reminders, and safety alerts.',
-      plannedPhase: 'Connected in Phase 5 & Phase 9',
-      icon: Icons.dashboard_rounded,
-    ),
-    _CaregiverTabData(
-      title: 'Patients & Memories',
-      summary:
-          'Manage linked patient profiles, Memory Lane albums, and My People contacts.',
-      plannedPhase: 'Patient linking active (Phase 2) • Memories in Phase 5',
-      icon: Icons.group_rounded,
-    ),
-    _CaregiverTabData(
-      title: 'Activities & AI',
-      summary:
-          'Assign cognitive games, configure daily limits, review scores, and inspect Gemini recommendations.',
-      plannedPhase: 'Connected in Phase 4, Phase 5 & Phase 7',
-      icon: Icons.psychology_rounded,
-    ),
-    _CaregiverTabData(
-      title: 'Schedules',
-      summary:
-          'Create daily schedules, configure audio reminders, and track missed activities.',
-      plannedPhase: 'Connected in Phase 5',
-      icon: Icons.event_note_rounded,
-    ),
-    _CaregiverTabData(
-      title: 'Safe Zone',
-      summary:
-          'Define a phone-based geofence boundary, radius, and boundary alerts.',
-      plannedPhase: 'Connected in Phase 8',
-      icon: Icons.location_on_rounded,
-    ),
-  ];
-
-  UserRepository? _resolveRepository(SessionController session) {
-    if (widget.userRepository != null) return widget.userRepository;
-    if (!session.isFirebaseReady) return null;
-    try {
-      return FirestoreUserRepository();
-    } catch (_) {
-      return null;
-    }
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final uid = context.read<SessionController>().currentUser?.uid;
+      final push = context.read<PushNotificationService?>();
+      if (uid != null) push?.registerDevice(uid);
+    });
   }
 
-  Future<void> _openAddPatientDialog(SessionController session) async {
-    final formKey = GlobalKey<FormState>();
-    final fullNameController = TextEditingController();
-    final preferredNameController = TextEditingController();
-    final relationshipController = TextEditingController(text: 'Parent');
-    final ageController = TextEditingController();
-    final pinController = TextEditingController();
-    final emergencyNameController = TextEditingController(
-      text: session.currentUser?.displayName ?? '',
-    );
-    final emergencyPhoneController = TextEditingController(
-      text: session.currentUser?.phoneNumber ?? '',
-    );
-
-    final created = await showDialog<PatientProvisioningResult>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Create & Link Patient'),
-          content: SingleChildScrollView(
-            child: Form(
-              key: formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextFormField(
-                    controller: fullNameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Patient Full Name (Dummy/Test)',
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (v) =>
-                        v == null || v.trim().length < 2 ? 'Required' : null,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextFormField(
-                    controller: preferredNameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Preferred Name',
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (v) =>
-                        v == null || v.trim().isEmpty ? 'Required' : null,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextFormField(
-                    controller: relationshipController,
-                    decoration: const InputDecoration(
-                      labelText: 'Your Relationship (e.g. Daughter, Son)',
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (v) =>
-                        v == null || v.trim().isEmpty ? 'Required' : null,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextFormField(
-                    controller: ageController,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: 'Age (optional)',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextFormField(
-                    controller: pinController,
-                    keyboardType: TextInputType.number,
-                    maxLength: 4,
-                    decoration: const InputDecoration(
-                      labelText: '4-Digit Patient PIN',
-                      border: OutlineInputBorder(),
-                    ),
-                    validator: (v) =>
-                        v != null && SecurePinService.isValidPin(v)
-                            ? null
-                            : 'Enter 4 digits',
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextFormField(
-                    controller: emergencyNameController,
-                    decoration: const InputDecoration(
-                      labelText: 'Emergency Contact Name',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  TextFormField(
-                    controller: emergencyPhoneController,
-                    keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Emergency Contact Phone',
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                if (!(formKey.currentState?.validate() ?? false)) return;
-                final result = await session.createAndLinkPatient(
-                  fullName: fullNameController.text,
-                  preferredName: preferredNameController.text,
-                  pin: pinController.text,
-                  relationship: relationshipController.text,
-                  age: int.tryParse(ageController.text.trim()),
-                  emergencyContactName:
-                      emergencyNameController.text.trim().isEmpty
-                          ? null
-                          : emergencyNameController.text,
-                  emergencyContactPhone:
-                      emergencyPhoneController.text.trim().isEmpty
-                          ? null
-                          : emergencyPhoneController.text,
-                );
-                if (dialogContext.mounted) {
-                  Navigator.of(dialogContext).pop(result);
-                }
-              },
-              child: const Text('Create Patient'),
-            ),
-          ],
-        );
-      },
-    );
-
-    final pin = pinController.text;
-    fullNameController.dispose();
-    preferredNameController.dispose();
-    relationshipController.dispose();
-    ageController.dispose();
-    pinController.dispose();
-    emergencyNameController.dispose();
-    emergencyPhoneController.dispose();
-
-    if (created != null && mounted) {
-      await _showProvisionedDialog(session, created, pin);
-    } else if (session.errorMessage != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(session.errorMessage!)),
-      );
-    }
-  }
-
-  Future<void> _showProvisionedDialog(
-    SessionController session,
-    PatientProvisioningResult result,
-    String pin,
-  ) async {
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Patient Linked Successfully'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Use these assisted setup details on ${result.patientProfile.preferredName}\'s phone:',
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            SelectableText('Login Email: ${result.patientLoginEmail}'),
-            const SizedBox(height: 4),
-            SelectableText('Assisted Passcode: ${result.assistedCredential}'),
-            const SizedBox(height: 4),
-            SelectableText('4-Digit PIN: $pin'),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Done'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              await session.pairProvisionedPatientOnThisDevice(
-                provisioned: result,
-                pin: pin,
-              );
-              if (dialogContext.mounted) {
-                Navigator.of(dialogContext).pop();
-              }
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'This device is now paired for ${result.patientProfile.preferredName}\'s PIN unlock.',
-                    ),
-                  ),
-                );
-              }
-            },
-            child: const Text('Pair This Device'),
-          ),
-        ],
-      ),
+  PatientProfile? _selected(List<PatientProfile>? patients) {
+    if (patients == null || patients.isEmpty) return null;
+    return patients.firstWhere(
+      (p) => p.patientId == _selectedPatientId,
+      orElse: () => patients.first,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final session = context.watch<SessionController>();
-    final currentTab = _tabs[_selectedIndex];
-    final textTheme = Theme.of(context).textTheme;
+    final repo = context.watch<CaregiverRepository?>();
     final user = session.currentUser;
-    final repository = _resolveRepository(session);
+    final uid = user?.uid ?? '';
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Caregiver Hub'),
-        actions: [
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 10),
-            child: RoleBadge(role: UserRole.caregiver),
-          ),
-          IconButton(
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout_rounded),
-            onPressed: () => session.signOut(),
-          ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        children: [
-          if (user != null) ...[
-            Text(
-              'Signed in as ${user.displayName}',
-              style: textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: AppColors.secondarySoft,
-                        child: Icon(currentTab.icon, color: AppColors.secondary),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Text(currentTab.title, style: textTheme.titleLarge),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(currentTab.summary, style: textTheme.bodyLarge),
-                  const SizedBox(height: AppSpacing.sm),
-                  Chip(
-                    label: Text(currentTab.plannedPhase),
-                    backgroundColor: AppColors.primarySoft,
-                  ),
-                ],
+    Widget shell(List<PatientProfile>? patients, int unread) {
+      final selected = _selected(patients);
+      return Scaffold(
+        appBar: AppBar(
+          title: const Text('Caregiver Hub'),
+          actions: [
+            IconButton(
+              tooltip: unread == 0 ? 'Alerts' : '$unread new alerts',
+              icon: Badge(
+                isLabelVisible: unread > 0,
+                label: Text('$unread'),
+                child: const Icon(Icons.notifications_rounded),
               ),
+              onPressed: () => setState(() => _tab = 0),
             ),
-          ),
-          if (_selectedIndex == 1) ...[
-            const SizedBox(height: AppSpacing.md),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.person_add_alt_1_rounded),
-              label: const Text('Create & Link Patient Profile'),
-              onPressed:
-                  session.isBusy ? null : () => _openAddPatientDialog(session),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: RoleBadge(role: UserRole.caregiver),
             ),
-            const SizedBox(height: AppSpacing.md),
-            if (user != null && repository != null)
-              StreamBuilder<List<PatientProfile>>(
-                stream: repository.watchPatientsForCaregiver(user.uid),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  if (snapshot.hasError) {
-                    return Text('Could not load patients: ${snapshot.error}');
-                  }
-                  final patients = snapshot.data ?? const [];
-                  if (patients.isEmpty) {
-                    return const Card(
-                      child: Padding(
-                        padding: EdgeInsets.all(AppSpacing.md),
-                        child: Text(
-                          'No linked patients yet. Tap "Create & Link Patient Profile" above to add a dummy/test patient.',
-                        ),
-                      ),
-                    );
-                  }
-                  return Column(
-                    children: patients
-                        .map(
-                          (p) => Padding(
-                            padding:
-                                const EdgeInsets.only(bottom: AppSpacing.sm),
-                            child: Card(
-                              child: ListTile(
-                                leading: const CircleAvatar(
-                                  backgroundColor: AppColors.primarySoft,
-                                  child: Icon(
-                                    Icons.person_rounded,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                                title: Text(p.fullName),
-                                subtitle: Text(
-                                  'Preferred: ${p.preferredName} • '
-                                  'Daily limit: ${p.dailyActivityLimit} games',
-                                ),
-                              ),
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  );
-                },
-              ),
+            IconButton(
+              tooltip: 'Sign out',
+              icon: const Icon(Icons.logout_rounded),
+              onPressed: () => session.signOut(),
+            ),
           ],
-          const SizedBox(height: AppSpacing.md),
-          const NonDiagnosticNotice(),
-        ],
-      ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
-          setState(() => _selectedIndex = index);
-        },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard_rounded),
-            label: 'Overview',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.group_outlined),
-            selectedIcon: Icon(Icons.group_rounded),
-            label: 'Patients',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.psychology_outlined),
-            selectedIcon: Icon(Icons.psychology_rounded),
-            label: 'Activities',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.event_note_outlined),
-            selectedIcon: Icon(Icons.event_note_rounded),
-            label: 'Schedule',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.location_on_outlined),
-            selectedIcon: Icon(Icons.location_on_rounded),
-            label: 'Safe Zone',
-          ),
-        ],
+        ),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Header(
+              userName: user?.displayName,
+              patients: patients,
+              selected: selected,
+              onSelect: (id) => setState(() => _selectedPatientId = id),
+            ),
+            Expanded(child: _buildTab(patients, selected, uid)),
+          ],
+        ),
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: (i) => setState(() => _tab = i),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.dashboard_outlined),
+              selectedIcon: Icon(Icons.dashboard_rounded),
+              label: 'Overview',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.group_outlined),
+              selectedIcon: Icon(Icons.group_rounded),
+              label: 'Patients',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.psychology_outlined),
+              selectedIcon: Icon(Icons.psychology_rounded),
+              label: 'Activities',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.event_note_outlined),
+              selectedIcon: Icon(Icons.event_note_rounded),
+              label: 'Schedule',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.location_on_outlined),
+              selectedIcon: Icon(Icons.location_on_rounded),
+              label: 'Safe Zone',
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (repo == null || user == null) return shell(repo == null ? const [] : null, 0);
+
+    return KeyedStreamBuilder<List<PatientProfile>>(
+      streamKey: uid,
+      create: () => repo.watchPatients(uid),
+      builder: (context, patientSnap) => KeyedStreamBuilder<List<AppNotification>>(
+        streamKey: uid,
+        create: () => repo.watchNotifications(uid),
+        builder: (context, alertSnap) => shell(
+          patientSnap.data,
+          (alertSnap.data ?? const <AppNotification>[]).where((n) => !n.isRead).length,
+        ),
       ),
     );
   }
+
+  Widget _buildTab(List<PatientProfile>? patients, PatientProfile? selected, String uid) {
+    Widget needsPatient(Widget Function(PatientProfile p) build) => selected == null
+        ? const Padding(
+            padding: EdgeInsets.all(AppSpacing.md),
+            child: EmptyHint('Create or link a patient in the Patients tab first.'),
+          )
+        : build(selected);
+
+    return switch (_tab) {
+      0 => OverviewTab(caregiverUid: uid, patient: selected, clock: widget.clock),
+      1 => PatientsTab(
+          patients: patients,
+          selected: selected,
+          onSelect: (id) => setState(() => _selectedPatientId = id),
+        ),
+      2 => needsPatient((p) => ActivitiesTab(key: ValueKey('act_${p.patientId}'), patient: p)),
+      3 => needsPatient((p) => ScheduleTab(key: ValueKey('sch_${p.patientId}'), patient: p, clock: widget.clock)),
+      _ => const Padding(
+          padding: EdgeInsets.all(AppSpacing.md),
+          child: SectionCard(
+            title: 'Safe Zone',
+            icon: Icons.location_on_rounded,
+            child: Text(
+              'Phone-based safe-zone monitoring (home location, radius, and boundary alerts) '
+              'arrives in the geofencing update.',
+            ),
+          ),
+        ),
+    };
+  }
 }
 
-class _CaregiverTabData {
-  const _CaregiverTabData({
-    required this.title,
-    required this.summary,
-    required this.plannedPhase,
-    required this.icon,
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.userName,
+    required this.patients,
+    required this.selected,
+    required this.onSelect,
   });
 
-  final String title;
-  final String summary;
-  final String plannedPhase;
-  final IconData icon;
+  final String? userName;
+  final List<PatientProfile>? patients;
+  final PatientProfile? selected;
+  final ValueChanged<String> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final list = patients ?? const <PatientProfile>[];
+    return Material(
+      color: AppColors.secondarySoft,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.sm),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                userName != null ? 'Signed in as $userName' : 'Caregiver',
+                style: textTheme.titleMedium,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            if (list.length > 1)
+              DropdownButton<String>(
+                value: selected?.patientId,
+                underline: const SizedBox.shrink(),
+                items: [
+                  for (final p in list) DropdownMenuItem(value: p.patientId, child: Text(p.preferredName)),
+                ],
+                onChanged: (id) {
+                  if (id != null) onSelect(id);
+                },
+              )
+            else if (selected != null)
+              Chip(
+                avatar: const Icon(Icons.person_rounded, size: 18),
+                label: Text(selected!.preferredName),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
