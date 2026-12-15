@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:dementia_care/core/services/secure_pin_service.dart';
+import 'package:dementia_care/core/services/patient_pairing_store.dart';
 import 'package:dementia_care/shared/models/models.dart';
 
 class _TestSecureStore implements KeyValueSecureStore {
@@ -16,41 +16,9 @@ class _TestSecureStore implements KeyValueSecureStore {
 }
 
 void main() {
-  group('SecurePinService', () {
-    test('validates 4-digit PIN format', () {
-      expect(SecurePinService.isValidPin('1234'), isTrue);
-      expect(SecurePinService.isValidPin('0000'), isTrue);
-      expect(SecurePinService.isValidPin('123'), isFalse);
-      expect(SecurePinService.isValidPin('12345'), isFalse);
-      expect(SecurePinService.isValidPin('12a4'), isFalse);
-    });
-
-    test('salted SHA-256 hash verifies matching PIN and rejects others', () {
-      final salt1 = SecurePinService.generateSalt();
-      final salt2 = SecurePinService.generateSalt();
-      expect(salt1, isNot(equals(salt2)));
-
-      final hash = SecurePinService.hashPin('4829', salt1);
-      expect(
-        SecurePinService.verifyPin(
-          pin: '4829',
-          salt: salt1,
-          expectedHash: hash,
-        ),
-        isTrue,
-      );
-      expect(
-        SecurePinService.verifyPin(
-          pin: '4828',
-          salt: salt1,
-          expectedHash: hash,
-        ),
-        isFalse,
-      );
-    });
-
+  group('PatientPairingStore', () {
     test('saves, reads, and clears paired patient metadata', () async {
-      final service = SecurePinService(store: _TestSecureStore());
+      final service = PatientPairingStore(store: _TestSecureStore());
       expect(await service.getPairedPatient(), isNull);
 
       const record = PairedPatientRecord(
@@ -59,8 +27,6 @@ void main() {
         displayName: 'Lakshmi',
         email: 'patient.lakshmi@smriticare.local',
         assistedCredential: 'Cred123!',
-        pinSalt: 'salt_abc',
-        pinHash: 'hash_xyz',
       );
 
       await service.savePairedPatient(record);
@@ -71,6 +37,18 @@ void main() {
 
       await service.clearPairedPatient();
       expect(await service.getPairedPatient(), isNull);
+    });
+
+    test('still loads a pairing saved by the older PIN version', () async {
+      final store = _TestSecureStore();
+      await store.write(
+        'smriticare_paired_patient_v1',
+        '{"patientId":"pat_1","patientUid":"uid_1","displayName":"Lakshmi",'
+            '"email":"p@smriticare.local","assistedCredential":"Cred123!","pinSalt":"s","pinHash":"h"}',
+      );
+      final loaded = await PatientPairingStore(store: store).getPairedPatient();
+      expect(loaded?.displayName, 'Lakshmi');
+      expect(loaded?.toJson().containsKey('pinHash'), isFalse);
     });
   });
 

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:dementia_care/app/app.dart';
-import 'package:dementia_care/core/services/secure_pin_service.dart';
+import 'package:dementia_care/core/services/patient_pairing_store.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/features/authentication/services/auth_service.dart';
 import 'package:dementia_care/shared/models/models.dart';
@@ -20,12 +20,15 @@ class _InMemoryStore implements KeyValueSecureStore {
 }
 
 class _FakeAuthService implements AuthService {
-  _FakeAuthService({required this.pinService});
+  _FakeAuthService({required this.pairingStore, this.restored});
 
-  final SecurePinService pinService;
+  final PatientPairingStore pairingStore;
+
+  /// Session still signed in on this phone at launch (null = none).
+  final AuthSessionResult? restored;
 
   @override
-  Future<AuthSessionResult?> restoreActiveSession() async => null;
+  Future<AuthSessionResult?> restoreActiveSession() async => restored;
 
   @override
   Future<AuthSessionResult> signInWithEmailAndPassword({
@@ -104,7 +107,6 @@ class _FakeAuthService implements AuthService {
     required String caregiverUid,
     required String fullName,
     required String preferredName,
-    required String pin,
     required String relationship,
     int? age,
     String? emergencyContactName,
@@ -112,7 +114,6 @@ class _FakeAuthService implements AuthService {
     String? patientEmail,
   }) async {
     final now = DateTime(2026, 12, 13);
-    final salt = SecurePinService.generateSalt();
     return PatientProvisioningResult(
       patientProfile: PatientProfile(
         patientId: 'pat_1',
@@ -121,8 +122,6 @@ class _FakeAuthService implements AuthService {
         preferredName: preferredName,
         primaryCaregiverUid: caregiverUid,
         caregiverUids: [caregiverUid],
-        pinSalt: salt,
-        pinHash: SecurePinService.hashPin(pin, salt),
         createdAt: now,
         updatedAt: now,
       ),
@@ -135,20 +134,15 @@ class _FakeAuthService implements AuthService {
   Future<AuthSessionResult> pairPatientDevice({
     required String email,
     required String password,
-    required String pin,
   }) async {
     final now = DateTime(2026, 12, 13);
-    final salt = SecurePinService.generateSalt();
-    final hash = SecurePinService.hashPin(pin, salt);
-    await pinService.savePairedPatient(
+    await pairingStore.savePairedPatient(
       PairedPatientRecord(
         patientId: 'pat_1',
         patientUid: 'uid_patient_1',
         displayName: 'Ramesh',
         email: email,
         assistedCredential: password,
-        pinSalt: salt,
-        pinHash: hash,
       ),
     );
     return AuthSessionResult(
@@ -175,17 +169,9 @@ class _FakeAuthService implements AuthService {
   }
 
   @override
-  Future<AuthSessionResult> unlockPairedPatient({
-    required String pin,
+  Future<AuthSessionResult> openPairedPatient({
     required PairedPatientRecord pairedRecord,
   }) async {
-    if (!SecurePinService.verifyPin(
-      pin: pin,
-      salt: pairedRecord.pinSalt,
-      expectedHash: pairedRecord.pinHash,
-    )) {
-      throw const AuthFailure('Incorrect 4-digit PIN. Please try again.');
-    }
     final now = DateTime(2026, 12, 13);
     return AuthSessionResult(
       user: AppUser(
@@ -217,10 +203,10 @@ class _FakeAuthService implements AuthService {
 void main() {
   testWidgets('Role entry displays all three roles and Caregiver signs in',
       (WidgetTester tester) async {
-    final pinService = SecurePinService(store: _InMemoryStore());
+    final pairingStore = PatientPairingStore(store: _InMemoryStore());
     final session = SessionController(
-      authService: _FakeAuthService(pinService: pinService),
-      pinService: pinService,
+      authService: _FakeAuthService(pairingStore: pairingStore),
+      pairingStore: pairingStore,
     );
 
     await tester.pumpWidget(DementiaCareApp(sessionController: session));
@@ -252,64 +238,84 @@ void main() {
     expect(find.text('Create & Link Patient Profile'), findsOneWidget);
   });
 
-  testWidgets('Paired patient unlocks with 4-digit PIN and rejects wrong PIN',
+  testWidgets('Paired patient opens their home with one tap, no PIN',
       (WidgetTester tester) async {
-    final pinService = SecurePinService(store: _InMemoryStore());
-    final salt = SecurePinService.generateSalt();
-    await pinService.savePairedPatient(
-      PairedPatientRecord(
+    final pairingStore = PatientPairingStore(store: _InMemoryStore());
+    await pairingStore.savePairedPatient(
+      const PairedPatientRecord(
         patientId: 'pat_1',
         patientUid: 'uid_patient_1',
         displayName: 'Ramesh',
         email: 'patient@smriticare.local',
         assistedCredential: 'Secret123!',
-        pinSalt: salt,
-        pinHash: SecurePinService.hashPin('2580', salt),
       ),
     );
 
     final session = SessionController(
-      authService: _FakeAuthService(pinService: pinService),
-      pinService: pinService,
+      authService: _FakeAuthService(pairingStore: pairingStore),
+      pairingStore: pairingStore,
     );
     await session.initialize();
 
     await tester.pumpWidget(DementiaCareApp(sessionController: session));
     await tester.pumpAndSettle();
 
+    expect(find.text("Open Ramesh's home"), findsOneWidget);
     await tester.tap(find.text('Patient'));
     await tester.pumpAndSettle();
 
     expect(find.text('Hello, Ramesh'), findsOneWidget);
-
-    // Wrong PIN -> shows error
-    for (final digit in ['1', '1', '1', '1']) {
-      final finder = find.text(digit);
-      await tester.ensureVisible(finder);
-      await tester.tap(finder);
-    }
-    await tester.pumpAndSettle();
-    expect(find.text('Incorrect 4-digit PIN. Please try again.'), findsOneWidget);
-
-    // Correct PIN -> opens Patient Dashboard
-    for (final digit in ['2', '5', '8', '0']) {
-      final finder = find.text(digit);
-      await tester.ensureVisible(finder);
-      await tester.tap(finder);
-    }
+    expect(find.textContaining('PIN'), findsNothing);
+    await tester.tap(find.text('Open My Home'));
     await tester.pumpAndSettle();
 
     expect(find.text('My Home'), findsOneWidget);
     expect(find.text('Good Day, Ramesh'), findsOneWidget);
-    expect(find.text('Memory Lane'), findsOneWidget);
+  });
+
+  testWidgets('A phone still signed in as the patient opens straight to their home',
+      (WidgetTester tester) async {
+    final pairingStore = PatientPairingStore(store: _InMemoryStore());
+    final now = DateTime(2026, 12, 13);
+    final session = SessionController(
+      authService: _FakeAuthService(
+        pairingStore: pairingStore,
+        restored: AuthSessionResult(
+          user: AppUser(
+            uid: 'uid_patient_1',
+            email: 'patient@smriticare.local',
+            displayName: 'Ramesh',
+            role: UserRole.patient,
+            linkedPatientId: 'pat_1',
+            createdAt: now,
+            updatedAt: now,
+          ),
+          patientProfile: PatientProfile(
+            patientId: 'pat_1',
+            patientUid: 'uid_patient_1',
+            fullName: 'Ramesh Kumar',
+            preferredName: 'Ramesh',
+            primaryCaregiverUid: 'uid_caregiver',
+            createdAt: now,
+            updatedAt: now,
+          ),
+        ),
+      ),
+      pairingStore: pairingStore,
+    );
+    await session.initialize();
+
+    await tester.pumpWidget(DementiaCareApp(sessionController: session));
+    await tester.pumpAndSettle();
+    expect(find.text('Good Day, Ramesh'), findsOneWidget);
   });
 
   testWidgets('Healthcare sign-in navigates to Healthcare Portal',
       (WidgetTester tester) async {
-    final pinService = SecurePinService(store: _InMemoryStore());
+    final pairingStore = PatientPairingStore(store: _InMemoryStore());
     final session = SessionController(
-      authService: _FakeAuthService(pinService: pinService),
-      pinService: pinService,
+      authService: _FakeAuthService(pairingStore: pairingStore),
+      pairingStore: pairingStore,
     );
 
     await tester.pumpWidget(DementiaCareApp(sessionController: session));

@@ -24,8 +24,6 @@ class PatientProfile {
     this.clinicianSeverityCategory,
     this.maxAllowedDifficulty = 'advanced',
     this.clinicalInfo,
-    this.pinHash,
-    this.pinSalt,
   });
 
   final String patientId;
@@ -50,9 +48,6 @@ class PatientProfile {
   /// Structured clinical information entered by an assigned professional.
   final ClinicalInfo? clinicalInfo;
 
-  /// Salted SHA-256 hash of the patient's assisted-unlock PIN.
-  final String? pinHash;
-  final String? pinSalt;
 
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -78,8 +73,6 @@ class PatientProfile {
       clinicalInfo: map['clinicalInfo'] is Map
           ? ClinicalInfo.fromMap(Map<String, dynamic>.from(map['clinicalInfo'] as Map))
           : null,
-      pinHash: map['pinHash'] as String?,
-      pinSalt: map['pinSalt'] as String?,
       createdAt: FirestoreModelHelper.parseDateTime(map['createdAt']),
       updatedAt: FirestoreModelHelper.parseDateTime(map['updatedAt']),
     );
@@ -104,8 +97,6 @@ class PatientProfile {
       'clinicianSeverityCategory': clinicianSeverityCategory,
       'maxAllowedDifficulty': maxAllowedDifficulty,
       'clinicalInfo': clinicalInfo?.toMap(),
-      'pinHash': pinHash,
-      'pinSalt': pinSalt,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': Timestamp.fromDate(updatedAt),
     };

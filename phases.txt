@@ -271,7 +271,35 @@ Tasks:
     appointment details, history, and reminders.
   * **Emergency Contact**: display designated emergency contact + simple call action.
 
-[PHASE 7] AI PERSONALIZATION MODULE - GEMINI (Owner: Member 3)
+[CHANGE after Phase 7] Patient PIN removed (requested by the team).
+- A paired phone opens the patient's home with one "Open My Home" tap; a phone still signed in as the
+  patient opens straight to their home on launch. Pairing = caregiver's setup email + passcode only.
+- PIN removed from patient creation, pairing, unlock, and the caregiver hub (no Reset PIN).
+  `SecurePinService` -> `PatientPairingStore`; `crypto` dependency dropped. Older saved pairings still load.
+- Existing `pinHash`/`pinSalt` fields on patient docs are no longer read or written (harmless leftovers).
+- Trade-off: anyone holding a paired patient phone can open that patient's home.
+
+[PHASE 7] AI PERSONALIZATION MODULE - GEMINI (Owner: Member 3) — CODE COMPLETE on `feat/games-ai-reports` (fast-forwarded to Phase 6; live Gemini call not yet verified)
+Status notes:
+- `lib/features/ai_personalization/`: `ActivitySignals` (privacy boundary), `LocalRecommender`,
+  `validateModelReply`, `RecommendationService`, `GeminiRecommendationModel` (firebase_ai 5.3,
+  model `gemini-3.5-flash-lite` in one constant, JSON response schema, temperature 0.3).
+- Privacy guard: Gemini receives only per-game numbers (counts, accuracy, trend, time, last level,
+  stops), caregiver mood-tag COUNTS, assigned game ids, daily limit/today count, and allowed level names.
+  Never names, ids, contact details, diagnosis/severity/clinical info, or caregiver comment text.
+  Enforced by a test that fails if any of these appear in the payload.
+- Every reply is validated: allowlisted game ids + level names, clinician cap clamped locally,
+  bool/length/type checks, medical wording rejected; daily limit always forces a break.
+  Invalid/timeout (12 s)/offline -> deterministic local rules. Per-patient: history-driven + a stable
+  on-device hash rotates cold starts, so same-severity patients get different suggestions.
+- Stored in `aiRecommendations` (source gemini | local_fallback); reused for 6 h unless a game was
+  played or the cap/assignments/allowance changed.
+- UI: patient games hub "Suggested for You" / "Time for a Rest" card with one-tap Play; caregiver
+  Activities -> Suggestions "New" button (includes feedback mood tags; patients can't read feedback).
+- To use real Gemini: enable Firebase AI Logic (Gemini Developer API) for `dementia-77259` in the
+  console. Until then everything works on the local rules. App Check: Play Integrity already active
+  on Android (Phase 2); web has no App Check provider yet.
+- Tests: `test/ai_personalization_test.dart` (15 cases). `flutter analyze` clean, 76/76 tests passing.
 Target Packages: firebase_ai, firebase_app_check
 Tasks:
 - Enable Firebase App Check (Android Play Integrity) to protect Gemini calls.

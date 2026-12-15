@@ -1,7 +1,5 @@
 import 'dart:convert';
-import 'dart:math';
 
-import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Encrypted key-value storage abstraction so tests can supply an in-memory store.
@@ -13,8 +11,7 @@ abstract class KeyValueSecureStore {
 
 /// Default [FlutterSecureStorage] implementation backed by Android Keystore.
 class FlutterKeyValueSecureStore implements KeyValueSecureStore {
-  FlutterKeyValueSecureStore({FlutterSecureStorage? storage})
-      : _storage = storage ?? const FlutterSecureStorage();
+  FlutterKeyValueSecureStore({FlutterSecureStorage? storage}) : _storage = storage ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _storage;
 
@@ -22,14 +19,14 @@ class FlutterKeyValueSecureStore implements KeyValueSecureStore {
   Future<String?> read(String key) => _storage.read(key: key);
 
   @override
-  Future<void> write(String key, String value) =>
-      _storage.write(key: key, value: value);
+  Future<void> write(String key, String value) => _storage.write(key: key, value: value);
 
   @override
   Future<void> delete(String key) => _storage.delete(key: key);
 }
 
-/// Summary of a caregiver-paired patient stored securely on the device for PIN unlock.
+/// The patient a phone has been paired with by their caregiver. Stored
+/// encrypted so the phone can open the patient's home without typing anything.
 class PairedPatientRecord {
   const PairedPatientRecord({
     required this.patientId,
@@ -37,8 +34,6 @@ class PairedPatientRecord {
     required this.displayName,
     required this.email,
     required this.assistedCredential,
-    required this.pinSalt,
-    required this.pinHash,
   });
 
   final String patientId;
@@ -46,8 +41,6 @@ class PairedPatientRecord {
   final String displayName;
   final String email;
   final String assistedCredential;
-  final String pinSalt;
-  final String pinHash;
 
   Map<String, dynamic> toJson() => {
         'patientId': patientId,
@@ -55,10 +48,9 @@ class PairedPatientRecord {
         'displayName': displayName,
         'email': email,
         'assistedCredential': assistedCredential,
-        'pinSalt': pinSalt,
-        'pinHash': pinHash,
       };
 
+  /// Older records also contain PIN fields; they are ignored.
   factory PairedPatientRecord.fromJson(Map<String, dynamic> json) {
     return PairedPatientRecord(
       patientId: json['patientId'] as String? ?? '',
@@ -66,49 +58,16 @@ class PairedPatientRecord {
       displayName: json['displayName'] as String? ?? '',
       email: json['email'] as String? ?? '',
       assistedCredential: json['assistedCredential'] as String? ?? '',
-      pinSalt: json['pinSalt'] as String? ?? '',
-      pinHash: json['pinHash'] as String? ?? '',
     );
   }
 }
 
-/// Manages salted SHA-256 PIN hashing and encrypted local pairing metadata.
-class SecurePinService {
-  SecurePinService({KeyValueSecureStore? store})
-      : _store = store ?? FlutterKeyValueSecureStore();
+/// Saves, reads, and clears this phone's patient pairing.
+class PatientPairingStore {
+  PatientPairingStore({KeyValueSecureStore? store}) : _store = store ?? FlutterKeyValueSecureStore();
 
   static const String _pairedPatientKey = 'smriticare_paired_patient_v1';
   final KeyValueSecureStore _store;
-
-  static bool isValidPin(String pin) => RegExp(r'^\d{4}$').hasMatch(pin);
-
-  static String generateSalt([int length = 16]) {
-    final random = Random.secure();
-    final bytes = List<int>.generate(length, (_) => random.nextInt(256));
-    return base64UrlEncode(bytes);
-  }
-
-  static String hashPin(String pin, String salt) {
-    final bytes = utf8.encode('$salt:$pin');
-    return sha256.convert(bytes).toString();
-  }
-
-  static bool verifyPin({
-    required String pin,
-    required String salt,
-    required String expectedHash,
-  }) {
-    if (!isValidPin(pin) || salt.isEmpty || expectedHash.isEmpty) {
-      return false;
-    }
-    final actual = hashPin(pin, salt);
-    if (actual.length != expectedHash.length) return false;
-    var diff = 0;
-    for (var i = 0; i < actual.length; i++) {
-      diff |= actual.codeUnitAt(i) ^ expectedHash.codeUnitAt(i);
-    }
-    return diff == 0;
-  }
 
   Future<void> savePairedPatient(PairedPatientRecord record) async {
     await _store.write(_pairedPatientKey, jsonEncode(record.toJson()));
@@ -118,9 +77,8 @@ class SecurePinService {
     final raw = await _store.read(_pairedPatientKey);
     if (raw == null || raw.isEmpty) return null;
     try {
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      final record = PairedPatientRecord.fromJson(decoded);
-      if (record.patientUid.isEmpty || record.pinHash.isEmpty) return null;
+      final record = PairedPatientRecord.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      if (record.patientUid.isEmpty || record.email.isEmpty || record.assistedCredential.isEmpty) return null;
       return record;
     } catch (_) {
       return null;

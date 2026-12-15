@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:dementia_care/core/services/secure_pin_service.dart';
+import 'package:dementia_care/core/services/patient_pairing_store.dart';
 import 'package:dementia_care/firebase_options.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/repositories/firestore_user_repository.dart';
@@ -72,7 +72,6 @@ abstract class AuthService {
     required String caregiverUid,
     required String fullName,
     required String preferredName,
-    required String pin,
     required String relationship,
     int? age,
     String? emergencyContactName,
@@ -80,35 +79,36 @@ abstract class AuthService {
     String? patientEmail,
   });
 
+  /// Signs in with the caregiver-provided setup email + passcode and
+  /// remembers the patient on this phone.
   Future<AuthSessionResult> pairPatientDevice({
     required String email,
     required String password,
-    required String pin,
   });
 
-  Future<AuthSessionResult> unlockPairedPatient({
-    required String pin,
+  /// Opens the paired patient's home (no PIN).
+  Future<AuthSessionResult> openPairedPatient({
     required PairedPatientRecord pairedRecord,
   });
 
   Future<void> signOut();
 }
 
-/// Firebase Authentication + Firestore + [SecurePinService] implementation.
+/// Firebase Authentication + Firestore + [PatientPairingStore] implementation.
 class FirebaseAuthService implements AuthService {
   FirebaseAuthService({
     FirebaseAuth? auth,
     UserRepository? userRepository,
-    SecurePinService? pinService,
+    PatientPairingStore? pairingStore,
   })  : _auth = auth ?? FirebaseAuth.instance,
         _userRepository = userRepository ?? FirestoreUserRepository(),
-        _pinService = pinService ?? SecurePinService();
+        _pairingStore = pairingStore ?? PatientPairingStore();
 
   static const String _provisionerAppName = 'smriticare_patient_provisioner';
 
   final FirebaseAuth _auth;
   final UserRepository _userRepository;
-  final SecurePinService _pinService;
+  final PatientPairingStore _pairingStore;
 
   @override
   Future<AuthSessionResult?> restoreActiveSession() async {
@@ -263,16 +263,12 @@ class FirebaseAuthService implements AuthService {
     required String caregiverUid,
     required String fullName,
     required String preferredName,
-    required String pin,
     required String relationship,
     int? age,
     String? emergencyContactName,
     String? emergencyContactPhone,
     String? patientEmail,
   }) async {
-    if (!SecurePinService.isValidPin(pin)) {
-      throw const AuthFailure('Patient PIN must be exactly 4 digits.');
-    }
 
     final secondaryApp = await _getProvisionerApp();
     final secondaryAuth = FirebaseAuth.instanceFor(app: secondaryApp);
@@ -299,8 +295,6 @@ class FirebaseAuthService implements AuthService {
 
       final now = DateTime.now();
       final patientId = 'pat_$patientUid';
-      final pinSalt = SecurePinService.generateSalt();
-      final pinHash = SecurePinService.hashPin(pin, pinSalt);
 
       final patientUser = AppUser(
         uid: patientUid,
@@ -322,8 +316,6 @@ class FirebaseAuthService implements AuthService {
         age: age,
         emergencyContactName: emergencyContactName?.trim(),
         emergencyContactPhone: emergencyContactPhone?.trim(),
-        pinHash: pinHash,
-        pinSalt: pinSalt,
         createdAt: now,
         updatedAt: now,
       );
@@ -388,12 +380,7 @@ class FirebaseAuthService implements AuthService {
   Future<AuthSessionResult> pairPatientDevice({
     required String email,
     required String password,
-    required String pin,
   }) async {
-    if (!SecurePinService.isValidPin(pin)) {
-      throw const AuthFailure('Enter the 4-digit patient PIN.');
-    }
-
     final session = await signInWithEmailAndPassword(
       email: email,
       password: password,
@@ -406,29 +393,13 @@ class FirebaseAuthService implements AuthService {
       throw const AuthFailure('Linked patient profile was not found.');
     }
 
-    if (patient.pinSalt != null &&
-        patient.pinHash != null &&
-        !SecurePinService.verifyPin(
-          pin: pin,
-          salt: patient.pinSalt!,
-          expectedHash: patient.pinHash!,
-        )) {
-      await _auth.signOut();
-      throw const AuthFailure('The 4-digit PIN does not match this patient.');
-    }
-
-    final salt = patient.pinSalt ?? SecurePinService.generateSalt();
-    final hash = patient.pinHash ?? SecurePinService.hashPin(pin, salt);
-
-    await _pinService.savePairedPatient(
+    await _pairingStore.savePairedPatient(
       PairedPatientRecord(
         patientId: patient.patientId,
         patientUid: patient.patientUid,
         displayName: patient.preferredName,
         email: email.trim(),
         assistedCredential: password,
-        pinSalt: salt,
-        pinHash: hash,
       ),
     );
 
@@ -436,18 +407,9 @@ class FirebaseAuthService implements AuthService {
   }
 
   @override
-  Future<AuthSessionResult> unlockPairedPatient({
-    required String pin,
+  Future<AuthSessionResult> openPairedPatient({
     required PairedPatientRecord pairedRecord,
   }) async {
-    if (!SecurePinService.verifyPin(
-      pin: pin,
-      salt: pairedRecord.pinSalt,
-      expectedHash: pairedRecord.pinHash,
-    )) {
-      throw const AuthFailure('Incorrect 4-digit PIN. Please try again.');
-    }
-
     final current = _auth.currentUser;
     if (current != null && current.uid == pairedRecord.patientUid) {
       final restored = await restoreActiveSession();

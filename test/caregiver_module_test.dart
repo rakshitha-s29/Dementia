@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/services/patient_media_service.dart';
-import 'package:dementia_care/core/services/secure_pin_service.dart';
+import 'package:dementia_care/core/services/patient_pairing_store.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/services/tts_service.dart';
 import 'package:dementia_care/core/theme/app_theme.dart';
@@ -68,14 +68,13 @@ class _Auth implements AuthService {
     required String caregiverUid,
     required String fullName,
     required String preferredName,
-    required String pin,
     required String relationship,
     int? age,
     String? emergencyContactName,
     String? emergencyContactPhone,
     String? patientEmail,
   }) async {
-    createCalls.add({'age': age, 'pin': pin, 'phone': emergencyContactPhone});
+    createCalls.add({'age': age, 'phone': emergencyContactPhone});
     if (createFailure != null) throw AuthFailure(createFailure!);
     return PatientProvisioningResult(
       patientProfile: _patient(),
@@ -252,8 +251,8 @@ Future<SessionController> _pump(
   tester.view.devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
 
-  final pinService = SecurePinService(store: _InMemoryStore());
-  final session = SessionController(authService: auth ?? _Auth(role, profile: patientProfile), pinService: pinService);
+  final pairingStore = PatientPairingStore(store: _InMemoryStore());
+  final session = SessionController(authService: auth ?? _Auth(role, profile: patientProfile), pairingStore: pairingStore);
   await session.signInWithEmail(email: 'x@test', password: 'x', role: role);
 
   await tester.pumpWidget(
@@ -302,10 +301,9 @@ String _format(List<TextInputFormatter> rules, String typed) {
 
 void main() {
   group('InputRules', () {
-    test('age, PIN, and phone fields drop letters as they are typed', () {
+    test('age and phone fields drop letters as they are typed', () {
       expect(_format(InputRules.age, 'sda78x'), '78');
       expect(_format(InputRules.age, '12345'), '123');
-      expect(_format(InputRules.pin, '1a2b3c4d5'), '1234');
       expect(_format(InputRules.phone, 'sdf+91 98765-43210'), '+919876543210');
       expect(_format(InputRules.phone, '98+76'), '9876', reason: '+ only allowed first');
     });
@@ -335,17 +333,15 @@ void main() {
     await tester.enterText(field('Patient Full Name (Dummy/Test)'), 'Ramesh Kumar');
     await tester.enterText(field('Preferred Name'), 'Ramesh');
     await tester.enterText(field('Age (optional)'), 'sda');
-    await tester.enterText(field('4-Digit Patient PIN'), 'ab12');
     expect(find.text('sda'), findsNothing, reason: 'letters are filtered from age');
     await tester.enterText(field('Age (optional)'), '78');
-    await tester.enterText(field('4-Digit Patient PIN'), '2580');
     await tester.enterText(field('Emergency Contact Phone'), 'sdf');
     expect(find.text('sdf'), findsNothing, reason: 'letters are filtered from phone');
     await tester.enterText(field('Emergency Contact Phone'), '+919876543210');
 
     await tester.tap(find.text('Create Patient'));
     await tester.pumpAndSettle();
-    expect(auth.createCalls.single, {'age': 78, 'pin': '2580', 'phone': '+919876543210'});
+    expect(auth.createCalls.single, {'age': 78, 'phone': '+919876543210'});
     // Still open, with the reason shown inside the dialog.
     expect(find.text('Create & Link Patient'), findsOneWidget);
     expect(find.textContaining('permission denied'), findsOneWidget);
@@ -387,14 +383,14 @@ void main() {
     expect(find.text('Signed in as Asha Caregiver'), findsOneWidget);
     expect(find.text('Alerts (2 new)'), findsOneWidget);
     expect(find.text('Today for Ramesh'), findsOneWidget);
-    expect(find.text('1 of 2 activities done · 1 missed'), findsOneWidget);
+    expect(find.text('Daily schedule: 1 of 2 tasks done · 1 missed'), findsOneWidget);
 
     await tester.tap(find.text('Mark all read'));
     await tester.pumpAndSettle();
     expect(repo.readIds, unorderedEquals(['n1', 'n2']));
   });
 
-  testWidgets('Patients tab edits details and resets the PIN', (tester) async {
+  testWidgets('Patients tab edits details and offers no PIN controls', (tester) async {
     final repo = _FakeCaregiverRepository();
     await _pump(tester, CaregiverDashboardScreen(clock: () => _now), repo: repo);
     await _openTab(tester, 'Patients');
@@ -411,22 +407,7 @@ void main() {
     expect(fields['age'], 78);
     expect(fields['emergencyContactPhone'], '+919876543210', reason: 'legacy spaces are stripped');
 
-    await tester.tap(find.text('Reset PIN'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).at(0), '4321');
-    await tester.enterText(find.byType(TextFormField).at(1), '4321');
-    await tester.tap(find.text('Set PIN'));
-    await tester.pumpAndSettle();
-    final pinFields = repo.patientUpdates.last.$2;
-    expect(
-      SecurePinService.verifyPin(
-        pin: '4321',
-        salt: pinFields['pinSalt']! as String,
-        expectedHash: pinFields['pinHash']! as String,
-      ),
-      isTrue,
-    );
-    expect(find.text('PIN Updated'), findsOneWidget);
+    expect(find.textContaining('PIN'), findsNothing);
   });
 
   testWidgets('Activities tab sets limits, assigns games, and records feedback', (tester) async {

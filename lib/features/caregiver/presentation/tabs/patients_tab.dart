@@ -2,7 +2,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/constants/app_routes.dart';
-import 'package:dementia_care/core/services/secure_pin_service.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
@@ -14,7 +13,7 @@ import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/text_controllers_scope.dart';
 import 'package:dementia_care/shared/widgets/input_rules.dart';
 
-/// Linked patients: create & link, select, edit details, reset PIN, curate content.
+/// Linked patients: create & link, select, edit details, care team, curate content.
 class PatientsTab extends StatelessWidget {
   const PatientsTab({
     super.key,
@@ -102,11 +101,6 @@ class _SelectedPatientCard extends StatelessWidget {
                 icon: const Icon(Icons.edit_rounded),
                 label: const Text('Edit Details'),
                 onPressed: () => _editDetails(context, repo, patient),
-              ),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.pin_rounded),
-                label: const Text('Reset PIN'),
-                onPressed: () => _resetPin(context, repo, patient),
               ),
               OutlinedButton.icon(
                 icon: const Icon(Icons.photo_album_rounded),
@@ -372,79 +366,6 @@ Future<void> _editDetails(BuildContext context, CaregiverRepository repo, Patien
   }
 }
 
-Future<void> _resetPin(BuildContext context, CaregiverRepository repo, PatientProfile p) async {
-  final formKey = GlobalKey<FormState>();
-  final newPin = await showDialog<String>(
-    context: context,
-    builder: (dialogContext) => TextControllersScope(
-      initialValues: const ['', ''],
-      builder: (dialogContext, c) => AlertDialog(
-        title: Text('New PIN for ${p.preferredName}'),
-        content: Form(
-          key: formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextFormField(
-                controller: c[0],
-                keyboardType: TextInputType.number,
-                inputFormatters: InputRules.pin,
-                maxLength: 4,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: 'New 4-digit PIN'),
-                validator: (v) => v != null && SecurePinService.isValidPin(v) ? null : 'Enter 4 digits',
-              ),
-              TextFormField(
-                controller: c[1],
-                keyboardType: TextInputType.number,
-                inputFormatters: InputRules.pin,
-                maxLength: 4,
-                obscureText: true,
-                decoration: const InputDecoration(labelText: 'Type it again'),
-                validator: (v) => v == c[0].text ? null : 'PINs do not match',
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () {
-              if (formKey.currentState!.validate()) Navigator.of(dialogContext).pop(c[0].text);
-            },
-            child: const Text('Set PIN'),
-          ),
-        ],
-      ),
-    ),
-  );
-  if (newPin == null || !context.mounted) return;
-
-  final salt = SecurePinService.generateSalt();
-  final hash = SecurePinService.hashPin(newPin, salt);
-  final session = context.read<SessionController>();
-  final saved = await runWrite(
-    context,
-    repo.updatePatient(p.patientId, {'pinSalt': salt, 'pinHash': hash}),
-    success: 'PIN updated.',
-  );
-  if (!saved) return;
-  final thisPhone = await session.updatePairedPinIfPaired(patientId: p.patientId, pinSalt: salt, pinHash: hash);
-  if (!context.mounted) return;
-  await showDialog<void>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('PIN Updated'),
-      content: Text(
-        '${thisPhone ? 'This phone now uses the new PIN. ' : ''}'
-        'Any phone paired from now on will use the new PIN. '
-        'A phone that was paired earlier keeps the old PIN until it is paired again.',
-      ),
-      actions: [TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('OK'))],
-    ),
-  );
-}
-
 // ---------------------------------------------------------------------------
 // Create & link (moved from the Phase 2 dashboard; controllers now outlive the
 // dialog's closing animation).
@@ -461,7 +382,7 @@ Future<void> _createAndLinkPatient(
   String? error;
   var busy = false;
 
-  final created = await showDialog<(PatientProvisioningResult, String)>(
+  final created = await showDialog<PatientProvisioningResult>(
     context: context,
     builder: (dialogContext) => TextControllersScope(
       initialValues: [
@@ -469,12 +390,11 @@ Future<void> _createAndLinkPatient(
         '',
         'Parent',
         '',
-        '',
         session.currentUser?.displayName ?? '',
         session.currentUser?.phoneNumber ?? '',
       ],
       builder: (dialogContext, c) {
-        final [fullName, preferredName, relationship, age, pin, emergencyName, emergencyPhone] = c;
+        final [fullName, preferredName, relationship, age, emergencyName, emergencyPhone] = c;
         return StatefulBuilder(
             builder: (dialogContext, setDialogState) => AlertDialog(
                   title: const Text('Create & Link Patient'),
@@ -517,16 +437,6 @@ Future<void> _createAndLinkPatient(
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           TextFormField(
-                            controller: pin,
-                            keyboardType: TextInputType.number,
-                            inputFormatters: InputRules.pin,
-                            maxLength: 4,
-                            decoration:
-                                const InputDecoration(labelText: '4-Digit Patient PIN', border: OutlineInputBorder()),
-                            validator: (v) => v != null && SecurePinService.isValidPin(v) ? null : 'Enter 4 digits',
-                          ),
-                          const SizedBox(height: AppSpacing.sm),
-                          TextFormField(
                             controller: emergencyName,
                             decoration: const InputDecoration(
                                 labelText: 'Emergency Contact Name', border: OutlineInputBorder()),
@@ -560,11 +470,9 @@ Future<void> _createAndLinkPatient(
                                 busy = true;
                                 error = null;
                               });
-                              final pinValue = pin.text;
                               final result = await session.createAndLinkPatient(
                                 fullName: fullName.text,
                                 preferredName: preferredName.text,
-                                pin: pinValue,
                                 relationship: relationship.text,
                                 age: int.tryParse(age.text.trim()),
                                 emergencyContactName: trimmedOrNull(emergencyName.text),
@@ -578,7 +486,7 @@ Future<void> _createAndLinkPatient(
                                 });
                                 return;
                               }
-                              Navigator.of(dialogContext).pop((result, pinValue));
+                              Navigator.of(dialogContext).pop(result);
                             },
                       child: busy
                           ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
@@ -592,9 +500,8 @@ Future<void> _createAndLinkPatient(
 
   if (!context.mounted) return;
   if (created != null) {
-    final (result, pinValue) = created;
-    onCreated(result.patientProfile.patientId);
-    await _showProvisionedDialog(context, session, result, pinValue);
+    onCreated(created.patientProfile.patientId);
+    await _showProvisionedDialog(context, session, created);
   }
 }
 
@@ -602,7 +509,6 @@ Future<void> _showProvisionedDialog(
   BuildContext context,
   SessionController session,
   PatientProvisioningResult result,
-  String pin,
 ) async {
   final messenger = ScaffoldMessenger.of(context);
   await showDialog<void>(
@@ -618,18 +524,18 @@ Future<void> _showProvisionedDialog(
           SelectableText('Login Email: ${result.patientLoginEmail}'),
           const SizedBox(height: 4),
           SelectableText('Assisted Passcode: ${result.assistedCredential}'),
-          const SizedBox(height: 4),
-          SelectableText('4-Digit PIN: $pin'),
+          const SizedBox(height: AppSpacing.sm),
+          const Text('After this one-time setup, the phone opens their home with a single tap.'),
         ],
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Done')),
         ElevatedButton(
           onPressed: () async {
-            await session.pairProvisionedPatientOnThisDevice(provisioned: result, pin: pin);
+            await session.pairProvisionedPatientOnThisDevice(provisioned: result);
             if (dialogContext.mounted) Navigator.of(dialogContext).pop();
             messenger.showSnackBar(SnackBar(
-              content: Text('This device is now paired for ${result.patientProfile.preferredName}\'s PIN unlock.'),
+              content: Text('This phone now opens ${result.patientProfile.preferredName}\'s home.'),
             ));
           },
           child: const Text('Pair This Device'),

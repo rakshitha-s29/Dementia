@@ -45,9 +45,6 @@ dependencies:
   # Encrypted local storage for caregiver-assisted patient PIN & session unlock metadata
   flutter_secure_storage: ^11.2.0
 
-  # SHA-256 salted hashing for patient assisted-unlock PIN verification
-  crypto: ^3.0.8
-
   # Text-to-speech accessibility read-aloud for elderly patients
   flutter_tts: ^4.2.5
 
@@ -69,6 +66,7 @@ dependencies:
   # One-tap phone dialer for Help & Emergency Contact
   url_launcher: ^6.3.3
   file_picker: ^13.6.3
+  firebase_ai: ^5.3.0
 
 dev_dependencies:
   flutter_test:

@@ -7,6 +7,8 @@ import 'package:dementia_care/core/services/patient_speech.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
+import 'package:dementia_care/features/ai_personalization/data/recommendation_service.dart';
+import 'package:dementia_care/features/ai_personalization/domain/recommendation.dart';
 import 'package:dementia_care/features/cognitive_games/data/game_repository.dart';
 import 'package:dementia_care/features/cognitive_games/domain/game_catalog.dart';
 import 'package:dementia_care/shared/models/models.dart';
@@ -29,7 +31,19 @@ class _CognitiveGamesScreenState extends State<CognitiveGamesScreen> {
   Stream<List<GameSession>>? _stream;
   DifficultyLevel? _chosenLevel;
 
+  // Personalized suggestion, refreshed whenever the session history changes.
+  Future<Recommendation>? _suggestion;
+  int? _suggestionForSessions;
+
   DateTime _now() => (widget.clock ?? DateTime.now)();
+
+  void _refreshSuggestion(PatientProfile? patient, List<GameSession> sessions) {
+    final service = context.read<RecommendationService?>();
+    if (service == null || patient == null || _suggestionForSessions == sessions.length) return;
+    _suggestionForSessions = sessions.length;
+    // Patients can't read caregiver feedback, so it's omitted on this phone.
+    _suggestion = service.recommend(patient: patient, sessions: sessions, now: _now());
+  }
 
   @override
   void didChangeDependencies() {
@@ -91,6 +105,17 @@ class _CognitiveGamesScreenState extends State<CognitiveGamesScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _AllowanceCard(played: playedToday, limit: limit),
+                if (!limitReached && snapshot.hasData) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Builder(builder: (context) {
+                    _refreshSuggestion(patient, sessions);
+                    return _SuggestionCard(
+                      suggestion: _suggestion,
+                      allowed: allowed,
+                      onPlay: (gameId, level) => context.push(AppRoutes.gamePlayPath(gameId, level)),
+                    );
+                  }),
+                ],
                 const SizedBox(height: AppSpacing.md),
                 if (allowed.length > 1) ...[
                   Text('Choose a Level', style: textTheme.titleLarge),
@@ -244,6 +269,73 @@ class _HistoryTile extends StatelessWidget {
         subtitle: Text('${session.difficulty.label} · $when\n$status'),
         isThreeLine: true,
       ),
+    );
+  }
+}
+
+class _SuggestionCard extends StatelessWidget {
+  const _SuggestionCard({required this.suggestion, required this.allowed, required this.onPlay});
+
+  final Future<Recommendation>? suggestion;
+  final List<DifficultyLevel> allowed;
+  final void Function(String gameId, DifficultyLevel level) onPlay;
+
+  @override
+  Widget build(BuildContext context) {
+    if (suggestion == null) return const SizedBox.shrink();
+    final textTheme = Theme.of(context).textTheme;
+    return FutureBuilder<Recommendation>(
+      future: suggestion,
+      builder: (context, snap) {
+        final r = snap.data;
+        if (r == null) {
+          return snap.hasError ? const SizedBox.shrink() : const LinearProgressIndicator();
+        }
+        final game = GameCatalog.byId(r.gameId);
+        // Never offer more than the clinician allows, even if a stale suggestion says so.
+        final level = r.difficulty.index <= allowed.last.index ? r.difficulty : allowed.last;
+        return Card(
+          color: r.recommendBreak ? AppColors.calmSuccessSoft : AppColors.secondarySoft,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      r.recommendBreak ? Icons.self_improvement_rounded : Icons.auto_awesome_rounded,
+                      color: AppColors.secondary,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Expanded(
+                      child: Text(
+                        r.recommendBreak ? 'Time for a Rest' : 'Suggested for You',
+                        style: textTheme.titleLarge,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Read suggestion aloud',
+                      icon: const Icon(Icons.volume_up_rounded),
+                      onPressed: () => context.speakAloud(r.reason),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(r.reason, style: textTheme.bodyLarge),
+                if (!r.recommendBreak && game != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  ElevatedButton.icon(
+                    icon: Icon(game.icon),
+                    label: Text('Play ${game.title} (${level.label})'),
+                    onPressed: () => onPlay(r.gameId, level),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

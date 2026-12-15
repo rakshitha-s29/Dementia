@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:dementia_care/core/services/secure_pin_service.dart';
+import 'package:dementia_care/core/services/patient_pairing_store.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/services/tts_service.dart';
 import 'package:dementia_care/core/theme/app_theme.dart';
@@ -147,7 +147,7 @@ Future<_FakeGameRepository> _pump(
 
   final session = SessionController(
     authService: _PatientAuth(dailyLimit: dailyLimit, maxDifficulty: maxDifficulty),
-    pinService: SecurePinService(store: _InMemoryStore()),
+    pairingStore: PatientPairingStore(store: _InMemoryStore()),
   );
   await session.signInWithEmail(email: 'p@test', password: 'x', role: UserRole.patient);
   final repo = repository ?? _FakeGameRepository();

@@ -5,6 +5,8 @@ import 'package:dementia_care/core/constants/firestore_collections.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
+import 'package:dementia_care/features/ai_personalization/data/recommendation_service.dart';
+import 'package:dementia_care/features/ai_personalization/domain/recommendation.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
 import 'package:dementia_care/shared/widgets/hub_ui.dart';
 import 'package:dementia_care/features/cognitive_games/domain/game_catalog.dart';
@@ -35,7 +37,7 @@ class ActivitiesTab extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
         _SettingsCard(patient: patient, repo: repo),
-        _RecommendationsCard(patientId: patient.patientId, repo: repo),
+        _RecommendationsCard(patient: patient, repo: repo),
         _HistoryCard(patient: patient, repo: repo),
         const NonDiagnosticNotice(),
       ],
@@ -139,26 +141,71 @@ class _SettingsCard extends StatelessWidget {
   }
 }
 
-class _RecommendationsCard extends StatelessWidget {
-  const _RecommendationsCard({required this.patientId, required this.repo});
+class _RecommendationsCard extends StatefulWidget {
+  const _RecommendationsCard({required this.patient, required this.repo});
 
-  final String patientId;
+  final PatientProfile patient;
   final CaregiverRepository repo;
 
   @override
+  State<_RecommendationsCard> createState() => _RecommendationsCardState();
+}
+
+class _RecommendationsCardState extends State<_RecommendationsCard> {
+  bool _working = false;
+
+  /// Asks for a fresh suggestion, including caregiver feedback mood tags.
+  Future<void> _refresh(RecommendationService service) async {
+    setState(() => _working = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final id = widget.patient.patientId;
+      final sessions = await widget.repo.watchGameSessions(id).first;
+      final feedback = await widget.repo.watchFeedback(id).first;
+      final r = await service.recommend(
+        patient: widget.patient,
+        sessions: sessions,
+        feedback: feedback,
+        now: DateTime.now(),
+        forceRefresh: true,
+      );
+      messenger.showSnackBar(SnackBar(
+        content: Text(r.source == RecommendationSource.gemini
+            ? 'New suggestion ready.'
+            : 'New suggestion ready (built-in rules; AI was unavailable).'),
+      ));
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text('Could not get a suggestion: $error')));
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final service = context.watch<RecommendationService?>();
     return SectionCard(
       title: 'Suggestions',
       icon: Icons.auto_awesome_rounded,
+      trailing: service == null
+          ? null
+          : TextButton.icon(
+              icon: _working
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.refresh_rounded),
+              label: const Text('New'),
+              onPressed: _working ? null : () => _refresh(service),
+            ),
       child: KeyedStreamBuilder<List<AiRecommendation>>(
-        streamKey: patientId,
-        create: () => repo.watchRecommendations(patientId),
+        streamKey: widget.patient.patientId,
+        create: () => widget.repo.watchRecommendations(widget.patient.patientId),
         builder: (context, snapshot) {
           final recs = snapshot.data ?? const <AiRecommendation>[];
           if (recs.isEmpty) {
-            return const EmptyHint('No activity suggestions yet. They will appear here after a few games.');
+            return const EmptyHint('No suggestions yet. Tap "New" to get one.');
           }
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final r in recs.take(3))
                 ListTile(
@@ -168,9 +215,17 @@ class _RecommendationsCard extends StatelessWidget {
                       ? 'Suggest a rest'
                       : '${GameCatalog.byId(r.recommendedActivityId)?.title ?? r.recommendedActivityId} · '
                           '${r.recommendedDifficulty.label}'),
-                  subtitle: Text('${r.reason}\n${DateFormat('d MMM, h:mm a').format(r.createdAt)}'),
+                  subtitle: Text(
+                    '${r.reason}\n${DateFormat('d MMM, h:mm a').format(r.createdAt)} · '
+                    '${r.source == 'gemini' ? 'AI suggestion' : 'Built-in rules'}',
+                  ),
                   isThreeLine: true,
                 ),
+              Text(
+                'Suggestions use only game results and your feedback tags — never names, notes, photos, '
+                'or medical details. They are for activity planning, not medical advice.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+              ),
             ],
           );
         },

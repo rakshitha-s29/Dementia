@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/services/offline_write.dart';
 import 'package:dementia_care/core/services/patient_media_service.dart';
-import 'package:dementia_care/core/services/secure_pin_service.dart';
+import 'package:dementia_care/core/services/patient_pairing_store.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/services/tts_service.dart';
 import 'package:dementia_care/core/theme/app_theme.dart';
@@ -212,8 +212,8 @@ Future<_Harness> _pumpScreen(
   tester.view.devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
 
-  final pinService = SecurePinService(store: _InMemoryStore());
-  final session = SessionController(authService: _PatientAuthService(), pinService: pinService);
+  final pairingStore = PatientPairingStore(store: _InMemoryStore());
+  final session = SessionController(authService: _PatientAuthService(), pairingStore: pairingStore);
   await session.signInWithEmail(email: 'p@test', password: 'x', role: UserRole.patient);
   final repo = repository ?? _FakeRepository();
   final tts = _FakeTts();

@@ -1,18 +1,13 @@
 import 'package:flutter/services.dart';
 
 /// Shared keyboard filters and validators for numeric form fields, so letters
-/// can't be typed into ages, PINs, or phone numbers anywhere in the app.
+/// can't be typed into ages or phone numbers anywhere in the app.
 class InputRules {
   InputRules._();
 
   static final List<TextInputFormatter> age = [
     FilteringTextInputFormatter.digitsOnly,
     LengthLimitingTextInputFormatter(3),
-  ];
-
-  static final List<TextInputFormatter> pin = [
-    FilteringTextInputFormatter.digitsOnly,
-    LengthLimitingTextInputFormatter(4),
   ];
 
   /// Digits, with an optional single leading `+` for a country code.

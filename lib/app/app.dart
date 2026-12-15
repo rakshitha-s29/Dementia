@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/app/router.dart';
 import 'package:dementia_care/core/constants/app_constants.dart';
+import 'package:dementia_care/features/ai_personalization/data/recommendation_service.dart';
 import 'package:dementia_care/core/services/firebase_bootstrap.dart';
 import 'package:dementia_care/core/services/patient_media_service.dart';
 import 'package:dementia_care/core/services/push_notification_service.dart';
@@ -28,6 +29,7 @@ class DementiaCareApp extends StatefulWidget {
     this.caregiverRepository,
     this.pushNotificationService,
     this.healthcareRepository,
+    this.recommendationService,
   });
 
   /// Optional controller injection to simplify unit and widget testing.
@@ -54,6 +56,9 @@ class DementiaCareApp extends StatefulWidget {
   /// Optional healthcare repository injection for widget tests.
   final HealthcareRepository? healthcareRepository;
 
+  /// Optional AI recommendation service injection for widget tests.
+  final RecommendationService? recommendationService;
+
   @override
   State<DementiaCareApp> createState() => _DementiaCareAppState();
 }
@@ -67,6 +72,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
   late final CaregiverRepository? _caregiverRepository;
   late final PushNotificationService? _pushNotificationService;
   late final HealthcareRepository? _healthcareRepository;
+  late final RecommendationService? _recommendationService;
   late final GoRouter _router;
   late final bool _ownsController;
   late final bool _ownsTts;
@@ -89,10 +95,23 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
         widget.pushNotificationService ?? (FirebaseBootstrap.isInitialized ? FirebasePushNotificationService() : null);
     _healthcareRepository =
         widget.healthcareRepository ?? (FirebaseBootstrap.isInitialized ? FirestoreHealthcareRepository() : null);
+    _recommendationService = widget.recommendationService ?? _buildRecommendationService();
     _router = AppRouter.create(_sessionController);
     if (_ownsController) {
       _sessionController.initialize();
     }
+  }
+
+  /// Gemini when Firebase AI Logic is available; local rules otherwise.
+  static RecommendationService? _buildRecommendationService() {
+    if (!FirebaseBootstrap.isInitialized) return null;
+    RecommendationModel? model;
+    try {
+      model = GeminiRecommendationModel();
+    } catch (error) {
+      debugPrint('Gemini not available, using local recommendations: $error');
+    }
+    return RecommendationService(store: FirestoreRecommendationStore(), model: model);
   }
 
   @override
@@ -121,6 +140,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
         Provider<CaregiverRepository?>.value(value: _caregiverRepository),
         Provider<PushNotificationService?>.value(value: _pushNotificationService),
         Provider<HealthcareRepository?>.value(value: _healthcareRepository),
+        Provider<RecommendationService?>.value(value: _recommendationService),
       ],
       child: Consumer<SessionController>(
         builder: (context, session, _) {

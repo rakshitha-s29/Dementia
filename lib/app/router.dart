@@ -3,7 +3,7 @@ import 'package:dementia_care/core/constants/app_routes.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/features/authentication/presentation/caregiver_auth_screen.dart';
 import 'package:dementia_care/features/authentication/presentation/healthcare_auth_screen.dart';
-import 'package:dementia_care/features/authentication/presentation/patient_pin_unlock_screen.dart';
+import 'package:dementia_care/features/authentication/presentation/patient_unlock_screen.dart';
 import 'package:dementia_care/features/authentication/presentation/role_entry_screen.dart';
 import 'package:dementia_care/features/appointments/presentation/appointments_screen.dart';
 import 'package:dementia_care/features/caregiver/presentation/caregiver_dashboard_screen.dart';
@@ -68,7 +68,7 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.patientAuth,
-          builder: (context, state) => const PatientPinUnlockScreen(),
+          builder: (context, state) => const PatientUnlockScreen(),
         ),
         GoRoute(
           path: AppRoutes.caregiverAuth,

@@ -86,7 +86,7 @@ class RoleEntryScreen extends StatelessWidget {
                           icon: Icons.accessibility_new_rounded,
                           accentColor: AppColors.primary,
                           subtitleOverride: session.pairedPatient != null
-                              ? 'Unlock ${session.pairedPatient!.displayName}\'s home with 4-digit PIN'
+                              ? 'Open ${session.pairedPatient!.displayName}\'s home'
                               : null,
                           onTap: () {
                             session.clearError();

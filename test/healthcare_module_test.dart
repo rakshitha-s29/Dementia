@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:dementia_care/core/services/secure_pin_service.dart';
+import 'package:dementia_care/core/services/patient_pairing_store.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/services/tts_service.dart';
 import 'package:dementia_care/core/theme/app_theme.dart';
@@ -257,7 +257,7 @@ Future<SessionController> _pump(
   tester.view.devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
 
-  final session = SessionController(authService: _Auth(role), pinService: SecurePinService(store: _InMemoryStore()));
+  final session = SessionController(authService: _Auth(role), pairingStore: PatientPairingStore(store: _InMemoryStore()));
   await session.signInWithEmail(email: 'x@test', password: 'x', role: role);
   await tester.pumpWidget(
     MultiProvider(

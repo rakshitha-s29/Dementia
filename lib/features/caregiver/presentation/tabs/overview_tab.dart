@@ -6,6 +6,7 @@ import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
 import 'package:dementia_care/shared/widgets/hub_ui.dart';
 import 'package:dementia_care/features/cognitive_games/data/game_repository.dart';
+import 'package:dementia_care/features/cognitive_games/domain/game_catalog.dart';
 import 'package:dementia_care/features/schedule/domain/patient_task_status.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/non_diagnostic_notice.dart';
@@ -150,12 +151,24 @@ class _ActivitySummary extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Two separate things: tasks from the daily schedule, and games.
                     Text(
-                      total == 0 ? 'No activities planned today.' : '$done of $total activities done · $missed missed',
+                      total == 0
+                          ? 'Daily schedule: nothing planned'
+                          : 'Daily schedule: $done of $total tasks done${missed > 0 ? ' · $missed missed' : ''}',
                       style: textTheme.titleMedium,
                     ),
                     const SizedBox(height: 4),
                     Text('Games played: $gamesToday of ${patient.dailyActivityLimit}', style: textTheme.titleMedium),
+                    for (final s in games.where((s) => PatientTaskStatus.isSameDay(s.completedAt, now)))
+                      Padding(
+                        padding: const EdgeInsets.only(left: AppSpacing.sm, top: 2),
+                        child: Text(
+                          '• ${DateFormat.jm().format(s.completedAt)}  ${GameCatalog.byId(s.gameId)?.title ?? s.gameId}'
+                          ' (${s.difficulty.label}) · ${(s.accuracy * 100).round()}%'
+                          '${s.tirednessReported ? ' · felt tired' : s.stoppedEarly ? ' · stopped early' : ''}',
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -179,7 +192,7 @@ class _ActivitySummary extends StatelessWidget {
                               ),
                               Expanded(
                                 child: Text(
-                                  t == 0 ? 'No activities' : '$d/$t done${m > 0 ? ', $m missed' : ''}',
+                                  t == 0 ? 'No tasks scheduled' : '$d/$t tasks done${m > 0 ? ', $m missed' : ''}',
                                   style: TextStyle(color: m > 0 ? AppColors.warmAmber : null),
                                 ),
                               ),

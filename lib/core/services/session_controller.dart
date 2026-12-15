@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:dementia_care/core/services/firebase_bootstrap.dart';
-import 'package:dementia_care/core/services/secure_pin_service.dart';
+import 'package:dementia_care/core/services/patient_pairing_store.dart';
 import 'package:dementia_care/features/authentication/services/auth_service.dart';
 import 'package:dementia_care/shared/models/models.dart';
 
@@ -8,12 +8,12 @@ import 'package:dementia_care/shared/models/models.dart';
 class SessionController extends ChangeNotifier {
   SessionController({
     AuthService? authService,
-    SecurePinService? pinService,
+    PatientPairingStore? pairingStore,
   })  : _authServiceOverride = authService,
-        _pinService = pinService ?? SecurePinService();
+        _pairingStore = pairingStore ?? PatientPairingStore();
 
   final AuthService? _authServiceOverride;
-  final SecurePinService _pinService;
+  final PatientPairingStore _pairingStore;
 
   AuthService? _resolvedAuthService;
 
@@ -54,7 +54,7 @@ class SessionController extends ChangeNotifier {
   AuthService? get _authService {
     if (_authServiceOverride != null) return _authServiceOverride;
     if (!FirebaseBootstrap.isInitialized) return null;
-    return _resolvedAuthService ??= FirebaseAuthService(pinService: _pinService);
+    return _resolvedAuthService ??= FirebaseAuthService(pairingStore: _pairingStore);
   }
 
   /// Restores any existing paired patient metadata and active non-patient session.
@@ -63,21 +63,13 @@ class SessionController extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _pairedPatient = await _pinService.getPairedPatient();
+      _pairedPatient = await _pairingStore.getPairedPatient();
       final auth = _authService;
       if (auth != null) {
         final restored = await auth.restoreActiveSession();
-        if (restored != null) {
-          // Keep patient locked behind the elderly PIN pad on cold app launch
-          // whenever a paired PIN record exists.
-          if (restored.user.role == UserRole.patient &&
-              _pairedPatient != null) {
-            _currentUser = null;
-            _activePatient = null;
-          } else {
-            _applySession(restored);
-          }
-        }
+        // No PIN: a phone still signed in (patient or caregiver) opens
+        // straight to that person's home.
+        if (restored != null) _applySession(restored);
       }
     } catch (error) {
       debugPrint('Session initialize warning: $error');
@@ -152,7 +144,6 @@ class SessionController extends ChangeNotifier {
   Future<PatientProvisioningResult?> createAndLinkPatient({
     required String fullName,
     required String preferredName,
-    required String pin,
     required String relationship,
     int? age,
     String? emergencyContactName,
@@ -176,7 +167,6 @@ class SessionController extends ChangeNotifier {
         caregiverUid: user.uid,
         fullName: fullName,
         preferredName: preferredName,
-        pin: pin,
         relationship: relationship,
         age: age,
         emergencyContactName: emergencyContactName,
@@ -198,67 +188,37 @@ class SessionController extends ChangeNotifier {
   Future<bool> pairPatientDevice({
     required String email,
     required String password,
-    required String pin,
   }) async {
     return _runAuthAction(() async {
       final auth = _requireAuthService();
       final result = await auth.pairPatientDevice(
         email: email,
         password: password,
-        pin: pin,
       );
-      _pairedPatient = await _pinService.getPairedPatient();
+      _pairedPatient = await _pairingStore.getPairedPatient();
       _applySession(result);
     });
   }
 
   Future<bool> pairProvisionedPatientOnThisDevice({
     required PatientProvisioningResult provisioned,
-    required String pin,
   }) async {
     return _runAuthAction(() async {
       final profile = provisioned.patientProfile;
-      final salt = profile.pinSalt ?? SecurePinService.generateSalt();
-      final hash = profile.pinHash ?? SecurePinService.hashPin(pin, salt);
       final record = PairedPatientRecord(
         patientId: profile.patientId,
         patientUid: profile.patientUid,
         displayName: profile.preferredName,
         email: provisioned.patientLoginEmail,
         assistedCredential: provisioned.assistedCredential,
-        pinSalt: salt,
-        pinHash: hash,
       );
-      await _pinService.savePairedPatient(record);
+      await _pairingStore.savePairedPatient(record);
       _pairedPatient = record;
     });
   }
 
-  /// After a caregiver resets a patient's PIN, keeps this phone's pairing in
-  /// step when it is paired to that patient. Returns true if it was updated.
-  Future<bool> updatePairedPinIfPaired({
-    required String patientId,
-    required String pinSalt,
-    required String pinHash,
-  }) async {
-    final paired = _pairedPatient;
-    if (paired == null || paired.patientId != patientId) return false;
-    final updated = PairedPatientRecord(
-      patientId: paired.patientId,
-      patientUid: paired.patientUid,
-      displayName: paired.displayName,
-      email: paired.email,
-      assistedCredential: paired.assistedCredential,
-      pinSalt: pinSalt,
-      pinHash: pinHash,
-    );
-    await _pinService.savePairedPatient(updated);
-    _pairedPatient = updated;
-    notifyListeners();
-    return true;
-  }
-
-  Future<bool> unlockPatientWithPin(String pin) async {
+  /// Opens the paired patient's home on this phone. No PIN.
+  Future<bool> openPairedPatientHome() async {
     final paired = _pairedPatient;
     if (paired == null) {
       _errorMessage =
@@ -269,16 +229,13 @@ class SessionController extends ChangeNotifier {
 
     return _runAuthAction(() async {
       final auth = _requireAuthService();
-      final result = await auth.unlockPairedPatient(
-        pin: pin,
-        pairedRecord: paired,
-      );
+      final result = await auth.openPairedPatient(pairedRecord: paired);
       _applySession(result);
     });
   }
 
   Future<void> unpairPatientDevice() async {
-    await _pinService.clearPairedPatient();
+    await _pairingStore.clearPairedPatient();
     _pairedPatient = null;
     if (_currentUser?.role == UserRole.patient) {
       await _authService?.signOut();
@@ -295,7 +252,7 @@ class SessionController extends ChangeNotifier {
     _errorMessage = null;
 
     if (clearPatientPairing) {
-      await _pinService.clearPairedPatient();
+      await _pairingStore.clearPairedPatient();
       _pairedPatient = null;
     }
 

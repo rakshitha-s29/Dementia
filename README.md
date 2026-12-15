@@ -18,7 +18,7 @@ Implemented:
 - Warm, high-contrast elderly-accessible Material 3 theme + text-scaling & high-contrast controller
 - Role-guarded `GoRouter` navigation
 - Firebase initialization (`FirebaseBootstrap`) with Cloud Firestore offline persistence & App Check
-- Role-based Firebase Authentication (`CaregiverAuthScreen`, `HealthcareAuthScreen`, `PatientPinUnlockScreen` with salted SHA-256 PIN + `FlutterSecureStorage` assisted pairing)
+- Role-based Firebase Authentication (`CaregiverAuthScreen`, `HealthcareAuthScreen`, `PatientUnlockScreen`: caregiver-assisted pairing stored with `FlutterSecureStorage`, then one-tap open — no PIN)
 - Shared Dart models (`lib/shared/models/`) & `FirestoreUserRepository` covering all 20 Firestore collections
 - Role-isolated `firestore.rules` (deployed to `dementia-77259`) and `storage.rules` (ready to deploy once Firebase Storage is enabled in Console)
 - Unit & widget tests (`test/models_and_pin_test.dart`, `test/widget_test.dart` — 8/8 passing) and `flutter analyze` (0 issues)
@@ -63,7 +63,7 @@ While it runs, press `r` in the terminal to hot-reload after code changes, `R` t
 
 **In the Claude desktop app:** `.claude/launch.json` defines `smriticare-web`, so the app can be started in the built-in browser pane without typing a command.
 
-**Signing in:** create a caregiver account from *Caregiver → New caregiver? Create an account*, then use *Patients → Create & Link Patient Profile* to make a test patient. On the patient device, enter the setup email, passcode, and PIN the caregiver hub shows. Photo and voice uploads in Memory Lane / My People need Firebase Storage enabled for `dementia-77259` (`firebase deploy --only storage`).
+**Signing in:** create a caregiver account from *Caregiver → New caregiver? Create an account*, then use *Patients → Create & Link Patient Profile* to make a test patient. On the patient device, enter the setup email and passcode the caregiver hub shows; after that the phone opens with one tap. Photo and voice uploads in Memory Lane / My People need Firebase Storage enabled for `dementia-77259` (`firebase deploy --only storage`).
 
 **Checks before pushing:**
 ```bash
