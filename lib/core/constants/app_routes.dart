@@ -13,6 +13,7 @@ class AppRoutes {
   static const String myPeople = '/patient/my-people';
   static const String myJournal = '/patient/my-journal';
   static const String cognitiveGames = '/patient/cognitive-games';
+  static const String gamePlay = '/patient/cognitive-games/play/:gameId';
   static const String patientSchedule = '/patient/schedule';
   static const String patientReminders = '/patient/reminders';
   static const String patientProfile = '/patient/profile';
@@ -23,4 +24,8 @@ class AppRoutes {
 
   // Healthcare module routes
   static const String healthcareDashboard = '/healthcare';
+
+  /// Location for a specific game at a requested difficulty level.
+  static String gamePlayPath(String gameId, Enum level) =>
+      '/patient/cognitive-games/play/$gameId?level=${level.name}';
 }

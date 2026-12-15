@@ -1,5 +1,4 @@
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:dementia_care/core/constants/app_routes.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/features/authentication/presentation/caregiver_auth_screen.dart';
@@ -7,6 +6,8 @@ import 'package:dementia_care/features/authentication/presentation/healthcare_au
 import 'package:dementia_care/features/authentication/presentation/patient_pin_unlock_screen.dart';
 import 'package:dementia_care/features/authentication/presentation/role_entry_screen.dart';
 import 'package:dementia_care/features/caregiver/presentation/caregiver_dashboard_screen.dart';
+import 'package:dementia_care/features/cognitive_games/presentation/cognitive_games_screen.dart';
+import 'package:dementia_care/features/cognitive_games/presentation/game_play_screen.dart';
 import 'package:dementia_care/features/emergency_help/presentation/emergency_help_screen.dart';
 import 'package:dementia_care/features/healthcare/presentation/healthcare_dashboard_screen.dart';
 import 'package:dementia_care/features/memory_lane/presentation/memory_lane_screen.dart';
@@ -16,8 +17,7 @@ import 'package:dementia_care/features/patient/presentation/patient_dashboard_sc
 import 'package:dementia_care/features/profile/presentation/patient_profile_screen.dart';
 import 'package:dementia_care/features/reminders/presentation/reminders_screen.dart';
 import 'package:dementia_care/features/schedule/presentation/daily_schedule_screen.dart';
-import 'package:dementia_care/shared/models/user_role.dart';
-import 'package:dementia_care/shared/widgets/placeholder_feature_screen.dart';
+import 'package:dementia_care/shared/models/models.dart';
 
 /// Builds the role-guarded application router.
 class AppRouter {
@@ -93,12 +93,13 @@ class AppRouter {
         ),
         GoRoute(
           path: AppRoutes.cognitiveGames,
-          builder: (context, state) => const PlaceholderFeatureScreen(
-            title: 'Cognitive Games',
-            icon: Icons.extension_rounded,
-            description:
-                'Matching Cards, Find the Difference, and Sequence & Remember with adaptive difficulty.',
-            plannedPhase: 'Planned for Phase 4 & 7 (Member 3)',
+          builder: (context, state) => const CognitiveGamesScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.gamePlay,
+          builder: (context, state) => GamePlayScreen(
+            gameId: state.pathParameters['gameId'] ?? '',
+            requestedDifficulty: DifficultyLevel.fromValue(state.uri.queryParameters['level']),
           ),
         ),
         GoRoute(

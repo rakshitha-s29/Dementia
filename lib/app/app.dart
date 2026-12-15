@@ -11,6 +11,7 @@ import 'package:dementia_care/core/services/patient_media_service.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/services/tts_service.dart';
 import 'package:dementia_care/core/theme/app_theme.dart';
+import 'package:dementia_care/features/cognitive_games/data/game_repository.dart';
 import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
 
 /// Root application widget holding global session, theme, and router state.
@@ -21,6 +22,7 @@ class DementiaCareApp extends StatefulWidget {
     this.ttsService,
     this.patientDataRepository,
     this.patientMediaService,
+    this.gameRepository,
   });
 
   /// Optional controller injection to simplify unit and widget testing.
@@ -35,6 +37,9 @@ class DementiaCareApp extends StatefulWidget {
   /// Optional patient media upload service injection for widget tests.
   final PatientMediaService? patientMediaService;
 
+  /// Optional cognitive game session repository injection for widget tests.
+  final GameRepository? gameRepository;
+
   @override
   State<DementiaCareApp> createState() => _DementiaCareAppState();
 }
@@ -44,6 +49,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
   late final TtsService _ttsService;
   late final PatientDataRepository? _patientDataRepository;
   late final PatientMediaService? _patientMediaService;
+  late final GameRepository? _gameRepository;
   late final GoRouter _router;
   late final bool _ownsController;
   late final bool _ownsTts;
@@ -63,6 +69,8 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
         (FirebaseBootstrap.isInitialized
             ? FirebasePatientMediaService()
             : null);
+    _gameRepository = widget.gameRepository ??
+        (FirebaseBootstrap.isInitialized ? FirestoreGameRepository() : null);
     _router = AppRouter.create(_sessionController);
     if (_ownsController) {
       _sessionController.initialize();
@@ -91,6 +99,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
         Provider<TtsService>.value(value: _ttsService),
         Provider<PatientDataRepository?>.value(value: _patientDataRepository),
         Provider<PatientMediaService?>.value(value: _patientMediaService),
+        Provider<GameRepository?>.value(value: _gameRepository),
       ],
       child: Consumer<SessionController>(
         builder: (context, session, _) {

@@ -177,7 +177,18 @@ Tasks:
   * Track completed and missed activities.
 - Build **Profile** & **Help and Emergency Contact** (one-tap call via `url_launcher`).
 
-[PHASE 4] COGNITIVE GAMES MODULE (Owner: Member 3)
+[PHASE 4] COGNITIVE GAMES MODULE (Owner: Member 3) — CODE COMPLETE on `feat/games-ai-reports` (stacked on `feat/patient-module`; device verification pending)
+Status notes:
+- Hub `/patient/cognitive-games` + play route `/patient/cognitive-games/play/:gameId?level=`.
+- Pure, seedable engines per game; shared `GameShell` handles spoken instructions, Take a Break /
+  I Feel Tired / Stop, hidden timing (no countdowns), scoring, saving, completion view.
+- Levels shown as Easy / Medium / Harder and capped by `patients.maxAllowedDifficulty` (also enforced
+  on deep links; unknown cap values fall back to beginner).
+- Daily limit = `patients.dailyActivityLimit` game sessions per calendar day; sessions with zero
+  attempts are not saved and do not count.
+- `gameSessions` doc id = sessionId = idempotencyKey (rules are create-only, so retries can't duplicate).
+- Game art uses large labelled Material icons (no image assets yet).
+- Tests: `test/cognitive_games_test.dart` (19 cases). `flutter analyze` clean, 40/40 tests passing.
 Tasks:
 - Build 3 accessible games under `lib/features/cognitive_games/`:
   1. **Matching Cards** (`matching_cards/`): flip cards, find pairs, track attempts,
