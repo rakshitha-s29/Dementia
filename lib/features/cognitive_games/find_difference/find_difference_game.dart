@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/cognitive_games/find_difference/find_difference_engine.dart';
+import 'package:dementia_care/features/cognitive_games/presentation/game_text.dart';
 import 'package:dementia_care/features/cognitive_games/presentation/game_shell.dart';
 import 'package:dementia_care/shared/models/models.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 class FindDifferenceGame extends StatefulWidget {
   const FindDifferenceGame({
@@ -24,9 +26,8 @@ class FindDifferenceGame extends StatefulWidget {
 }
 
 class _FindDifferenceGameState extends State<FindDifferenceGame> {
-  late final FindDifferenceEngine _engine =
-      FindDifferenceEngine(difficulty: widget.difficulty, random: widget.random);
-  String _message = 'Tap the things that are different in the second picture.';
+  late final FindDifferenceEngine _engine = FindDifferenceEngine(difficulty: widget.difficulty, random: widget.random);
+  String? _message; // null = the starting hint
   int? _lastWrong;
 
   void _onTap(int index) {
@@ -38,15 +39,15 @@ class _FindDifferenceGameState extends State<FindDifferenceGame> {
         setState(() {
           _lastWrong = null;
           _message = _engine.isComplete
-              ? 'You found them all!'
-              : 'Well spotted! ${_engine.remaining} more to find.';
+              ? context.l10n.differenceAllFound
+              : context.l10n.differenceMoreToFind(_engine.remaining);
         });
         if (_engine.isComplete) widget.controller.complete();
       case DifferenceTap.wrong:
         widget.controller.recordIncorrect();
         setState(() {
           _lastWrong = index;
-          _message = 'That one is the same in both pictures. Keep looking.';
+          _message = context.l10n.differenceSame;
         });
     }
   }
@@ -58,14 +59,14 @@ class _FindDifferenceGameState extends State<FindDifferenceGame> {
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
         Text(
-          '${_engine.found.length} of ${_engine.differenceCount} differences found',
+          context.l10n.differenceCount(_engine.found.length, _engine.differenceCount),
           style: textTheme.titleLarge,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 4),
-        Text(_message, style: textTheme.bodyLarge, textAlign: TextAlign.center),
+        Text(_message ?? context.l10n.differenceStart, style: textTheme.bodyLarge, textAlign: TextAlign.center),
         const SizedBox(height: AppSpacing.sm),
-        Text('Picture 1', style: textTheme.titleMedium),
+        Text(context.l10n.differencePicture1, style: textTheme.titleMedium),
         const SizedBox(height: 4),
         _SceneGrid(
           label: 'first',
@@ -76,7 +77,7 @@ class _FindDifferenceGameState extends State<FindDifferenceGame> {
           onTap: _onTap,
         ),
         const SizedBox(height: AppSpacing.md),
-        Text('Picture 2 — what changed?', style: textTheme.titleMedium),
+        Text(context.l10n.differencePicture2, style: textTheme.titleMedium),
         const SizedBox(height: 4),
         _SceneGrid(
           label: 'second',
@@ -132,7 +133,9 @@ class _SceneGrid extends StatelessWidget {
           final isWrong = wrong == index;
           return Semantics(
             button: true,
-            label: '${cell.item.label}${isFound ? ', found' : ''}',
+            label: isFound
+                ? context.l10n.differenceFoundSuffix(context.l10n.item(cell.item.label))
+                : context.l10n.item(cell.item.label),
             child: Material(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(12),

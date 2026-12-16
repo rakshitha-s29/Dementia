@@ -70,6 +70,9 @@ dependencies:
   geolocator: ^14.0.1
   workmanager: ^0.10.10
   flutter_local_notifications: ^23.2.0
+  fl_chart: ^1.3.2
+  drift: ^2.36.0
+  connectivity_plus: ^7.3.2
 
 dev_dependencies:
   flutter_test:
@@ -78,3 +81,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Generates AppLocalizations from lib/l10n/*.arb (English + Kannada).
+  generate: true

@@ -14,12 +14,14 @@ import 'package:dementia_care/core/services/patient_media_service.dart';
 import 'package:dementia_care/core/services/patient_speech.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
+import 'package:dementia_care/core/sync/sync_service.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
 import 'package:dementia_care/shared/widgets/patient_empty_state.dart';
 import 'package:dementia_care/shared/widgets/smriti_network_image.dart';
 import 'package:dementia_care/shared/widgets/text_controllers_scope.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 /// Private chronological journal: text thoughts, photos, and voice notes.
 ///
@@ -74,6 +76,11 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
     super.dispose();
   }
 
+  /// Looks the text up only once it's safe to use [context] (after awaits).
+  void _say(String Function(AppLocalizations l) message) {
+    if (mounted) _showMessage(message(context.l10n));
+  }
+
   void _showMessage(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -95,13 +102,13 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
           children: [
             ElevatedButton.icon(
               icon: const Icon(Icons.photo_camera_rounded),
-              label: const Text('Take a Photo'),
+              label: Text(context.l10n.journalTakePhoto),
               onPressed: () => Navigator.of(sheetContext).pop(ImageSource.camera),
             ),
             const SizedBox(height: AppSpacing.sm),
             OutlinedButton.icon(
               icon: const Icon(Icons.photo_library_rounded),
-              label: const Text('Choose from My Photos'),
+              label: Text(context.l10n.journalChoosePhoto),
               onPressed: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
             ),
           ],
@@ -121,7 +128,7 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
       }
     } catch (error) {
       debugPrint('Photo pick failed: $error');
-      _showMessage('Could not open photos. Please check the app permissions.');
+      _say((l) => l.journalPhotoError);
     }
   }
 
@@ -139,7 +146,7 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
     try {
       final recorder = _recorder ??= AudioRecorder();
       if (!await recorder.hasPermission()) {
-        _showMessage('Please allow the microphone to record a voice note.');
+        _say((l) => l.journalMicPermission);
         return;
       }
       var path = '';
@@ -159,7 +166,7 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
       });
     } catch (error) {
       debugPrint('Recording start failed: $error');
-      _showMessage('Could not start recording on this device.');
+      _say((l) => l.journalRecordStartError);
     }
   }
 
@@ -179,7 +186,7 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
     } catch (error) {
       debugPrint('Recording stop failed: $error');
       if (mounted) setState(() => _isRecording = false);
-      _showMessage('Could not save the recording.');
+      _say((l) => l.journalRecordSaveError);
     }
   }
 
@@ -206,13 +213,13 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
       } else if (!kIsWeb && File(source).existsSync()) {
         await player.play(DeviceFileSource(source));
       } else {
-        _showMessage('This voice note is saved on another phone.');
+        _say((l) => l.journalVoiceElsewhere);
         return;
       }
       if (mounted) setState(() => _playingEntryId = entry.entryId);
     } catch (error) {
       debugPrint('Voice note playback failed: $error');
-      _showMessage('Could not play this voice note.');
+      _say((l) => l.journalPlayError);
     }
   }
 
@@ -229,7 +236,7 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
       return UploadedMediaResult(
         urlOrPath: localPath,
         uploadedToCloud: false,
-        warningMessage: 'Saved on this phone.',
+        warningMessage: context.l10n.journalSavedOnPhone,
       );
     }
     return media.uploadJournalFile(
@@ -252,16 +259,20 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
     final repository = _repository;
     final patientId = _patientId;
     final uid = context.read<SessionController>().currentUser?.uid;
+    final sync = context.read<SyncService?>();
+    final l = context.l10n;
     final text = _textController.text.trim();
     if (repository == null || patientId == null || uid == null) return;
     if (_isRecording) await _stopRecording();
     if (text.isEmpty && _pendingPhotoPath == null && _pendingVoicePath == null) {
-      _showMessage('Write something, add a photo, or record your voice first.');
+      _say((l) => l.journalNothingToSave);
       return;
     }
 
     setState(() => _isSaving = true);
     final warnings = <String>{};
+    // Files that stayed on the phone, to upload later: (field, path, folder, type).
+    final queued = <(String, String, String, String)>[];
     try {
       String? photoUrl;
       String? voiceUrl;
@@ -273,7 +284,11 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
           contentType: _photoContentType(_pendingPhotoPath!),
         );
         photoUrl = result.urlOrPath;
-        if (result.warningMessage != null) warnings.add(result.warningMessage!);
+        if (!result.uploadedToCloud && !kIsWeb && sync != null) {
+          queued.add(('photoUrl', _pendingPhotoPath!, 'photos', _photoContentType(_pendingPhotoPath!)));
+        } else if (!result.uploadedToCloud) {
+          warnings.add(l.journalSavedOnPhone);
+        }
       }
       if (!mounted) return;
       if (_pendingVoicePath != null) {
@@ -284,7 +299,11 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
           contentType: 'audio/mp4',
         );
         voiceUrl = result.urlOrPath;
-        if (result.warningMessage != null) warnings.add(result.warningMessage!);
+        if (!result.uploadedToCloud && !kIsWeb && sync != null) {
+          queued.add(('voiceNoteUrl', _pendingVoicePath!, 'voice', 'audio/mp4'));
+        } else if (!result.uploadedToCloud) {
+          warnings.add(l.journalSavedOnPhone);
+        }
       }
 
       final now = DateTime.now();
@@ -303,6 +322,17 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
           voiceDurationSeconds: voiceUrl == null ? null : _pendingVoiceSeconds,
         ),
       ));
+      for (final (field, path, folder, type) in queued) {
+        await sync!.enqueueJournalMedia(
+          entryId: entryId,
+          patientId: patientId,
+          field: field,
+          localPath: path,
+          folder: folder,
+          contentType: type,
+        );
+      }
+      if (queued.isNotEmpty) warnings.add(l.journalQueuedUpload);
 
       if (!mounted) return;
       _textController.clear();
@@ -311,10 +341,10 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
         _pendingVoicePath = null;
         _pendingVoiceSeconds = null;
       });
-      _showMessage(warnings.isEmpty ? 'Saved to your journal.' : warnings.join(' '));
+      _showMessage(warnings.isEmpty ? l.journalSaved : warnings.join(' '));
     } catch (error) {
       debugPrint('Journal save failed: $error');
-      _showMessage('Could not save this entry. Please try again.');
+      _showMessage(l.journalSaveError);
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -328,7 +358,7 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
       builder: (dialogContext) => TextControllersScope(
         initialValues: [entry.textContent ?? ''],
         builder: (dialogContext, c) => AlertDialog(
-          title: const Text('Change Entry'),
+          title: Text(context.l10n.journalChangeEntry),
           content: TextField(
             controller: c[0],
             autofocus: true,
@@ -339,11 +369,11 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(c[0].text.trim()),
-              child: const Text('Save'),
+              child: Text(context.l10n.save),
             ),
           ],
         ),
@@ -355,10 +385,10 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
       await confirmOrQueue(
         repository.updateJournalEntryText(entryId: entry.entryId, textContent: updated),
       );
-      _showMessage('Entry updated.');
+      _say((l) => l.journalUpdated);
     } catch (error) {
       debugPrint('Journal edit failed: $error');
-      _showMessage('Could not change this entry.');
+      _say((l) => l.journalUpdateError);
     }
   }
 
@@ -366,17 +396,17 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Remove This Entry?'),
-        content: const Text('It will be removed from your journal.'),
+        title: Text(context.l10n.journalRemoveTitle),
+        content: Text(context.l10n.journalRemoveMessage),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Keep It'),
+            child: Text(context.l10n.keepIt),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.gentleCoral),
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Remove'),
+            child: Text(context.l10n.remove),
           ),
         ],
       ),
@@ -386,10 +416,10 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
     try {
       if (_playingEntryId == entry.entryId) await _player?.stop();
       await confirmOrQueue(repository.deleteJournalEntry(entry.entryId));
-      _showMessage('Entry removed.');
+      _say((l) => l.journalRemoved);
     } catch (error) {
       debugPrint('Journal delete failed: $error');
-      _showMessage('Could not remove this entry.');
+      _say((l) => l.journalRemoveError);
     }
   }
 
@@ -401,24 +431,23 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Journal'),
+        title: Text(context.l10n.myJournalTitle),
         actions: [
           IconButton(
-            tooltip: 'How to use My Journal',
+            tooltip: context.l10n.journalHowTo,
             icon: const Icon(Icons.volume_up_rounded, size: 28),
             onPressed: () => context.speakAloud(
-              'My Journal. Write a thought in the box at the bottom, add a photo with the picture button, '
-              'or tap the microphone to record your voice. Then tap Save.',
+              context.l10n.journalSpeech,
             ),
           ),
         ],
       ),
       body: SafeArea(
         child: _stream == null
-            ? const PatientEmptyState(
+            ? PatientEmptyState(
                 icon: Icons.book_rounded,
-                title: 'Journal Not Ready Yet',
-                message: 'Your journal will be available once your caregiver finishes setting up your profile.',
+                title: context.l10n.journalNotReadyTitle,
+                message: context.l10n.journalNotReadyMessage,
               )
             : Column(
                 children: [
@@ -430,18 +459,18 @@ class _MyJournalScreenState extends State<MyJournalScreen> {
                           return const Center(child: CircularProgressIndicator());
                         }
                         if (snapshot.hasError) {
-                          return const PatientEmptyState(
+                          return PatientEmptyState(
                             icon: Icons.cloud_off_rounded,
-                            title: 'Could Not Load Your Journal',
-                            message: 'Please check the internet connection and try again.',
+                            title: context.l10n.journalLoadErrorTitle,
+                            message: context.l10n.checkConnection,
                           );
                         }
                         final entries = snapshot.data ?? const <JournalEntry>[];
                         if (entries.isEmpty) {
-                          return const PatientEmptyState(
+                          return PatientEmptyState(
                             icon: Icons.edit_note_rounded,
-                            title: 'Your Journal Is Empty',
-                            message: 'Write your first thought below. Only you and your caregiver can see it.',
+                            title: context.l10n.journalEmptyTitle,
+                            message: context.l10n.journalEmptyMessage,
                           );
                         }
                         return _Timeline(
@@ -511,10 +540,10 @@ class _Timeline extends StatelessWidget {
         lastDay = day;
         final today = DateTime(now.year, now.month, now.day);
         final label = day == today
-            ? 'Today'
+            ? context.l10n.today
             : day == today.subtract(const Duration(days: 1))
-                ? 'Yesterday'
-                : DateFormat('EEEE, d MMMM y').format(day);
+                ? context.l10n.yesterday
+                : DateFormat.yMMMMEEEEd(Localizations.localeOf(context).toLanguageTag()).format(day);
         children.add(_DayDivider(label: label));
       }
       final isMine = entry.authorUid == currentUid;
@@ -613,7 +642,7 @@ class _EntryBubble extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(
-                    'From your caregiver',
+                    context.l10n.journalFromCaregiver,
                     style: textTheme.labelLarge?.copyWith(color: AppColors.secondary),
                   ),
                 ),
@@ -628,10 +657,10 @@ class _EntryBubble extends StatelessWidget {
                   icon: Icon(isPlaying ? Icons.stop_rounded : Icons.play_arrow_rounded, size: 28),
                   label: Text(
                     isPlaying
-                        ? 'Stop'
+                        ? context.l10n.stop
                         : entry.voiceDurationSeconds != null
-                            ? 'Play Voice Note (${_formatDuration(entry.voiceDurationSeconds!)})'
-                            : 'Play Voice Note',
+                            ? context.l10n.journalPlayVoiceDuration(_formatDuration(entry.voiceDurationSeconds!))
+                            : context.l10n.journalPlayVoice,
                   ),
                   onPressed: onTogglePlay,
                 ),
@@ -645,19 +674,20 @@ class _EntryBubble extends StatelessWidget {
                   const Spacer(),
                   if (canEdit || canDelete)
                     PopupMenuButton<String>(
-                      tooltip: 'Entry options',
+                      tooltip: context.l10n.journalEntryOptions,
                       icon: const Icon(Icons.more_horiz_rounded, size: 28),
                       onSelected: (value) => value == 'edit' ? onEdit() : onDelete(),
                       itemBuilder: (_) => [
                         if (canEdit)
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'edit',
-                            child: ListTile(leading: Icon(Icons.edit_rounded), title: Text('Change')),
+                            child: ListTile(leading: const Icon(Icons.edit_rounded), title: Text(context.l10n.change)),
                           ),
                         if (canDelete)
-                          const PopupMenuItem(
+                          PopupMenuItem(
                             value: 'delete',
-                            child: ListTile(leading: Icon(Icons.delete_outline_rounded), title: Text('Remove')),
+                            child: ListTile(
+                                leading: const Icon(Icons.delete_outline_rounded), title: Text(context.l10n.remove)),
                           ),
                       ],
                     ),
@@ -718,21 +748,21 @@ class _Composer extends StatelessWidget {
                     if (pendingPhotoPath != null)
                       InputChip(
                         avatar: const Icon(Icons.photo_rounded),
-                        label: const Text('Photo added'),
+                        label: Text(context.l10n.journalPhotoAdded),
                         onDeleted: isSaving ? null : onRemovePhoto,
-                        deleteButtonTooltipMessage: 'Remove photo',
+                        deleteButtonTooltipMessage: context.l10n.journalRemovePhoto,
                       ),
                     if (pendingVoiceSeconds != null)
                       InputChip(
                         avatar: const Icon(Icons.mic_rounded),
-                        label: Text('Voice note ${_formatDuration(pendingVoiceSeconds!)}'),
+                        label: Text(context.l10n.journalVoiceChip(_formatDuration(pendingVoiceSeconds!))),
                         onDeleted: isSaving ? null : onRemoveVoice,
-                        deleteButtonTooltipMessage: 'Remove voice note',
+                        deleteButtonTooltipMessage: context.l10n.journalRemoveVoice,
                       ),
                     if (isRecording)
-                      const Chip(
-                        avatar: Icon(Icons.fiber_manual_record_rounded, color: AppColors.gentleCoral),
-                        label: Text('Recording… tap the red button to stop'),
+                      Chip(
+                        avatar: const Icon(Icons.fiber_manual_record_rounded, color: AppColors.gentleCoral),
+                        label: Text(context.l10n.journalRecording),
                         backgroundColor: AppColors.gentleCoralSoft,
                       ),
                   ],
@@ -745,15 +775,15 @@ class _Composer extends StatelessWidget {
               maxLines: 4,
               textCapitalization: TextCapitalization.sentences,
               style: textTheme.bodyLarge,
-              decoration: const InputDecoration(
-                hintText: 'Write a thought…',
+              decoration: InputDecoration(
+                hintText: context.l10n.journalHint,
               ),
             ),
             const SizedBox(height: AppSpacing.xs),
             Row(
               children: [
                 IconButton.filledTonal(
-                  tooltip: 'Add a photo',
+                  tooltip: context.l10n.journalAddPhoto,
                   iconSize: 30,
                   constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
                   icon: const Icon(Icons.add_photo_alternate_rounded),
@@ -761,7 +791,7 @@ class _Composer extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 IconButton.filledTonal(
-                  tooltip: isRecording ? 'Stop recording' : 'Record your voice',
+                  tooltip: isRecording ? context.l10n.journalStopRecording : context.l10n.journalRecordVoice,
                   iconSize: 30,
                   constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
                   style: isRecording
@@ -785,7 +815,7 @@ class _Composer extends StatelessWidget {
                               child: CircularProgressIndicator(strokeWidth: 2.5),
                             )
                           : const Icon(Icons.check_rounded),
-                      label: Text(isSaving ? 'Saving…' : 'Save'),
+                      label: Text(isSaving ? context.l10n.saving : context.l10n.save),
                       onPressed: isSaving ? null : onSave,
                     ),
                   ),

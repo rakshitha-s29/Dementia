@@ -18,6 +18,7 @@ import 'package:dementia_care/features/healthcare/presentation/healthcare_dashbo
 import 'package:dementia_care/features/healthcare/presentation/patient_clinical_screen.dart';
 import 'package:dementia_care/features/medical_reports/presentation/medical_reports_screen.dart';
 import 'package:dementia_care/shared/models/models.dart';
+import 'package:dementia_care/l10n/app_localizations.dart';
 
 const _patientId = 'pat_1';
 const _doctorUid = 'uid_doctor';
@@ -166,7 +167,8 @@ class _FakeHealthcareRepository implements HealthcareRepository {
   }
 
   @override
-  Future<void> assignDoctor({required String patientId, required String doctorUid, required String caregiverUid}) async =>
+  Future<void> assignDoctor(
+          {required String patientId, required String doctorUid, required String caregiverUid}) async =>
       assigned.add((patientId, doctorUid));
 
   @override
@@ -188,7 +190,8 @@ class _FakeHealthcareRepository implements HealthcareRepository {
     required String contentType,
     String? notes,
   }) async {
-    uploads.add({'title': title, 'fileType': fileType, 'contentType': contentType, 'by': uploadedByUid, 'size': bytes.length});
+    uploads.add(
+        {'title': title, 'fileType': fileType, 'contentType': contentType, 'by': uploadedByUid, 'size': bytes.length});
   }
 
   @override
@@ -257,7 +260,8 @@ Future<SessionController> _pump(
   tester.view.devicePixelRatio = 2.625;
   addTearDown(tester.view.reset);
 
-  final session = SessionController(authService: _Auth(role), pairingStore: PatientPairingStore(store: _InMemoryStore()));
+  final session =
+      SessionController(authService: _Auth(role), pairingStore: PatientPairingStore(store: _InMemoryStore()));
   await session.signInWithEmail(email: 'x@test', password: 'x', role: role);
   await tester.pumpWidget(
     MultiProvider(
@@ -268,7 +272,11 @@ Future<SessionController> _pump(
         Provider<GameRepository?>.value(value: _FakeGames()),
         Provider<CaregiverRepository?>.value(value: _NoCaregiverData()),
       ],
-      child: MaterialApp(theme: AppTheme.buildTheme(highContrast: false), home: home),
+      child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.buildTheme(highContrast: false),
+          home: home),
     ),
   );
   await tester.pumpAndSettle();
@@ -309,7 +317,10 @@ void main() {
     });
 
     test('mergeListStreams combines per-patient streams in order', () async {
-      final merged = mergeListStreams<int>([Stream.value([3, 1]), Stream.value([2])], (a, b) => a.compareTo(b));
+      final merged = mergeListStreams<int>([
+        Stream.value([3, 1]),
+        Stream.value([2])
+      ], (a, b) => a.compareTo(b));
       expect(await merged.first, [1, 2, 3]);
       expect(await mergeListStreams<int>([], (a, b) => 0).first, isEmpty);
     });
@@ -427,7 +438,8 @@ void main() {
           updatedAt: _now,
         ),
       ];
-    await _pump(tester, AppointmentsScreen(patientId: _patientId, clock: () => _now), repo: repo, role: UserRole.caregiver);
+    await _pump(tester, AppointmentsScreen(patientId: _patientId, clock: () => _now),
+        repo: repo, role: UserRole.caregiver);
 
     await tester.tap(find.byTooltip('Appointment options'));
     await tester.pumpAndSettle();

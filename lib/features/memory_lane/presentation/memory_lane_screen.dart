@@ -8,6 +8,7 @@ import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
 import 'package:dementia_care/shared/widgets/patient_empty_state.dart';
 import 'package:dementia_care/shared/widgets/smriti_network_image.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 /// Caregiver-approved photo albums, stories, life events, and gentle prompts.
 class MemoryLaneScreen extends StatefulWidget {
@@ -28,24 +29,23 @@ class _MemoryLaneScreenState extends State<MemoryLaneScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Memory Lane'),
+        title: Text(context.l10n.memoryLaneTitle),
         actions: [
           IconButton(
-            tooltip: 'Read screen aloud',
+            tooltip: context.l10n.readScreenAloud,
             icon: const Icon(Icons.volume_up_rounded, size: 28),
             onPressed: () => context.speakAloud(
-              'Memory Lane. Enjoy family photographs, life stories, and familiar places at your own pace.',
+              context.l10n.memoryLaneSpeech,
             ),
           ),
         ],
       ),
       body: SafeArea(
         child: (repository == null || patientId == null || patientId.isEmpty)
-            ? const PatientEmptyState(
+            ? PatientEmptyState(
                 icon: Icons.photo_album_rounded,
-                title: 'No Memory Albums Ready Yet',
-                message:
-                    'Once a caregiver adds approved family photos and stories, they will appear here.',
+                title: context.l10n.memoryNoAlbumsTitle,
+                message: context.l10n.memoryNoAlbumsMessage,
               )
             : StreamBuilder<List<MemoryAlbum>>(
                 stream: repository.watchApprovedAlbums(patientId),
@@ -54,15 +54,13 @@ class _MemoryLaneScreenState extends State<MemoryLaneScreen> {
                   return StreamBuilder<List<MemoryItem>>(
                     stream: repository.watchApprovedMemories(patientId),
                     builder: (context, memorySnap) {
-                      if (memorySnap.connectionState ==
-                              ConnectionState.waiting &&
-                          !memorySnap.hasData) {
+                      if (memorySnap.connectionState == ConnectionState.waiting && !memorySnap.hasData) {
                         return const Center(child: CircularProgressIndicator());
                       }
                       if (memorySnap.hasError) {
                         return PatientEmptyState(
                           icon: Icons.cloud_off_rounded,
-                          title: 'Could Not Load Memories',
+                          title: context.l10n.memoryLoadErrorTitle,
                           message: '${memorySnap.error}',
                         );
                       }
@@ -70,16 +68,13 @@ class _MemoryLaneScreenState extends State<MemoryLaneScreen> {
                       final allMemories = memorySnap.data ?? const [];
                       final filteredMemories = _selectedAlbumId == null
                           ? allMemories
-                          : allMemories
-                              .where((m) => m.albumId == _selectedAlbumId)
-                              .toList();
+                          : allMemories.where((m) => m.albumId == _selectedAlbumId).toList();
 
                       if (allMemories.isEmpty) {
-                        return const PatientEmptyState(
+                        return PatientEmptyState(
                           icon: Icons.photo_album_rounded,
-                          title: 'Your Memory Lane Is Empty',
-                          message:
-                              'Ask your caregiver to add and approve family photos, familiar places, and stories.',
+                          title: context.l10n.memoryEmptyTitle,
+                          message: context.l10n.memoryEmptyMessage,
                         );
                       }
 
@@ -97,7 +92,7 @@ class _MemoryLaneScreenState extends State<MemoryLaneScreen> {
                                       right: AppSpacing.xs,
                                     ),
                                     child: ChoiceChip(
-                                      label: const Text('All Albums'),
+                                      label: Text(context.l10n.memoryAllAlbums),
                                       selected: _selectedAlbumId == null,
                                       onSelected: (_) {
                                         setState(() => _selectedAlbumId = null);
@@ -111,12 +106,10 @@ class _MemoryLaneScreenState extends State<MemoryLaneScreen> {
                                       ),
                                       child: ChoiceChip(
                                         label: Text(album.title),
-                                        selected:
-                                            _selectedAlbumId == album.albumId,
+                                        selected: _selectedAlbumId == album.albumId,
                                         onSelected: (_) {
                                           setState(
-                                            () => _selectedAlbumId =
-                                                album.albumId,
+                                            () => _selectedAlbumId = album.albumId,
                                           );
                                         },
                                       ),
@@ -127,11 +120,10 @@ class _MemoryLaneScreenState extends State<MemoryLaneScreen> {
                             const SizedBox(height: AppSpacing.md),
                           ],
                           if (filteredMemories.isEmpty)
-                            const PatientEmptyState(
+                            PatientEmptyState(
                               icon: Icons.photo_library_outlined,
-                              title: 'No Photos in This Album Yet',
-                              message:
-                                  'Tap All Albums above to view your other family memories.',
+                              title: context.l10n.memoryAlbumEmptyTitle,
+                              message: context.l10n.memoryAlbumEmptyMessage,
                             )
                           else
                             for (var i = 0; i < filteredMemories.length; i++)
@@ -162,10 +154,9 @@ class _MemoryLaneScreenState extends State<MemoryLaneScreen> {
   Future<void> _speakMemory(MemoryItem memory) async {
     final buffer = StringBuffer('${memory.title}. ');
     if (memory.personName != null && memory.personName!.isNotEmpty) {
-      buffer.write('${memory.personName}');
-      if (memory.relationship != null && memory.relationship!.isNotEmpty) {
-        buffer.write(', your ${memory.relationship}');
-      }
+      buffer.write(memory.relationship != null && memory.relationship!.isNotEmpty
+          ? context.l10n.memoryYourRelation(memory.personName!, memory.relationship!)
+          : memory.personName!);
       buffer.write('. ');
     }
     buffer.write('${memory.story}. ');
@@ -202,7 +193,7 @@ class _MemoryLaneScreenState extends State<MemoryLaneScreen> {
                         child: Text(memory.title, style: textTheme.headlineMedium),
                       ),
                       IconButton(
-                        tooltip: 'Close',
+                        tooltip: context.l10n.close,
                         icon: const Icon(Icons.close_rounded, size: 30),
                         onPressed: () => Navigator.of(sheetContext).pop(),
                       ),
@@ -215,11 +206,9 @@ class _MemoryLaneScreenState extends State<MemoryLaneScreen> {
                     fallbackIcon: Icons.photo_album_rounded,
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  if (memory.personName != null &&
-                      memory.personName!.isNotEmpty) ...[
+                  if (memory.personName != null && memory.personName!.isNotEmpty) ...[
                     Text(
-                      memory.relationship != null &&
-                              memory.relationship!.isNotEmpty
+                      memory.relationship != null && memory.relationship!.isNotEmpty
                           ? '${memory.personName} • ${memory.relationship}'
                           : memory.personName!,
                       style: textTheme.titleLarge?.copyWith(
@@ -229,8 +218,7 @@ class _MemoryLaneScreenState extends State<MemoryLaneScreen> {
                     const SizedBox(height: AppSpacing.xs),
                   ],
                   Text(memory.story, style: textTheme.bodyLarge),
-                  if (memory.gentlePrompt != null &&
-                      memory.gentlePrompt!.isNotEmpty) ...[
+                  if (memory.gentlePrompt != null && memory.gentlePrompt!.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.md),
                     Container(
                       padding: const EdgeInsets.all(AppSpacing.md),
@@ -247,7 +235,7 @@ class _MemoryLaneScreenState extends State<MemoryLaneScreen> {
                   const SizedBox(height: AppSpacing.md),
                   ElevatedButton.icon(
                     icon: const Icon(Icons.volume_up_rounded),
-                    label: const Text('Listen to This Memory'),
+                    label: Text(context.l10n.memoryListen),
                     onPressed: () => _speakMemory(memory),
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -256,20 +244,16 @@ class _MemoryLaneScreenState extends State<MemoryLaneScreen> {
                       Expanded(
                         child: OutlinedButton.icon(
                           icon: const Icon(Icons.arrow_back_rounded),
-                          label: const Text('Previous'),
-                          onPressed: index > 0
-                              ? () => setSheetState(() => index--)
-                              : null,
+                          label: Text(context.l10n.previous),
+                          onPressed: index > 0 ? () => setSheetState(() => index--) : null,
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: OutlinedButton.icon(
                           icon: const Icon(Icons.arrow_forward_rounded),
-                          label: const Text('Next'),
-                          onPressed: index < memories.length - 1
-                              ? () => setSheetState(() => index++)
-                              : null,
+                          label: Text(context.l10n.next),
+                          onPressed: index < memories.length - 1 ? () => setSheetState(() => index++) : null,
                         ),
                       ),
                     ],
@@ -315,8 +299,7 @@ class _MemoryCard extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.md),
               Text(memory.title, style: textTheme.titleLarge),
-              if (memory.personName != null &&
-                  memory.personName!.isNotEmpty) ...[
+              if (memory.personName != null && memory.personName!.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text(
                   memory.relationship != null && memory.relationship!.isNotEmpty
@@ -330,22 +313,19 @@ class _MemoryCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.xs),
               Text(memory.story, style: textTheme.bodyLarge),
               if ((memory.lifeEvent != null && memory.lifeEvent!.isNotEmpty) ||
-                  (memory.placeName != null &&
-                      memory.placeName!.isNotEmpty)) ...[
+                  (memory.placeName != null && memory.placeName!.isNotEmpty)) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Wrap(
                   spacing: AppSpacing.xs,
                   runSpacing: AppSpacing.xs,
                   children: [
-                    if (memory.lifeEvent != null &&
-                        memory.lifeEvent!.isNotEmpty)
+                    if (memory.lifeEvent != null && memory.lifeEvent!.isNotEmpty)
                       Chip(
                         avatar: const Icon(Icons.celebration_rounded, size: 18),
                         label: Text(memory.lifeEvent!),
                         backgroundColor: AppColors.warmAmberSoft,
                       ),
-                    if (memory.placeName != null &&
-                        memory.placeName!.isNotEmpty)
+                    if (memory.placeName != null && memory.placeName!.isNotEmpty)
                       Chip(
                         avatar: const Icon(Icons.place_rounded, size: 18),
                         label: Text(memory.placeName!),
@@ -354,8 +334,7 @@ class _MemoryCard extends StatelessWidget {
                   ],
                 ),
               ],
-              if (memory.gentlePrompt != null &&
-                  memory.gentlePrompt!.isNotEmpty) ...[
+              if (memory.gentlePrompt != null && memory.gentlePrompt!.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.sm),
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.sm),
@@ -364,7 +343,7 @@ class _MemoryCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    'Gentle thought: ${memory.gentlePrompt!}',
+                    context.l10n.memoryGentleThought(memory.gentlePrompt!),
                     style: textTheme.bodyMedium?.copyWith(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w500,
@@ -375,7 +354,7 @@ class _MemoryCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               OutlinedButton.icon(
                 icon: const Icon(Icons.volume_up_rounded),
-                label: const Text('Read Story Aloud'),
+                label: Text(context.l10n.memoryReadAloud),
                 onPressed: onSpeak,
               ),
             ],

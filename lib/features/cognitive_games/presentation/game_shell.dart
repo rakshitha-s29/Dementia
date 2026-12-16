@@ -10,8 +10,10 @@ import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/cognitive_games/data/game_repository.dart';
 import 'package:dementia_care/features/cognitive_games/domain/game_catalog.dart';
+import 'package:dementia_care/features/cognitive_games/presentation/game_text.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/non_diagnostic_notice.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 /// What a game reports back to the shell. Games never see time or scores.
 abstract class GameRoundController {
@@ -120,7 +122,7 @@ class _GameShellState extends State<GameShell> implements GameRoundController {
     _stopwatch.stop();
     setState(() => _view = _ShellView.finished);
     _save(stoppedEarly: false, tired: false);
-    context.speakAloud('Well done. You finished ${widget.game.title}.', announceWhenOff: false);
+    context.speakAloud(context.l10n.gameFinishedSpeech(context.l10n.gameTitle(widget.game.id)), announceWhenOff: false);
   }
 
   // ----------------------------------------------------------- saving
@@ -169,7 +171,7 @@ class _GameShellState extends State<GameShell> implements GameRoundController {
 
   // ------------------------------------------------------ breaks / stop
 
-  void _speakInstructions() => context.speakAloud(widget.game.instructions);
+  void _speakInstructions() => context.speakAloud(context.l10n.gameInstructions(widget.game.id));
 
   Future<void> _stop({required bool tired}) async {
     _stopwatch.stop();
@@ -177,7 +179,7 @@ class _GameShellState extends State<GameShell> implements GameRoundController {
     if (!mounted) return;
     if (tired) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        const SnackBar(content: Text('Rest well. You can play again another time.')),
+        SnackBar(content: Text(context.l10n.gameRestWell)),
       );
     }
     _leave();
@@ -199,24 +201,24 @@ class _GameShellState extends State<GameShell> implements GameRoundController {
     final choice = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Taking a Break'),
-        content: const Text('That is perfectly fine. What would you like to do?'),
+        title: Text(context.l10n.gameBreakTitle),
+        content: Text(context.l10n.gameBreakBody),
         actionsAlignment: MainAxisAlignment.center,
         actionsOverflowDirection: VerticalDirection.down,
         actions: [
           FilledButton.icon(
             icon: const Icon(Icons.play_arrow_rounded),
-            label: const Text('Keep Playing'),
+            label: Text(context.l10n.gameKeepPlaying),
             onPressed: () => Navigator.of(dialogContext).pop('continue'),
           ),
           OutlinedButton.icon(
             icon: const Icon(Icons.bedtime_rounded),
-            label: const Text('I Feel Tired'),
+            label: Text(context.l10n.gameFeelTired),
             onPressed: () => Navigator.of(dialogContext).pop('tired'),
           ),
           OutlinedButton.icon(
             icon: const Icon(Icons.stop_rounded),
-            label: const Text('Stop for Now'),
+            label: Text(context.l10n.gameStopForNow),
             onPressed: () => Navigator.of(dialogContext).pop('stop'),
           ),
         ],
@@ -259,11 +261,11 @@ class _GameShellState extends State<GameShell> implements GameRoundController {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(widget.game.title),
+          title: Text(context.l10n.gameTitle(widget.game.id)),
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: AppSpacing.sm),
-              child: Chip(label: Text(widget.difficulty.label)),
+              child: Chip(label: Text(context.l10n.level(widget.difficulty))),
             ),
           ],
         ),
@@ -275,7 +277,7 @@ class _GameShellState extends State<GameShell> implements GameRoundController {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 0),
                     child: Text(
-                      widget.game.shortDescription,
+                      context.l10n.gameShort(widget.game.id),
                       style: Theme.of(context).textTheme.titleMedium,
                       textAlign: TextAlign.center,
                     ),
@@ -323,7 +325,7 @@ class _BottomBar extends StatelessWidget {
           Expanded(
             child: OutlinedButton.icon(
               icon: const Icon(Icons.volume_up_rounded),
-              label: const Text('How to Play'),
+              label: Text(context.l10n.gameHowToPlay),
               onPressed: onListen,
             ),
           ),
@@ -331,7 +333,7 @@ class _BottomBar extends StatelessWidget {
           Expanded(
             child: OutlinedButton.icon(
               icon: const Icon(Icons.pause_circle_rounded),
-              label: const Text('Take a Break'),
+              label: Text(context.l10n.gameTakeBreak),
               onPressed: onBreak,
             ),
           ),
@@ -368,7 +370,7 @@ class _FinishedView extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final minutes = elapsed.inMinutes;
-    final timeText = minutes < 1 ? 'less than a minute' : minutes == 1 ? 'about 1 minute' : 'about $minutes minutes';
+    final l = context.l10n;
 
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -379,28 +381,29 @@ class _FinishedView extends StatelessWidget {
           child: Icon(Icons.celebration_rounded, size: 52, color: AppColors.calmSuccess),
         ),
         const SizedBox(height: AppSpacing.md),
-        Text('Well Done!', style: textTheme.headlineMedium, textAlign: TextAlign.center),
+        Text(l.gameWellDone, style: textTheme.headlineMedium, textAlign: TextAlign.center),
         const SizedBox(height: AppSpacing.xs),
-        Text('You finished ${game.title}.', style: textTheme.titleLarge, textAlign: TextAlign.center),
+        Text(l.gameYouFinished(l.gameTitle(game.id)), style: textTheme.titleLarge, textAlign: TextAlign.center),
         const SizedBox(height: AppSpacing.md),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Column(
               children: [
-                Text('$correct good choices in $attempts tries', style: textTheme.titleMedium),
+                Text(l.gamesGoodChoices(correct, attempts), style: textTheme.titleMedium),
                 const SizedBox(height: 4),
-                Text('You played for $timeText.', style: textTheme.bodyLarge),
+                Text(minutes < 1 ? l.gamePlayedLessThanMinute : l.gamePlayedMinutes(minutes),
+                    style: textTheme.bodyLarge),
                 if (saving)
-                  const Padding(
-                    padding: EdgeInsets.only(top: AppSpacing.xs),
-                    child: Text('Saving…'),
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Text(l.saving),
                   )
                 else if (savedToCloud == false)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xs),
                     child: Text(
-                      'This game could not be saved right now.',
+                      l.gameNotSaved,
                       style: textTheme.bodyMedium?.copyWith(color: AppColors.textSecondary),
                     ),
                   ),
@@ -409,20 +412,20 @@ class _FinishedView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        const NonDiagnosticNotice(
-          message: 'Games are for enjoyment and gentle practice. They are not a medical test.',
+        NonDiagnosticNotice(
+          message: l.gameNotMedical,
         ),
         const SizedBox(height: AppSpacing.lg),
         if (canPlayAgain) ...[
           ElevatedButton.icon(
             icon: const Icon(Icons.replay_rounded),
-            label: const Text('Play Again'),
+            label: Text(l.gamePlayAgain),
             onPressed: onPlayAgain,
           ),
           const SizedBox(height: AppSpacing.sm),
         ] else ...[
           Text(
-            'That is all the games for today. Well done!',
+            l.gameAllForToday,
             style: textTheme.titleMedium,
             textAlign: TextAlign.center,
           ),
@@ -430,7 +433,7 @@ class _FinishedView extends StatelessWidget {
         ],
         OutlinedButton.icon(
           icon: const Icon(Icons.grid_view_rounded),
-          label: const Text('Back to Games'),
+          label: Text(context.l10n.gameBackToGames),
           onPressed: onDone,
         ),
       ],
@@ -451,17 +454,17 @@ class _LimitReachedView extends StatelessWidget {
       children: [
         const Icon(Icons.self_improvement_rounded, size: 72, color: AppColors.primary),
         const SizedBox(height: AppSpacing.md),
-        Text('Time to Rest', style: textTheme.headlineMedium, textAlign: TextAlign.center),
+        Text(context.l10n.gameTimeToRest, style: textTheme.headlineMedium, textAlign: TextAlign.center),
         const SizedBox(height: AppSpacing.xs),
         Text(
-          'You have played all of today’s games. You can play again tomorrow.',
+          context.l10n.gamePlayedAllToday,
           style: textTheme.bodyLarge,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.lg),
         OutlinedButton.icon(
           icon: const Icon(Icons.grid_view_rounded),
-          label: const Text('Back to Games'),
+          label: Text(context.l10n.gameBackToGames),
           onPressed: onDone,
         ),
       ],

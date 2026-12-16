@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/cognitive_games/matching_cards/matching_cards_engine.dart';
+import 'package:dementia_care/features/cognitive_games/presentation/game_text.dart';
 import 'package:dementia_care/features/cognitive_games/presentation/game_shell.dart';
 import 'package:dementia_care/shared/models/models.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 class MatchingCardsGame extends StatefulWidget {
   const MatchingCardsGame({
@@ -28,10 +30,9 @@ class MatchingCardsGame extends StatefulWidget {
 }
 
 class _MatchingCardsGameState extends State<MatchingCardsGame> {
-  late final MatchingCardsEngine _engine =
-      MatchingCardsEngine(difficulty: widget.difficulty, random: widget.random);
+  late final MatchingCardsEngine _engine = MatchingCardsEngine(difficulty: widget.difficulty, random: widget.random);
   Timer? _hideTimer;
-  String _message = 'Tap any card to begin.';
+  String? _message; // null = the starting hint
 
   @override
   void dispose() {
@@ -45,19 +46,19 @@ class _MatchingCardsGameState extends State<MatchingCardsGame> {
       case FlipOutcome.ignored:
         return;
       case FlipOutcome.firstCard:
-        setState(() => _message = 'Now find the matching card.');
+        setState(() => _message = context.l10n.matchingFindPair);
       case FlipOutcome.match:
         widget.controller.recordCorrect();
-        setState(() => _message = 'A match! Lovely.');
+        setState(() => _message = context.l10n.matchingMatch);
         if (_engine.isComplete) widget.controller.complete();
       case FlipOutcome.mismatch:
         widget.controller.recordIncorrect();
-        setState(() => _message = 'Not a match. Let\'s try again.');
+        setState(() => _message = context.l10n.matchingNoMatch);
         _hideTimer = Timer(MatchingCardsGame.mismatchPause, () {
           if (!mounted) return;
           setState(() {
             _engine.hideMismatch();
-            _message = 'Tap another card.';
+            _message = context.l10n.matchingTapAnother;
           });
         });
     }
@@ -74,12 +75,13 @@ class _MatchingCardsGameState extends State<MatchingCardsGame> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '$pairsFound of ${_engine.pairCount} pairs found',
+            context.l10n.matchingPairsFound(pairsFound, _engine.pairCount),
             style: Theme.of(context).textTheme.titleLarge,
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 4),
-          Text(_message, style: Theme.of(context).textTheme.bodyLarge, textAlign: TextAlign.center),
+          Text(_message ?? context.l10n.matchingStart,
+              style: Theme.of(context).textTheme.bodyLarge, textAlign: TextAlign.center),
           const SizedBox(height: AppSpacing.sm),
           Expanded(
             child: GridView.builder(
@@ -124,7 +126,9 @@ class _CardTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: visible ? 'Card $position, ${card.item.label}' : 'Card $position, face down',
+      label: visible
+          ? context.l10n.matchingCardFace(position, context.l10n.item(card.item.label))
+          : context.l10n.matchingCardDown(position),
       child: Material(
         color: visible ? AppColors.surface : AppColors.primary,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
@@ -150,7 +154,8 @@ class _CardTile extends StatelessWidget {
                       FittedBox(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Text(card.item.label, style: Theme.of(context).textTheme.titleMedium),
+                          child:
+                              Text(context.l10n.item(card.item.label), style: Theme.of(context).textTheme.titleMedium),
                         ),
                       ),
                     ],

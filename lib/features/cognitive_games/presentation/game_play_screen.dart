@@ -10,6 +10,7 @@ import 'package:dementia_care/features/cognitive_games/presentation/game_shell.d
 import 'package:dementia_care/features/cognitive_games/sequence_game/sequence_game.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/patient_empty_state.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 /// Route target for `/patient/cognitive-games/play/:gameId?level=...`.
 class GamePlayScreen extends StatelessWidget {
@@ -33,11 +34,11 @@ class GamePlayScreen extends StatelessWidget {
     final game = GameCatalog.byId(gameId);
     if (game == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Games')),
-        body: const PatientEmptyState(
+        appBar: AppBar(title: Text(context.l10n.gamesShort)),
+        body: PatientEmptyState(
           icon: Icons.extension_off_rounded,
-          title: 'Game Not Found',
-          message: 'Please go back and choose a game from the list.',
+          title: context.l10n.gameNotFoundTitle,
+          message: context.l10n.gameNotFoundMessage,
         ),
       );
     }
@@ -53,10 +54,8 @@ class GamePlayScreen extends StatelessWidget {
       builder: (context, controller, round) {
         final rng = random == null ? null : Random(random!.nextInt(1 << 31));
         return switch (game.id) {
-          GameIds.matchingCards =>
-            MatchingCardsGame(controller: controller, difficulty: difficulty, random: rng),
-          GameIds.findDifference =>
-            FindDifferenceGame(controller: controller, difficulty: difficulty, random: rng),
+          GameIds.matchingCards => MatchingCardsGame(controller: controller, difficulty: difficulty, random: rng),
+          GameIds.findDifference => FindDifferenceGame(controller: controller, difficulty: difficulty, random: rng),
           _ => SequenceGame(controller: controller, difficulty: difficulty, random: rng),
         };
       },

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/services/tts_service.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 /// Read-aloud helper that honours the patient's "Read aloud" preference.
 extension PatientSpeech on BuildContext {
@@ -15,11 +16,7 @@ extension PatientSpeech on BuildContext {
       if (announceWhenOff) {
         ScaffoldMessenger.maybeOf(this)
           ?..hideCurrentSnackBar()
-          ..showSnackBar(
-            const SnackBar(
-              content: Text('Read aloud is turned off. You can turn it on in Profile.'),
-            ),
-          );
+          ..showSnackBar(SnackBar(content: Text(l10n.readAloudOff)));
       }
       return;
     }

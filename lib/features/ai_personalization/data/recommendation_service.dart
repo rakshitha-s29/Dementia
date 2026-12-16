@@ -26,7 +26,8 @@ You receive only anonymous game statistics as JSON. Rules:
 - If sessionsToday >= dailyLimit, or tiredInLast2Hours is true, or stoppedEarlyInLast3Sessions >= 2, set recommendBreak to true.
 - Raise difficulty one step only when recentAccuracy >= 0.85 and recentStoppedEarly is 0. Lower it when recentAccuracy < 0.5.
 - Prefer games the caregiver marked as enjoyed; avoid games marked frustrated or with low accuracy; add variety.
-- reason: one or two short, warm, simple sentences (max 25 words) spoken to the player as "you".
+- reason: one or two short, warm, simple sentences (max 25 words) spoken to the player as "you",
+  written in the language given by replyLanguage (en = English, kn = Kannada).
 - Never mention health, illness, memory loss, diagnosis, treatment, severity, scores, or doctors.
 Reply with JSON only.''';
 
@@ -126,8 +127,15 @@ class RecommendationService {
     List<CaregiverFeedback> feedback = const [],
     required DateTime now,
     bool forceRefresh = false,
+    String languageCode = 'en',
   }) async {
-    final signals = ActivitySignals.from(patient: patient, sessions: sessions, feedback: feedback, now: now);
+    final signals = ActivitySignals.from(
+      patient: patient,
+      sessions: sessions,
+      feedback: feedback,
+      now: now,
+      replyLanguage: languageCode,
+    );
 
     if (!forceRefresh) {
       final reused = await _reusable(patient.patientId, sessions, signals, now);
@@ -145,7 +153,7 @@ class RecommendationService {
         debugPrint('Gemini unavailable ($error); using local fallback.');
       }
     }
-    result ??= local.recommend(signals, patientSeed: stableHash(patient.patientId));
+    result ??= local.recommend(signals, patientSeed: stableHash(patient.patientId), languageCode: languageCode);
 
     try {
       // Don't wait for server confirmation: offline, Firestore never confirms.

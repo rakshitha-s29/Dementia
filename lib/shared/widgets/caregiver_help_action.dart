@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:dementia_care/core/services/offline_write.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 /// Sends an in-app notification to the patient's primary caregiver and shows a
 /// calm confirmation. Returns true when the alert was written.
@@ -15,6 +16,7 @@ Future<bool> sendCaregiverHelpAlert(
   final session = context.read<SessionController>();
   final repository = context.read<PatientDataRepository?>();
   final messenger = ScaffoldMessenger.maybeOf(context);
+  final l = context.l10n;
   final patientId = session.activePatientId;
   final caregiverUid = session.activePatient?.primaryCaregiverUid ?? '';
 
@@ -25,7 +27,7 @@ Future<bool> sendCaregiverHelpAlert(
   }
 
   if (repository == null || patientId == null || caregiverUid.isEmpty) {
-    show('Could not reach your caregiver from the app. Please use the Call button.');
+    show(l.helpUnreachable);
     return false;
   }
 
@@ -37,14 +39,11 @@ Future<bool> sendCaregiverHelpAlert(
       body: body,
       type: type,
     ));
-    show(confirmed
-        ? 'Your caregiver has been told. Help is on the way.'
-        : 'Your message will reach your caregiver once the phone is online. '
-            'If it is urgent, please use the Call button.');
+    show(confirmed ? l.helpSent : l.helpQueued);
     return true;
   } catch (error) {
     debugPrint('Caregiver help alert failed: $error');
-    show('Could not send the message right now. Please use the Call button.');
+    show(l.helpSendFailed);
     return false;
   }
 }

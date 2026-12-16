@@ -26,6 +26,16 @@ abstract class PatientMediaService {
     required String contentType,
   });
 
+  /// Retries a journal upload that was saved on the phone while offline.
+  /// Unlike [uploadJournalFile] it never falls back: it returns the cloud URL
+  /// or throws, so the sync outbox knows whether to keep the item.
+  Future<String> uploadJournalFileOrThrow({
+    required String patientId,
+    required String localPath,
+    required String folder,
+    required String contentType,
+  });
+
   /// Uploads caregiver-curated Memory Lane / My People media.
   ///
   /// Unlike journal media there is no local fallback: the patient's phone could
@@ -39,8 +49,7 @@ abstract class PatientMediaService {
 }
 
 class FirebasePatientMediaService implements PatientMediaService {
-  FirebasePatientMediaService({FirebaseStorage? storage})
-      : _storage = storage ?? FirebaseStorage.instance;
+  FirebasePatientMediaService({FirebaseStorage? storage}) : _storage = storage ?? FirebaseStorage.instance;
 
   final FirebaseStorage _storage;
 
@@ -78,10 +87,20 @@ class FirebasePatientMediaService implements PatientMediaService {
       return UploadedMediaResult(
         urlOrPath: localPath,
         uploadedToCloud: false,
-        warningMessage:
-            'Saved on this phone (cloud media sync requires internet & Firebase Storage setup).',
+        warningMessage: 'Saved on this phone (cloud media sync requires internet & Firebase Storage setup).',
       );
     }
+  }
+
+  @override
+  Future<String> uploadJournalFileOrThrow({
+    required String patientId,
+    required String localPath,
+    required String folder,
+    required String contentType,
+  }) {
+    if (kIsWeb) throw UnsupportedError('Queued uploads are not supported on the web.');
+    return _upload(localPath: localPath, storagePath: 'patients/$patientId/journal/$folder', contentType: contentType);
   }
 
   @override

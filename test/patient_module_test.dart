@@ -20,6 +20,7 @@ import 'package:dementia_care/features/schedule/domain/patient_task_status.dart'
 import 'package:dementia_care/features/schedule/presentation/daily_schedule_screen.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
+import 'package:dementia_care/l10n/app_localizations.dart';
 
 const _patientId = 'pat_1';
 const _patientUid = 'uid_patient_1';
@@ -133,6 +134,12 @@ class _FakeRepository implements PatientDataRepository {
   @override
   Future<void> deleteJournalEntry(String entryId) async => deletedEntries.add(entryId);
 
+  final List<(String, String, String)> mediaUpdates = [];
+
+  @override
+  Future<void> updateJournalMedia({required String entryId, required String field, required String url}) async =>
+      mediaUpdates.add((entryId, field, url));
+
   @override
   Stream<List<ScheduleActivity>> watchSchedules(String patientId) => Stream.value(schedules);
 
@@ -227,6 +234,8 @@ Future<_Harness> _pumpScreen(
         Provider<PatientMediaService?>.value(value: null),
       ],
       child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.buildTheme(highContrast: false),
         home: screen,
       ),

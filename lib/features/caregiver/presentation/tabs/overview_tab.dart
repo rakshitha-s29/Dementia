@@ -1,6 +1,8 @@
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:dementia_care/core/constants/app_routes.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
@@ -176,6 +178,12 @@ class _ActivitySummary extends StatelessWidget {
               SectionCard(
                 title: 'Last 7 Days',
                 icon: Icons.date_range_rounded,
+                trailing: TextButton.icon(
+                  icon: const Icon(Icons.insights_rounded),
+                  label: const Text('Full Reports'),
+                  onPressed: () =>
+                      context.push(AppRoutes.caregiverActivityReportsPath(patient.patientId, patient.preferredName)),
+                ),
                 child: Column(
                   children: [
                     for (var i = 0; i < 7; i++)

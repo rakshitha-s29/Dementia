@@ -25,6 +25,7 @@ class AppRoutes {
   static const String caregiverPeople = '/caregiver/patients/:patientId/people';
   static const String caregiverReports = '/caregiver/patients/:patientId/reports';
   static const String caregiverAppointments = '/caregiver/patients/:patientId/appointments';
+  static const String caregiverActivityReports = '/caregiver/patients/:patientId/activity-reports';
 
   // Healthcare module routes
   static const String healthcareDashboard = '/healthcare';
@@ -36,6 +37,8 @@ class AppRoutes {
   static String caregiverPeoplePath(String patientId) => '/caregiver/patients/$patientId/people';
   static String caregiverReportsPath(String patientId) => '/caregiver/patients/$patientId/reports';
   static String caregiverAppointmentsPath(String patientId) => '/caregiver/patients/$patientId/appointments';
+  static String caregiverActivityReportsPath(String patientId, String name) =>
+      '/caregiver/patients/$patientId/activity-reports?name=${Uri.encodeQueryComponent(name)}';
   static String healthcarePatientPath(String patientId) => '/healthcare/patients/$patientId';
   static String healthcareReportsPath(String patientId) => '/healthcare/patients/$patientId/reports';
   static String healthcareAppointmentsPath(String patientId) => '/healthcare/patients/$patientId/appointments';

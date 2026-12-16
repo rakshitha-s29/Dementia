@@ -70,7 +70,11 @@ class ActivitySignals {
     required this.tiredInLast2Hours,
     required this.stoppedEarlyInLast3,
     required this.games,
+    this.replyLanguage = 'en',
   });
+
+  /// Language for the suggestion text: en | kn. A setting, not personal data.
+  final String replyLanguage;
 
   final List<String> allowedGameIds;
   final List<DifficultyLevel> allowedDifficulties;
@@ -86,6 +90,7 @@ class ActivitySignals {
   GameSignals? forGame(String id) => games.where((g) => g.gameId == id).firstOrNull;
 
   Map<String, Object?> toJson() => {
+        'replyLanguage': replyLanguage,
         'allowedGameIds': allowedGameIds,
         'allowedDifficulties': [for (final d in allowedDifficulties) d.name],
         'dailyLimit': dailyLimit,
@@ -102,6 +107,7 @@ class ActivitySignals {
     required List<GameSession> sessions,
     required List<CaregiverFeedback> feedback,
     required DateTime now,
+    String replyLanguage = 'en',
   }) {
     final allowedGames = [
       for (final id in GameIds.all)
@@ -127,8 +133,7 @@ class ActivitySignals {
         accuracyTrend: a1 != null && a0 != null ? a1 - a0 : null,
         recentAvgSeconds: completed.isEmpty
             ? null
-            : (completed.take(3).map((s) => s.completionTimeSeconds).reduce((a, b) => a + b) /
-                    completed.take(3).length)
+            : (completed.take(3).map((s) => s.completionTimeSeconds).reduce((a, b) => a + b) / completed.take(3).length)
                 .round(),
         lastDifficulty: mine.isEmpty ? null : mine.first.difficulty,
         hoursSinceLastPlayed: mine.isEmpty ? null : now.difference(mine.first.completedAt).inHours,
@@ -148,6 +153,7 @@ class ActivitySignals {
           newestFirst.any((s) => s.tirednessReported && now.difference(s.completedAt) < const Duration(hours: 2)),
       stoppedEarlyInLast3: last3.where((s) => s.stoppedEarly).length,
       games: [for (final id in allowedGames) forGame(id)],
+      replyLanguage: replyLanguage == 'kn' ? 'kn' : 'en',
     );
   }
 }

@@ -1,6 +1,5 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:go_router/go_router.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/app/router.dart';
@@ -11,7 +10,11 @@ import 'package:dementia_care/core/services/patient_media_service.dart';
 import 'package:dementia_care/core/services/push_notification_service.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/services/tts_service.dart';
+import 'package:dementia_care/core/sync/sync_outbox.dart';
+import 'package:dementia_care/core/sync/sync_service.dart';
+import 'package:dementia_care/core/sync/sync_status_banner.dart';
 import 'package:dementia_care/core/theme/app_theme.dart';
+import 'package:dementia_care/l10n/app_localizations.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
 import 'package:dementia_care/features/cognitive_games/data/game_repository.dart';
 import 'package:dementia_care/features/healthcare/data/healthcare_repository.dart';
@@ -85,6 +88,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
   late final HealthcareRepository? _healthcareRepository;
   late final RecommendationService? _recommendationService;
   late final SafeZoneRepository? _safeZoneRepository;
+  SyncService? _syncService;
   late final GoRouter _router;
   late final bool _ownsController;
   late final bool _ownsTts;
@@ -108,8 +112,17 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
     _healthcareRepository =
         widget.healthcareRepository ?? (FirebaseBootstrap.isInitialized ? FirestoreHealthcareRepository() : null);
     _recommendationService = widget.recommendationService ?? _buildRecommendationService();
-    _safeZoneRepository = widget.safeZoneRepository ??
-        (FirebaseBootstrap.isInitialized ? FirestoreSafeZoneRepository() : null);
+    _safeZoneRepository =
+        widget.safeZoneRepository ?? (FirebaseBootstrap.isInitialized ? FirestoreSafeZoneRepository() : null);
+    if (FirebaseBootstrap.isInitialized) {
+      // Firestore caches data and queues document writes itself; the outbox
+      // (Drift/SQLite on phones) holds file uploads made while offline.
+      _syncService = SyncService(
+        outbox: kIsWeb ? MemorySyncOutbox() : DeferredSyncOutbox(DriftSyncOutbox.open),
+        media: _patientMediaService,
+        journal: _patientDataRepository,
+      )..start();
+    }
     _router = AppRouter.create(_sessionController);
     if (_ownsController) {
       _sessionController.initialize();
@@ -137,6 +150,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
     if (_ownsTts) {
       _ttsService.dispose();
     }
+    _syncService?.dispose();
     super.dispose();
   }
 
@@ -156,6 +170,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
         Provider<HealthcareRepository?>.value(value: _healthcareRepository),
         Provider<RecommendationService?>.value(value: _recommendationService),
         Provider<SafeZoneRepository?>.value(value: _safeZoneRepository),
+        ChangeNotifierProvider<SyncService?>.value(value: _syncService),
         Provider<LocationSource>.value(value: widget.locationSource ?? const GeolocatorLocationSource()),
         Provider<BackgroundCheckScheduler>.value(value: widget.backgroundScheduler ?? const WorkmanagerScheduler()),
       ],
@@ -167,22 +182,16 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
             theme: AppTheme.buildTheme(highContrast: session.highContrast),
             routerConfig: _router,
             locale: Locale(session.languageCode),
-            supportedLocales: const [
-              Locale('en'),
-              Locale('kn'),
-            ],
-            localizationsDelegates: const [
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
+            // English + Kannada (lib/l10n/*.arb); Material/Cupertino text follows.
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
             builder: (context, child) {
               final mediaQuery = MediaQuery.of(context);
               return MediaQuery(
                 data: mediaQuery.copyWith(
                   textScaler: TextScaler.linear(session.textScale),
                 ),
-                child: child ?? const SizedBox.shrink(),
+                child: SyncStatusScope(child: child ?? const SizedBox.shrink()),
               );
             },
           );

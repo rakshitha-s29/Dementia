@@ -36,8 +36,7 @@ class _FakeAuthService implements AuthService {
     required String password,
     required UserRole expectedRole,
   }) async {
-    if (email == 'doctor@smriticare.test' &&
-        expectedRole != UserRole.healthcare) {
+    if (email == 'doctor@smriticare.test' && expectedRole != UserRole.healthcare) {
       throw const AuthFailure(
         'This email belongs to a Healthcare Professional account, not Caregiver.',
       );
@@ -48,9 +47,7 @@ class _FakeAuthService implements AuthService {
       user: AppUser(
         uid: 'uid_${expectedRole.name}',
         email: email,
-        displayName: expectedRole == UserRole.caregiver
-            ? 'Asha Caregiver'
-            : 'Dr. Rao',
+        displayName: expectedRole == UserRole.caregiver ? 'Asha Caregiver' : 'Dr. Rao',
         role: expectedRole,
         createdAt: now,
         updatedAt: now,
@@ -201,8 +198,7 @@ class _FakeAuthService implements AuthService {
 }
 
 void main() {
-  testWidgets('Role entry displays all three roles and Caregiver signs in',
-      (WidgetTester tester) async {
+  testWidgets('Role entry displays all three roles and Caregiver signs in', (WidgetTester tester) async {
     final pairingStore = PatientPairingStore(store: _InMemoryStore());
     final session = SessionController(
       authService: _FakeAuthService(pairingStore: pairingStore),
@@ -238,8 +234,7 @@ void main() {
     expect(find.text('Create & Link Patient Profile'), findsOneWidget);
   });
 
-  testWidgets('Paired patient opens their home with one tap, no PIN',
-      (WidgetTester tester) async {
+  testWidgets('Paired patient opens their home with one tap, no PIN', (WidgetTester tester) async {
     final pairingStore = PatientPairingStore(store: _InMemoryStore());
     await pairingStore.savePairedPatient(
       const PairedPatientRecord(
@@ -273,8 +268,7 @@ void main() {
     expect(find.text('Good Day, Ramesh'), findsOneWidget);
   });
 
-  testWidgets('A phone still signed in as the patient opens straight to their home',
-      (WidgetTester tester) async {
+  testWidgets('A phone still signed in as the patient opens straight to their home', (WidgetTester tester) async {
     final pairingStore = PatientPairingStore(store: _InMemoryStore());
     final now = DateTime(2026, 12, 13);
     final session = SessionController(
@@ -310,8 +304,7 @@ void main() {
     expect(find.text('Good Day, Ramesh'), findsOneWidget);
   });
 
-  testWidgets('Healthcare sign-in navigates to Healthcare Portal',
-      (WidgetTester tester) async {
+  testWidgets('Healthcare sign-in navigates to Healthcare Portal', (WidgetTester tester) async {
     final pairingStore = PatientPairingStore(store: _InMemoryStore());
     final session = SessionController(
       authService: _FakeAuthService(pairingStore: pairingStore),

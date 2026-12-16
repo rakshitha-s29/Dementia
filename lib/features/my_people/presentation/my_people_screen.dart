@@ -9,6 +9,7 @@ import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
 import 'package:dementia_care/shared/widgets/patient_empty_state.dart';
 import 'package:dementia_care/shared/widgets/smriti_network_image.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 /// Displays familiar family members & friends one person at a time with audio intros.
 class MyPeopleScreen extends StatefulWidget {
@@ -49,11 +50,10 @@ class _MyPeopleScreenState extends State<MyPeopleScreen> {
       }
     }
 
-    final notesText =
-        person.notes != null && person.notes!.isNotEmpty ? ' ${person.notes}' : '';
+    final notesText = person.notes != null && person.notes!.isNotEmpty ? ' ${person.notes}' : '';
     if (!mounted) return;
     await context.speakAloud(
-      'This is ${person.name}, your ${person.relationship}.$notesText',
+      '${context.l10n.peopleThisIs(person.name, person.relationship)}$notesText',
     );
   }
 
@@ -74,64 +74,57 @@ class _MyPeopleScreenState extends State<MyPeopleScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My People'),
+        title: Text(context.l10n.myPeopleTitle),
         actions: [
           IconButton(
-            tooltip: 'How to use My People',
+            tooltip: context.l10n.peopleHowTo,
             icon: const Icon(Icons.volume_up_rounded, size: 28),
             onPressed: () => context.speakAloud(
-              'My People. Tap any photograph to hear their name and how you know them.',
+              context.l10n.peopleSpeech,
             ),
           ),
         ],
       ),
       body: SafeArea(
         child: (repository == null || patientId == null || patientId.isEmpty)
-            ? const PatientEmptyState(
+            ? PatientEmptyState(
                 icon: Icons.people_alt_rounded,
-                title: 'No Familiar People Added Yet',
-                message:
-                    'Your caregiver can add family members and friends with photos and voice introductions.',
+                title: context.l10n.peopleNoneAddedTitle,
+                message: context.l10n.peopleNoneAddedMessage,
               )
             : StreamBuilder<List<FamiliarPerson>>(
                 stream: repository.watchFamiliarPeople(patientId),
                 builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting &&
-                      !snapshot.hasData) {
+                  if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (snapshot.hasError) {
                     return PatientEmptyState(
                       icon: Icons.cloud_off_rounded,
-                      title: 'Could Not Load My People',
+                      title: context.l10n.peopleLoadErrorTitle,
                       message: '${snapshot.error}',
                     );
                   }
 
                   final allPeople = snapshot.data ?? const [];
                   if (allPeople.isEmpty) {
-                    return const PatientEmptyState(
+                    return PatientEmptyState(
                       icon: Icons.people_alt_rounded,
-                      title: 'No Familiar People Yet',
-                      message:
-                          'Ask your caregiver to add photos of your family and friends.',
+                      title: context.l10n.peopleEmptyTitle,
+                      message: context.l10n.peopleEmptyMessage,
                     );
                   }
 
                   final categories = <String>{
                     'All',
-                    ...allPeople
-                        .map((p) => p.category.trim())
-                        .where((c) => c.isNotEmpty),
+                    ...allPeople.map((p) => p.category.trim()).where((c) => c.isNotEmpty),
                   }.toList();
 
                   final people = _selectedCategory == 'All'
                       ? allPeople
                       : allPeople
                           .where(
-                            (p) =>
-                                p.category.toLowerCase() ==
-                                _selectedCategory.toLowerCase(),
+                            (p) => p.category.toLowerCase() == _selectedCategory.toLowerCase(),
                           )
                           .toList();
 
@@ -162,7 +155,7 @@ class _MyPeopleScreenState extends State<MyPeopleScreen> {
                                       right: AppSpacing.xs,
                                     ),
                                     child: ChoiceChip(
-                                      label: Text(_formatCategory(category)),
+                                      label: Text(_formatCategory(context, category)),
                                       selected: _selectedCategory == category,
                                       onSelected: (_) {
                                         setState(() {
@@ -179,10 +172,10 @@ class _MyPeopleScreenState extends State<MyPeopleScreen> {
                         ),
                       Expanded(
                         child: people.isEmpty
-                            ? const PatientEmptyState(
+                            ? PatientEmptyState(
                                 icon: Icons.people_outline_rounded,
-                                title: 'No One in This Category',
-                                message: 'Tap All to see everyone.',
+                                title: context.l10n.peopleCategoryEmptyTitle,
+                                message: context.l10n.peopleCategoryEmptyMessage,
                               )
                             : PageView.builder(
                                 controller: _pageController,
@@ -194,8 +187,7 @@ class _MyPeopleScreenState extends State<MyPeopleScreen> {
                                   final person = people[index];
                                   return _PersonFocusCard(
                                     person: person,
-                                    indexLabel:
-                                        'Person ${index + 1} of ${people.length}',
+                                    indexLabel: context.l10n.peopleIndex(index + 1, people.length),
                                     onTapPhoto: () => _speakOrPlayIntro(person),
                                   );
                                 },
@@ -209,20 +201,16 @@ class _MyPeopleScreenState extends State<MyPeopleScreen> {
                               Expanded(
                                 child: OutlinedButton.icon(
                                   icon: const Icon(Icons.arrow_back_rounded),
-                                  label: const Text('Previous'),
-                                  onPressed: safeIndex > 0
-                                      ? () => _jumpToPage(safeIndex - 1)
-                                      : null,
+                                  label: Text(context.l10n.previous),
+                                  onPressed: safeIndex > 0 ? () => _jumpToPage(safeIndex - 1) : null,
                                 ),
                               ),
                               const SizedBox(width: AppSpacing.sm),
                               Expanded(
                                 child: ElevatedButton.icon(
                                   icon: const Icon(Icons.arrow_forward_rounded),
-                                  label: const Text('Next Person'),
-                                  onPressed: safeIndex < people.length - 1
-                                      ? () => _jumpToPage(safeIndex + 1)
-                                      : null,
+                                  label: Text(context.l10n.peopleNextPerson),
+                                  onPressed: safeIndex < people.length - 1 ? () => _jumpToPage(safeIndex + 1) : null,
                                 ),
                               ),
                             ],
@@ -236,10 +224,8 @@ class _MyPeopleScreenState extends State<MyPeopleScreen> {
     );
   }
 
-  String _formatCategory(String category) {
-    if (category.isEmpty) return 'Other';
-    return category[0].toUpperCase() + category.substring(1);
-  }
+  String _formatCategory(BuildContext context, String category) =>
+      category == 'All' ? context.l10n.categoryAll : categoryLabel(context.l10n, category);
 }
 
 class _PersonFocusCard extends StatelessWidget {
@@ -273,7 +259,7 @@ class _PersonFocusCard extends StatelessWidget {
                     backgroundColor: AppColors.secondarySoft,
                   ),
                   Chip(
-                    label: Text(person.category.toUpperCase()),
+                    label: Text(categoryLabel(context.l10n, person.category)),
                     backgroundColor: AppColors.primarySoft,
                   ),
                 ],
@@ -281,8 +267,7 @@ class _PersonFocusCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               Semantics(
                 button: true,
-                label:
-                    'Tap photo to hear ${person.name}, your ${person.relationship}',
+                label: context.l10n.peopleTapPhotoHint(person.name, person.relationship),
                 child: InkWell(
                   onTap: onTapPhoto,
                   borderRadius: BorderRadius.circular(18),
@@ -305,18 +290,18 @@ class _PersonFocusCard extends StatelessWidget {
                           color: AppColors.primary,
                           borderRadius: BorderRadius.circular(24),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.volume_up_rounded,
                               color: AppColors.onPrimary,
                               size: 20,
                             ),
-                            SizedBox(width: 6),
+                            const SizedBox(width: 6),
                             Text(
-                              'Tap to Hear',
-                              style: TextStyle(
+                              context.l10n.peopleTapToHear,
+                              style: const TextStyle(
                                 color: AppColors.onPrimary,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -352,10 +337,9 @@ class _PersonFocusCard extends StatelessWidget {
               ElevatedButton.icon(
                 icon: const Icon(Icons.volume_up_rounded),
                 label: Text(
-                  person.audioIntroUrl != null &&
-                          person.audioIntroUrl!.isNotEmpty
-                      ? 'Play Voice Introduction'
-                      : 'Hear Name & Relationship',
+                  person.audioIntroUrl != null && person.audioIntroUrl!.isNotEmpty
+                      ? context.l10n.peoplePlayIntro
+                      : context.l10n.peopleHearName,
                 ),
                 onPressed: onTapPhoto,
               ),

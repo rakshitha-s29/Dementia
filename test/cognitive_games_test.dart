@@ -21,6 +21,7 @@ import 'package:dementia_care/features/cognitive_games/presentation/game_shell.d
 import 'package:dementia_care/features/cognitive_games/sequence_game/sequence_engine.dart';
 import 'package:dementia_care/features/cognitive_games/sequence_game/sequence_game.dart';
 import 'package:dementia_care/shared/models/models.dart';
+import 'package:dementia_care/l10n/app_localizations.dart';
 
 const _patientId = 'pat_1';
 final _now = DateTime(2026, 12, 15, 10, 0);
@@ -161,8 +162,16 @@ Future<_FakeGameRepository> _pump(
         Provider<GameRepository?>.value(value: repo),
       ],
       child: router != null
-          ? MaterialApp.router(theme: theme, routerConfig: router)
-          : MaterialApp(theme: theme, home: home),
+          ? MaterialApp.router(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              theme: theme,
+              routerConfig: router)
+          : MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              theme: theme,
+              home: home),
     ),
   );
   await tester.pumpAndSettle();
@@ -380,7 +389,10 @@ void main() {
       await tester.pump(MatchingCardsGame.mismatchPause);
 
       for (var pair = 0; pair < layout.pairCount; pair++) {
-        final indices = [for (var i = 0; i < layout.cards.length; i++) if (layout.cards[i].pairId == pair) i];
+        final indices = [
+          for (var i = 0; i < layout.cards.length; i++)
+            if (layout.cards[i].pairId == pair) i
+        ];
         await tapCard(indices[0]);
         await tapCard(indices[1]);
       }

@@ -16,6 +16,10 @@ abstract class PatientDataRepository {
   });
   Future<void> deleteJournalEntry(String entryId);
 
+  /// Replaces a phone-local media path with its uploaded URL after sync.
+  /// [field] is photoUrl or voiceNoteUrl.
+  Future<void> updateJournalMedia({required String entryId, required String field, required String url});
+
   Stream<List<ScheduleActivity>> watchSchedules(String patientId);
   Future<void> updateScheduleStatus({
     required String scheduleId,
@@ -51,8 +55,7 @@ abstract class PatientDataRepository {
 /// Uses single-field `patientId` queries with in-memory filtering/sorting so
 /// no manual composite indexes are required during setup.
 class FirestorePatientDataRepository implements PatientDataRepository {
-  FirestorePatientDataRepository({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+  FirestorePatientDataRepository({FirebaseFirestore? firestore}) : _firestore = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _firestore;
 
@@ -63,10 +66,7 @@ class FirestorePatientDataRepository implements PatientDataRepository {
         .where('patientId', isEqualTo: patientId)
         .snapshots()
         .map((snap) {
-      final albums = snap.docs
-          .map((d) => MemoryAlbum.fromMap(d.data(), id: d.id))
-          .where((a) => a.isApproved)
-          .toList()
+      final albums = snap.docs.map((d) => MemoryAlbum.fromMap(d.data(), id: d.id)).where((a) => a.isApproved).toList()
         ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
       return albums;
     });
@@ -79,10 +79,7 @@ class FirestorePatientDataRepository implements PatientDataRepository {
         .where('patientId', isEqualTo: patientId)
         .snapshots()
         .map((snap) {
-      final items = snap.docs
-          .map((d) => MemoryItem.fromMap(d.data(), id: d.id))
-          .where((m) => m.isApproved)
-          .toList()
+      final items = snap.docs.map((d) => MemoryItem.fromMap(d.data(), id: d.id)).where((m) => m.isApproved).toList()
         ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
       return items;
     });
@@ -95,9 +92,7 @@ class FirestorePatientDataRepository implements PatientDataRepository {
         .where('patientId', isEqualTo: patientId)
         .snapshots()
         .map((snap) {
-      final people = snap.docs
-          .map((d) => FamiliarPerson.fromMap(d.data(), id: d.id))
-          .toList()
+      final people = snap.docs.map((d) => FamiliarPerson.fromMap(d.data(), id: d.id)).toList()
         ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       return people;
     });
@@ -110,9 +105,7 @@ class FirestorePatientDataRepository implements PatientDataRepository {
         .where('patientId', isEqualTo: patientId)
         .snapshots()
         .map((snap) {
-      final entries = snap.docs
-          .map((d) => JournalEntry.fromMap(d.data(), id: d.id))
-          .toList()
+      final entries = snap.docs.map((d) => JournalEntry.fromMap(d.data(), id: d.id)).toList()
         ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
       return entries;
     });
@@ -120,10 +113,7 @@ class FirestorePatientDataRepository implements PatientDataRepository {
 
   @override
   Future<void> addJournalEntry(JournalEntry entry) async {
-    await _firestore
-        .collection(FirestoreCollections.journalEntries)
-        .doc(entry.entryId)
-        .set(entry.toMap());
+    await _firestore.collection(FirestoreCollections.journalEntries).doc(entry.entryId).set(entry.toMap());
   }
 
   @override
@@ -131,21 +121,24 @@ class FirestorePatientDataRepository implements PatientDataRepository {
     required String entryId,
     required String textContent,
   }) async {
-    await _firestore
-        .collection(FirestoreCollections.journalEntries)
-        .doc(entryId)
-        .update({
+    await _firestore.collection(FirestoreCollections.journalEntries).doc(entryId).update({
       'textContent': textContent,
       'updatedAt': Timestamp.now(),
     });
   }
 
   @override
-  Future<void> deleteJournalEntry(String entryId) async {
+  Future<void> updateJournalMedia({required String entryId, required String field, required String url}) async {
+    if (field != 'photoUrl' && field != 'voiceNoteUrl') throw ArgumentError.value(field, 'field');
     await _firestore
         .collection(FirestoreCollections.journalEntries)
         .doc(entryId)
-        .delete();
+        .update({field: url, 'updatedAt': Timestamp.now()});
+  }
+
+  @override
+  Future<void> deleteJournalEntry(String entryId) async {
+    await _firestore.collection(FirestoreCollections.journalEntries).doc(entryId).delete();
   }
 
   @override
@@ -155,9 +148,7 @@ class FirestorePatientDataRepository implements PatientDataRepository {
         .where('patientId', isEqualTo: patientId)
         .snapshots()
         .map((snap) {
-      final items = snap.docs
-          .map((d) => ScheduleActivity.fromMap(d.data(), id: d.id))
-          .toList()
+      final items = snap.docs.map((d) => ScheduleActivity.fromMap(d.data(), id: d.id)).toList()
         ..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
       return items;
     });
@@ -181,10 +172,7 @@ class FirestorePatientDataRepository implements PatientDataRepository {
       updates['assistanceRequested'] = assistanceRequested;
     }
 
-    await _firestore
-        .collection(FirestoreCollections.schedules)
-        .doc(scheduleId)
-        .update(updates);
+    await _firestore.collection(FirestoreCollections.schedules).doc(scheduleId).update(updates);
   }
 
   @override
@@ -194,9 +182,7 @@ class FirestorePatientDataRepository implements PatientDataRepository {
         .where('patientId', isEqualTo: patientId)
         .snapshots()
         .map((snap) {
-      final items = snap.docs
-          .map((d) => ReminderItem.fromMap(d.data(), id: d.id))
-          .toList()
+      final items = snap.docs.map((d) => ReminderItem.fromMap(d.data(), id: d.id)).toList()
         ..sort((a, b) => a.triggerAt.compareTo(b.triggerAt));
       return items;
     });
@@ -216,10 +202,7 @@ class FirestorePatientDataRepository implements PatientDataRepository {
       updates['postponedUntil'] = Timestamp.fromDate(postponedUntil);
     }
 
-    await _firestore
-        .collection(FirestoreCollections.reminders)
-        .doc(reminderId)
-        .update(updates);
+    await _firestore.collection(FirestoreCollections.reminders).doc(reminderId).update(updates);
   }
 
   @override
@@ -230,8 +213,7 @@ class FirestorePatientDataRepository implements PatientDataRepository {
     required String body,
     String type = 'schedule_update',
   }) async {
-    final docRef =
-        _firestore.collection(FirestoreCollections.notifications).doc();
+    final docRef = _firestore.collection(FirestoreCollections.notifications).doc();
     final notification = AppNotification(
       notificationId: docRef.id,
       recipientUid: recipientUid,

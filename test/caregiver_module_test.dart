@@ -18,6 +18,7 @@ import 'package:dementia_care/features/cognitive_games/domain/game_catalog.dart'
 import 'package:dementia_care/features/cognitive_games/presentation/cognitive_games_screen.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/input_rules.dart';
+import 'package:dementia_care/l10n/app_localizations.dart';
 
 const _caregiverUid = 'uid_caregiver';
 const _patientId = 'pat_1';
@@ -252,7 +253,8 @@ Future<SessionController> _pump(
   addTearDown(tester.view.reset);
 
   final pairingStore = PatientPairingStore(store: _InMemoryStore());
-  final session = SessionController(authService: auth ?? _Auth(role, profile: patientProfile), pairingStore: pairingStore);
+  final session =
+      SessionController(authService: auth ?? _Auth(role, profile: patientProfile), pairingStore: pairingStore);
   await session.signInWithEmail(email: 'x@test', password: 'x', role: role);
 
   await tester.pumpWidget(
@@ -264,7 +266,11 @@ Future<SessionController> _pump(
         Provider<GameRepository?>.value(value: _FakeGames()),
         Provider<PatientMediaService?>.value(value: null),
       ],
-      child: MaterialApp(theme: AppTheme.buildTheme(highContrast: false), home: home),
+      child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.buildTheme(highContrast: false),
+          home: home),
     ),
   );
   await tester.pumpAndSettle();
@@ -290,7 +296,8 @@ Future<void> _openTab(WidgetTester tester, String label) async {
 String _format(List<TextInputFormatter> rules, String typed) {
   var value = TextEditingValue.empty;
   for (final ch in typed.split('')) {
-    var next = TextEditingValue(text: value.text + ch, selection: TextSelection.collapsed(offset: value.text.length + 1));
+    var next =
+        TextEditingValue(text: value.text + ch, selection: TextSelection.collapsed(offset: value.text.length + 1));
     for (final rule in rules) {
       next = rule.formatEditUpdate(value, next);
     }

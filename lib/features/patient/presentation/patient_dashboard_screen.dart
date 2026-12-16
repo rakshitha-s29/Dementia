@@ -9,6 +9,7 @@ import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/safe_zone/presentation/patient_safe_zone_card.dart';
 import 'package:dementia_care/shared/widgets/accessible_action_card.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 /// Simplified, high-contrast home screen for elderly patients.
 class PatientDashboardScreen extends StatelessWidget {
@@ -18,24 +19,27 @@ class PatientDashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = context.watch<SessionController>();
     final textTheme = Theme.of(context).textTheme;
-    final formattedDate = DateFormat('EEEE, d MMMM y').format(DateTime.now());
+    final l = context.l10n;
+    final formattedDate = DateFormat.yMMMMEEEEd(Localizations.localeOf(context).toLanguageTag()).format(DateTime.now());
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My Home'),
+        title: Text(l.homeTitle),
         actions: [
           IconButton(
-            tooltip: 'Read screen aloud',
+            tooltip: l.readScreenAloud,
             icon: const Icon(Icons.volume_up_rounded, size: 28),
             onPressed: () => context.speakAloud(
-              '${session.activePatient != null ? 'Good day, ${session.activePatient!.preferredName}. ' : 'Good day. '}'
-              'Today is $formattedDate. '
-              'Tap a large button to open Memory Lane, My People, My Journal, Cognitive Games, '
-              'Daily Schedule, Reminders, Profile, or Help and Emergency.',
+              l.homeSpeech(
+                session.activePatient != null
+                    ? '${l.greetingNamed(session.activePatient!.preferredName)}.'
+                    : '${l.greeting}.',
+                formattedDate,
+              ),
             ),
           ),
           IconButton(
-            tooltip: 'Toggle larger text',
+            tooltip: l.toggleLargerText,
             icon: const Icon(Icons.text_fields_rounded, size: 28),
             onPressed: () {
               final nextScale = session.textScale >= 1.25 ? 1.0 : 1.25;
@@ -43,7 +47,7 @@ class PatientDashboardScreen extends StatelessWidget {
             },
           ),
           IconButton(
-            tooltip: 'Lock screen',
+            tooltip: l.lockScreen,
             icon: const Icon(Icons.logout_rounded, size: 26),
             onPressed: () => session.signOut(),
           ),
@@ -66,10 +70,10 @@ class PatientDashboardScreen extends StatelessWidget {
                   children: [
                     Text(
                       session.activePatient != null
-                          ? 'Good Day, ${session.activePatient!.preferredName}'
+                          ? l.greetingNamed(session.activePatient!.preferredName)
                           : session.currentUser != null
-                              ? 'Good Day, ${session.currentUser!.displayName}'
-                              : 'Good Day',
+                              ? l.greetingNamed(session.currentUser!.displayName)
+                              : l.greeting,
                       style: textTheme.headlineMedium,
                     ),
                     const SizedBox(height: 4),
@@ -87,67 +91,64 @@ class PatientDashboardScreen extends StatelessWidget {
               LayoutBuilder(
                 builder: (context, constraints) {
                   final crossAxisCount = constraints.maxWidth >= 600 ? 3 : 2;
-                  return GridView.count(
-                    crossAxisCount: crossAxisCount,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisSpacing: AppSpacing.sm,
-                    mainAxisSpacing: AppSpacing.sm,
-                    childAspectRatio: 0.95,
+                  // Rows of equal-height tiles that grow with their text, so
+                  // longer labels (Kannada, large system font) are never cut off.
+                  return _TileRows(
+                    columns: crossAxisCount,
                     children: [
                       AccessibleActionCard(
-                        title: 'Memory Lane',
-                        subtitle: 'Family photos & stories',
+                        title: l.memoryLaneTitle,
+                        subtitle: l.memoryLaneSubtitle,
                         icon: Icons.photo_album_rounded,
                         onTap: () => context.push(AppRoutes.memoryLane),
                       ),
                       AccessibleActionCard(
-                        title: 'My People',
-                        subtitle: 'Familiar faces',
+                        title: l.myPeopleTitle,
+                        subtitle: l.myPeopleSubtitle,
                         icon: Icons.people_alt_rounded,
                         accentColor: AppColors.secondary,
                         iconBackgroundColor: AppColors.secondarySoft,
                         onTap: () => context.push(AppRoutes.myPeople),
                       ),
                       AccessibleActionCard(
-                        title: 'My Journal',
-                        subtitle: 'Notes & voice thoughts',
+                        title: l.myJournalTitle,
+                        subtitle: l.myJournalSubtitle,
                         icon: Icons.book_rounded,
                         onTap: () => context.push(AppRoutes.myJournal),
                       ),
                       AccessibleActionCard(
-                        title: 'Cognitive Games',
-                        subtitle: 'Gentle daily puzzles',
+                        title: l.gamesTitle,
+                        subtitle: l.gamesSubtitle,
                         icon: Icons.extension_rounded,
                         accentColor: AppColors.calmSuccess,
                         iconBackgroundColor: AppColors.calmSuccessSoft,
                         onTap: () => context.push(AppRoutes.cognitiveGames),
                       ),
                       AccessibleActionCard(
-                        title: 'Daily Schedule',
-                        subtitle: 'Today’s activities',
+                        title: l.scheduleTitle,
+                        subtitle: l.scheduleSubtitle,
                         icon: Icons.calendar_today_rounded,
                         accentColor: AppColors.secondary,
                         iconBackgroundColor: AppColors.secondarySoft,
                         onTap: () => context.push(AppRoutes.patientSchedule),
                       ),
                       AccessibleActionCard(
-                        title: 'Reminders',
-                        subtitle: 'Upcoming alerts',
+                        title: l.remindersTitle,
+                        subtitle: l.remindersSubtitle,
                         icon: Icons.notifications_active_rounded,
                         accentColor: AppColors.warmAmber,
                         iconBackgroundColor: AppColors.warmAmberSoft,
                         onTap: () => context.push(AppRoutes.patientReminders),
                       ),
                       AccessibleActionCard(
-                        title: 'Profile',
-                        subtitle: 'Text size & language',
+                        title: l.profileTitle,
+                        subtitle: l.profileSubtitle,
                         icon: Icons.person_rounded,
                         onTap: () => context.push(AppRoutes.patientProfile),
                       ),
                       AccessibleActionCard(
-                        title: 'Help & Emergency',
-                        subtitle: 'Call caregiver or doctor',
+                        title: l.helpTitle,
+                        subtitle: l.helpSubtitle,
                         icon: Icons.phone_in_talk_rounded,
                         accentColor: AppColors.gentleCoral,
                         iconBackgroundColor: AppColors.gentleCoralSoft,
@@ -162,5 +163,32 @@ class PatientDashboardScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _TileRows extends StatelessWidget {
+  const _TileRows({required this.columns, required this.children});
+
+  final int columns;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var i = 0; i < children.length; i += columns) {
+      if (rows.isNotEmpty) rows.add(const SizedBox(height: AppSpacing.sm));
+      rows.add(IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var j = i; j < i + columns; j++) ...[
+              if (j > i) const SizedBox(width: AppSpacing.sm),
+              Expanded(child: j < children.length ? children[j] : const SizedBox.shrink()),
+            ],
+          ],
+        ),
+      ));
+    }
+    return Column(children: rows);
   }
 }

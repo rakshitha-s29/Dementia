@@ -14,6 +14,7 @@ import 'package:dementia_care/features/safe_zone/domain/geofence.dart';
 import 'package:dementia_care/features/safe_zone/presentation/patient_safe_zone_card.dart';
 import 'package:dementia_care/features/safe_zone/presentation/safe_zone_tab.dart';
 import 'package:dementia_care/shared/models/models.dart';
+import 'package:dementia_care/l10n/app_localizations.dart';
 
 final _now = DateTime(2026, 12, 16, 10, 0);
 const _home = (12.9716, 77.5946);
@@ -264,7 +265,11 @@ void main() {
           Provider<LocationSource>.value(value: loc),
           Provider<BackgroundCheckScheduler>.value(value: scheduler),
         ],
-        child: MaterialApp(theme: AppTheme.buildTheme(highContrast: false), home: Scaffold(body: child)),
+        child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: AppTheme.buildTheme(highContrast: false),
+            home: Scaffold(body: child)),
       ));
       await tester.pumpAndSettle();
       return (repo, loc, scheduler);
@@ -272,7 +277,8 @@ void main() {
 
     testWidgets('patient agrees, gets asked for location, and background checks start', (tester) async {
       final repo = _FakeRepo()..zone = _zone();
-      final loc = _FakeLocation(accessValue: LocationAccess.unknown, requestResult: LocationAccess.always, fix: _at(_north(20)));
+      final loc = _FakeLocation(
+          accessValue: LocationAccess.unknown, requestResult: LocationAccess.always, fix: _at(_north(20)));
       final (_, _, scheduler) = await pump(
         tester,
         ListView(children: [PatientSafeZoneCard(clock: () => _now)]),

@@ -11,8 +11,10 @@ import 'package:dementia_care/features/ai_personalization/data/recommendation_se
 import 'package:dementia_care/features/ai_personalization/domain/recommendation.dart';
 import 'package:dementia_care/features/cognitive_games/data/game_repository.dart';
 import 'package:dementia_care/features/cognitive_games/domain/game_catalog.dart';
+import 'package:dementia_care/features/cognitive_games/presentation/game_text.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/non_diagnostic_notice.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 /// Games hub: choose a game and level, see today's allowance and recent play.
 class CognitiveGamesScreen extends StatefulWidget {
@@ -42,7 +44,12 @@ class _CognitiveGamesScreenState extends State<CognitiveGamesScreen> {
     if (service == null || patient == null || _suggestionForSessions == sessions.length) return;
     _suggestionForSessions = sessions.length;
     // Patients can't read caregiver feedback, so it's omitted on this phone.
-    _suggestion = service.recommend(patient: patient, sessions: sessions, now: _now());
+    _suggestion = service.recommend(
+      patient: patient,
+      sessions: sessions,
+      now: _now(),
+      languageCode: context.read<SessionController>().languageCode,
+    );
   }
 
   @override
@@ -58,14 +65,10 @@ class _CognitiveGamesScreenState extends State<CognitiveGamesScreen> {
   }
 
   void _speakIntro(int remaining) {
-    final games = GameCatalog.games.map((g) => g.title).join(', ');
-    final allowance = remaining > 0
-        ? 'You can play $remaining more ${remaining == 1 ? 'game' : 'games'} today.'
-        : 'You have played all of today\'s games. Time to rest.';
-    context.speakAloud(
-      'Games. Choose Easy, Medium or Harder, then tap Play on a game. The games are $games. '
-      '$allowance These games are for fun, not a medical test.',
-    );
+    final l = context.l10n;
+    final games = GameCatalog.games.map((g) => l.gameTitle(g.id)).join(', ');
+    final allowance = remaining > 0 ? l.gamesCanPlayMore(remaining) : l.gamesAllPlayed;
+    context.speakAloud(l.gamesSpeech(games, allowance));
   }
 
   @override
@@ -87,10 +90,10 @@ class _CognitiveGamesScreenState extends State<CognitiveGamesScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Cognitive Games'),
+            title: Text(context.l10n.gamesTitle),
             actions: [
               IconButton(
-                tooltip: 'Read screen aloud',
+                tooltip: context.l10n.readScreenAloud,
                 icon: const Icon(Icons.volume_up_rounded, size: 28),
                 onPressed: () => _speakIntro(remaining),
               ),
@@ -100,8 +103,8 @@ class _CognitiveGamesScreenState extends State<CognitiveGamesScreen> {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                const NonDiagnosticNotice(
-                  message: 'These games are for enjoyment and gentle practice. They are not a medical test.',
+                NonDiagnosticNotice(
+                  message: context.l10n.gamesNotMedical,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _AllowanceCard(played: playedToday, limit: limit),
@@ -118,12 +121,12 @@ class _CognitiveGamesScreenState extends State<CognitiveGamesScreen> {
                 ],
                 const SizedBox(height: AppSpacing.md),
                 if (allowed.length > 1) ...[
-                  Text('Choose a Level', style: textTheme.titleLarge),
+                  Text(context.l10n.gamesChooseLevel, style: textTheme.titleLarge),
                   const SizedBox(height: AppSpacing.xs),
                   SegmentedButton<DifficultyLevel>(
                     showSelectedIcon: false,
                     segments: [
-                      for (final l in allowed) ButtonSegment(value: l, label: Text(l.label)),
+                      for (final lv in allowed) ButtonSegment(value: lv, label: Text(context.l10n.level(lv))),
                     ],
                     selected: {level},
                     onSelectionChanged: (s) => setState(() => _chosenLevel = s.first),
@@ -134,14 +137,14 @@ class _CognitiveGamesScreenState extends State<CognitiveGamesScreen> {
                   if (patient == null ||
                       patient.preferredActivities.isEmpty ||
                       patient.preferredActivities.contains(game.id))
-                  _GameCard(
-                    game: game,
-                    enabled: !limitReached,
-                    onPlay: () => context.push(AppRoutes.gamePlayPath(game.id, level)),
-                  ),
+                    _GameCard(
+                      game: game,
+                      enabled: !limitReached,
+                      onPlay: () => context.push(AppRoutes.gamePlayPath(game.id, level)),
+                    ),
                 if (sessions.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.md),
-                  Text('Recent Games', style: textTheme.titleLarge),
+                  Text(context.l10n.gamesRecent, style: textTheme.titleLarge),
                   const SizedBox(height: AppSpacing.xs),
                   for (final s in sessions.take(8)) _HistoryTile(session: s),
                 ],
@@ -174,7 +177,7 @@ class _AllowanceCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            done ? 'All done for today' : 'Games today: ${played.clamp(0, limit)} of $limit',
+            done ? context.l10n.gamesAllDoneToday : context.l10n.gamesTodayCount(played.clamp(0, limit), limit),
             style: textTheme.titleLarge,
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -189,7 +192,7 @@ class _AllowanceCard extends StatelessWidget {
           ),
           if (done) ...[
             const SizedBox(height: AppSpacing.xs),
-            Text('Lovely effort. Time to rest — you can play again tomorrow.', style: textTheme.bodyLarge),
+            Text(context.l10n.gamesRestTomorrow, style: textTheme.bodyLarge),
           ],
         ],
       ),
@@ -226,8 +229,8 @@ class _GameCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(game.title, style: textTheme.titleLarge),
-                      Text(game.shortDescription, style: textTheme.bodyLarge),
+                      Text(context.l10n.gameTitle(game.id), style: textTheme.titleLarge),
+                      Text(context.l10n.gameShort(game.id), style: textTheme.bodyLarge),
                     ],
                   ),
                 ),
@@ -236,7 +239,7 @@ class _GameCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             ElevatedButton.icon(
               icon: const Icon(Icons.play_arrow_rounded),
-              label: Text('Play ${game.title}'),
+              label: Text(context.l10n.gamesPlayGame(context.l10n.gameTitle(game.id))),
               onPressed: enabled ? onPlay : null,
             ),
           ],
@@ -255,18 +258,18 @@ class _HistoryTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final game = GameCatalog.byId(session.gameId);
     final textTheme = Theme.of(context).textTheme;
-    final when = DateFormat('d MMM, h:mm a').format(session.completedAt);
+    final when = DateFormat('d MMM, h:mm a', context.localeTag).format(session.completedAt);
     final status = session.tirednessReported
-        ? 'Stopped — felt tired'
+        ? context.l10n.gamesStoppedTired
         : session.stoppedEarly
-            ? 'Stopped early'
-            : '${(session.accuracy * session.attempts).round()} good choices in ${session.attempts} tries';
+            ? context.l10n.gamesStoppedEarly
+            : context.l10n.gamesGoodChoices((session.accuracy * session.attempts).round(), session.attempts);
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.xs),
       child: ListTile(
         leading: Icon(game?.icon ?? Icons.extension_rounded, size: 30, color: AppColors.primary),
-        title: Text(game?.title ?? session.gameId, style: textTheme.titleMedium),
-        subtitle: Text('${session.difficulty.label} · $when\n$status'),
+        title: Text(context.l10n.gameTitle(session.gameId), style: textTheme.titleMedium),
+        subtitle: Text('${context.l10n.level(session.difficulty)} · $when\n$status'),
         isThreeLine: true,
       ),
     );
@@ -310,12 +313,12 @@ class _SuggestionCard extends StatelessWidget {
                     const SizedBox(width: AppSpacing.xs),
                     Expanded(
                       child: Text(
-                        r.recommendBreak ? 'Time for a Rest' : 'Suggested for You',
+                        r.recommendBreak ? context.l10n.gamesTimeForRest : context.l10n.gamesSuggested,
                         style: textTheme.titleLarge,
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Read suggestion aloud',
+                      tooltip: context.l10n.gamesReadSuggestion,
                       icon: const Icon(Icons.volume_up_rounded),
                       onPressed: () => context.speakAloud(r.reason),
                     ),
@@ -327,7 +330,8 @@ class _SuggestionCard extends StatelessWidget {
                   const SizedBox(height: AppSpacing.sm),
                   ElevatedButton.icon(
                     icon: Icon(game.icon),
-                    label: Text('Play ${game.title} (${level.label})'),
+                    label: Text(
+                        context.l10n.gamesPlayGameLevel(context.l10n.gameTitle(game.id), context.l10n.level(level))),
                     onPressed: () => onPlay(r.gameId, level),
                   ),
                 ],

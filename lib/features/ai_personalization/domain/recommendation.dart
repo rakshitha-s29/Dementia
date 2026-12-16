@@ -24,8 +24,7 @@ class Recommendation {
   final bool recommendBreak;
   final RecommendationSource source;
 
-  AiRecommendation toRecord({required String id, required String patientId, required DateTime now}) =>
-      AiRecommendation(
+  AiRecommendation toRecord({required String id, required String patientId, required DateTime now}) => AiRecommendation(
         recommendationId: id,
         patientId: patientId,
         recommendedActivityId: gameId,
@@ -38,7 +37,52 @@ class Recommendation {
       );
 }
 
-String _title(String id) => GameCatalog.byId(id)?.title ?? id;
+/// Suggestion sentences for the built-in rules, in the patient's language.
+/// (Kept here rather than in the ARB files because the service runs without a
+/// widget context; Kannada needs a native-speaker review like the ARB text.)
+class ReasonTexts {
+  const ReasonTexts._(this.code);
+
+  factory ReasonTexts.forLanguage(String code) => ReasonTexts._(code == 'kn' ? 'kn' : 'en');
+
+  final String code;
+  bool get _kn => code == 'kn';
+
+  String title(String id) => _kn
+      ? switch (id) {
+          GameIds.matchingCards => 'ಜೋಡಿ ಕಾರ್ಡ್‌ಗಳು',
+          GameIds.findDifference => 'ವ್ಯತ್ಯಾಸ ಹುಡುಕಿ',
+          GameIds.sequenceGame => 'ಕ್ರಮ ಮತ್ತು ನೆನಪು',
+          _ => id,
+        }
+      : GameCatalog.byId(id)?.title ?? id;
+
+  String level(DifficultyLevel l) => _kn
+      ? switch (l) {
+          DifficultyLevel.beginner => 'ಸುಲಭ',
+          DifficultyLevel.intermediate => 'ಮಧ್ಯಮ',
+          DifficultyLevel.advanced => 'ಸ್ವಲ್ಪ ಕಷ್ಟ',
+        }
+      : l.label;
+
+  String dailyLimit() => _kn
+      ? 'ಇಂದಿನ ಎಲ್ಲಾ ಆಟಗಳನ್ನು ಆಡಿದ್ದೀರಿ. ಈಗ ವಿಶ್ರಾಂತಿ ಸಮಯ.'
+      : 'You have played all of today\'s games. Time to rest.';
+  String tired() => _kn
+      ? 'ನಿಮಗೆ ಸ್ವಲ್ಪ ಆಯಾಸವಾಗಿರುವಂತಿದೆ. ಸ್ವಲ್ಪ ವಿಶ್ರಾಂತಿ ಒಳ್ಳೆಯದು. ನಂತರ ಸುಲಭದ ಆಟ ಆಡಿ.'
+      : 'You seem a little tired. A short rest would be nice. Later, try an easy game.';
+  String firstTry(String id) =>
+      _kn ? '${title(id)} ಆಡೋಣ. ಇದು ಆನಂದಿಸಲು ಸರಳವಾದ ಆಟ.' : 'Let\'s try ${title(id)}. It is a gentle game to enjoy.';
+  String stepUp(String id, DifficultyLevel l) => _kn
+      ? '${title(id)} ನಲ್ಲಿ ನೀವು ತುಂಬಾ ಚೆನ್ನಾಗಿ ಆಡುತ್ತಿದ್ದೀರಿ. ${level(l)} ಪ್ರಯತ್ನಿಸೋಣ.'
+      : 'You have been doing very well at ${title(id)}. Let\'s try ${level(l)}.';
+  String stepDown(String id, DifficultyLevel l) => _kn
+      ? '${title(id)} ಅನ್ನು ${level(l)} ಮಟ್ಟದಲ್ಲಿ ಒಟ್ಟಿಗೆ ಆನಂದಿಸೋಣ.'
+      : 'Let\'s play ${title(id)} at ${level(l)} and enjoy it together.';
+  String same(String id) => _kn
+      ? '${title(id)} ನಲ್ಲಿ ನೀವು ಚೆನ್ನಾಗಿ ಆಡುತ್ತಿದ್ದೀರಿ. ಮತ್ತೆ ಆಡೋಣ.'
+      : 'You are doing nicely at ${title(id)}. Let\'s play it again.';
+}
 
 DifficultyLevel _clamp(DifficultyLevel level, ActivitySignals s) =>
     level.index > s.maxDifficulty.index ? s.maxDifficulty : level;
@@ -64,7 +108,8 @@ int stableHash(String text) {
 class LocalRecommender {
   const LocalRecommender();
 
-  Recommendation recommend(ActivitySignals s, {required int patientSeed}) {
+  Recommendation recommend(ActivitySignals s, {required int patientSeed, String languageCode = 'en'}) {
+    final t = ReasonTexts.forLanguage(languageCode);
     final games = s.allowedGameIds;
     // Rotate the starting order per patient so cold starts differ.
     final rotated = [
@@ -94,9 +139,7 @@ class LocalRecommender {
 
     final needsBreak = s.dailyLimitReached || s.tiredInLast2Hours || s.stoppedEarlyInLast3 >= 2;
     if (needsBreak) {
-      final reason = s.dailyLimitReached
-          ? 'You have played all of today\'s games. Time to rest.'
-          : 'You seem a little tired. A short rest would be nice. Later, try an easy game.';
+      final reason = s.dailyLimitReached ? t.dailyLimit() : t.tired();
       return Recommendation(
         gameId: best,
         difficulty: DifficultyLevel.beginner,
@@ -112,16 +155,18 @@ class LocalRecommender {
     String reason;
     final acc = g.recentAccuracy;
     if (acc == null) {
-      reason = 'Let\'s try ${_title(best)}. It is a gentle game to enjoy.';
-    } else if (acc >= 0.85 && g.recentStoppedEarly == 0 && _step(base, 1) != null &&
+      reason = t.firstTry(best);
+    } else if (acc >= 0.85 &&
+        g.recentStoppedEarly == 0 &&
+        _step(base, 1) != null &&
         _step(base, 1)!.index <= s.maxDifficulty.index) {
       level = _step(base, 1)!;
-      reason = 'You have been doing very well at ${_title(best)}. Let\'s try ${level.label}.';
+      reason = t.stepUp(best, level);
     } else if (acc < 0.5 && _step(base, -1) != null) {
       level = _step(base, -1)!;
-      reason = 'Let\'s play ${_title(best)} at ${level.label} and enjoy it together.';
+      reason = t.stepDown(best, level);
     } else {
-      reason = 'You are doing nicely at ${_title(best)}. Let\'s play it again.';
+      reason = t.same(best);
     }
 
     return Recommendation(
@@ -140,6 +185,8 @@ class LocalRecommender {
 const _forbidden = [
   'diagnos', 'dementia', 'alzheimer', 'decline', 'deteriorat', 'severity', 'severe', 'disease',
   'treat', 'therap', 'cure', 'medic', 'prescri', 'cognitive impairment', 'symptom', 'doctor',
+  // Kannada: disease, treatment, medicine, doctor, forgetfulness, dementia.
+  'ರೋಗ', 'ಚಿಕಿತ್ಸೆ', 'ಔಷಧ', 'ವೈದ್ಯ', 'ಮರೆವು', 'ಮರೆಗುಳಿ', 'ಡಿಮೆನ್ಶಿಯಾ',
 ];
 
 /// Checks a model reply against the app's allowlists and the clinician cap.

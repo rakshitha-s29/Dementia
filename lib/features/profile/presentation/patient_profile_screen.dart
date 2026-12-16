@@ -8,6 +8,7 @@ import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/safe_zone/presentation/patient_safe_zone_card.dart';
 import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 /// Patient profile with text size, high contrast, read-aloud, and language.
 class PatientProfileScreen extends StatelessWidget {
@@ -23,6 +24,7 @@ class PatientProfileScreen extends StatelessWidget {
     final session = context.read<SessionController>();
     final repository = context.read<PatientDataRepository?>();
     final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
     if (session.languageCode == code) return;
     session.setLanguageCode(code);
 
@@ -37,7 +39,7 @@ class PatientProfileScreen extends StatelessWidget {
     } catch (error) {
       debugPrint('Language preference sync failed: $error');
       messenger.showSnackBar(
-        const SnackBar(content: Text('Language changed on this phone. It will sync later.')),
+        SnackBar(content: Text(l.languageSyncLater)),
       );
     }
   }
@@ -49,7 +51,7 @@ class PatientProfileScreen extends StatelessWidget {
     }
     session.toggleTts();
     if (session.ttsEnabled) {
-      context.speakAloud('Read aloud is on.', announceWhenOff: false);
+      context.speakAloud(context.l10n.readAloudOn, announceWhenOff: false);
     }
   }
 
@@ -58,18 +60,17 @@ class PatientProfileScreen extends StatelessWidget {
     final session = context.watch<SessionController>();
     final textTheme = Theme.of(context).textTheme;
     final patient = session.activePatient;
-    final name = patient?.preferredName ?? session.currentUser?.displayName ?? 'Friend';
+    final name = patient?.preferredName ?? session.currentUser?.displayName ?? context.l10n.friend;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(context.l10n.profileTitle),
         actions: [
           IconButton(
-            tooltip: 'Read screen aloud',
+            tooltip: context.l10n.readScreenAloud,
             icon: const Icon(Icons.volume_up_rounded, size: 28),
             onPressed: () => context.speakAloud(
-              'Your profile, $name. Here you can make the text bigger, '
-              'use stronger colours, turn reading aloud on or off, and choose your language.',
+              context.l10n.profileSpeech(name),
             ),
           ),
         ],
@@ -97,7 +98,7 @@ class PatientProfileScreen extends StatelessWidget {
                           if (patient != null && patient.fullName != patient.preferredName)
                             Text(patient.fullName, style: textTheme.bodyLarge),
                           if (patient?.age != null)
-                            Text('Age ${patient!.age}', style: textTheme.bodyLarge),
+                            Text(context.l10n.ageValue(patient!.age!), style: textTheme.bodyLarge),
                         ],
                       ),
                     ),
@@ -106,13 +107,20 @@ class PatientProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            Text('Text Size', style: textTheme.titleLarge),
+            Text(context.l10n.textSize, style: textTheme.titleLarge),
             const SizedBox(height: AppSpacing.xs),
             SegmentedButton<double>(
               showSelectedIcon: false,
               segments: [
                 for (final (label, scale) in _textSizes)
-                  ButtonSegment(value: scale, label: Text(label)),
+                  ButtonSegment(
+                    value: scale,
+                    label: Text(switch (label) {
+                      'Normal' => context.l10n.textSizeNormal,
+                      'Large' => context.l10n.textSizeLarge,
+                      _ => context.l10n.textSizeLargest,
+                    }),
+                  ),
               ],
               selected: {
                 _textSizes
@@ -127,16 +135,16 @@ class PatientProfileScreen extends StatelessWidget {
                 children: [
                   SwitchListTile(
                     secondary: const Icon(Icons.contrast_rounded, size: 30),
-                    title: Text('Stronger Colours', style: textTheme.titleMedium),
-                    subtitle: const Text('High contrast for easier reading'),
+                    title: Text(context.l10n.strongerColours, style: textTheme.titleMedium),
+                    subtitle: Text(context.l10n.strongerColoursHint),
                     value: session.highContrast,
                     onChanged: (_) => session.toggleHighContrast(),
                   ),
                   const Divider(height: 1),
                   SwitchListTile(
                     secondary: const Icon(Icons.record_voice_over_rounded, size: 30),
-                    title: Text('Read Aloud', style: textTheme.titleMedium),
-                    subtitle: const Text('Speak cards, reminders and instructions'),
+                    title: Text(context.l10n.readAloud, style: textTheme.titleMedium),
+                    subtitle: Text(context.l10n.readAloudHint),
                     value: session.ttsEnabled,
                     onChanged: (_) => _toggleReadAloud(context),
                   ),
@@ -146,7 +154,7 @@ class PatientProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            Text('Language', style: textTheme.titleLarge),
+            Text(context.l10n.language, style: textTheme.titleLarge),
             const SizedBox(height: AppSpacing.xs),
             SegmentedButton<String>(
               showSelectedIcon: false,
@@ -160,7 +168,7 @@ class PatientProfileScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.lg),
             OutlinedButton.icon(
               icon: const Icon(Icons.lock_rounded),
-              label: const Text('Lock Screen'),
+              label: Text(context.l10n.lockScreenButton),
               onPressed: () => session.signOut(),
             ),
           ],

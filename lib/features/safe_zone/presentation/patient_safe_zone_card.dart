@@ -13,6 +13,7 @@ import 'package:dementia_care/features/safe_zone/data/safe_zone_monitor.dart';
 import 'package:dementia_care/features/safe_zone/data/safe_zone_repository.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/hub_ui.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 /// How often to check while the patient has the app open.
 const Duration foregroundCheckInterval = Duration(minutes: 5);
@@ -122,8 +123,8 @@ class _PatientSafeZoneCardState extends State<PatientSafeZoneCard> with WidgetsB
       if (access == LocationAccess.always) await scheduler.enable();
       if (!mounted) return;
       if (access == LocationAccess.denied) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Location is turned off for this app. A caregiver can help turn it on in Settings.'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.l10n.safeLocationOff),
         ));
       }
       await _checkNow();
@@ -155,27 +156,26 @@ class _PatientSafeZoneCardState extends State<PatientSafeZoneCard> with WidgetsB
           // 1. Ask for consent.
           if (status == null || !status.consentGiven) {
             if (_dismissed) return const SizedBox.shrink();
-            const message = 'Your family would like to know where you are when you go out, '
-                'so they can help if you need them.';
+            final message = context.l10n.safeConsentMessage;
             return _Panel(
               color: AppColors.secondarySoft,
               icon: Icons.location_on_rounded,
-              title: 'Staying Safe',
+              title: context.l10n.safeStayingSafe,
               children: [
-                Text('$message Is that all right?', style: textTheme.bodyLarge),
+                Text(context.l10n.safeConsentQuestion(message), style: textTheme.bodyLarge),
                 const SizedBox(height: AppSpacing.sm),
                 ElevatedButton.icon(
                   icon: const Icon(Icons.check_rounded),
-                  label: const Text('Yes, Share My Location'),
+                  label: Text(context.l10n.safeYesShare),
                   onPressed: _working ? null : () => _agree(status),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Row(
                   children: [
-                    TextButton(onPressed: () => setState(() => _dismissed = true), child: const Text('Not Now')),
+                    TextButton(onPressed: () => setState(() => _dismissed = true), child: Text(context.l10n.notNow)),
                     const Spacer(),
                     IconButton(
-                      tooltip: 'Read aloud',
+                      tooltip: context.l10n.readAloudTooltip,
                       icon: const Icon(Icons.volume_up_rounded),
                       onPressed: () => context.speakAloud(message),
                     ),
@@ -193,17 +193,16 @@ class _PatientSafeZoneCardState extends State<PatientSafeZoneCard> with WidgetsB
             return _Panel(
               color: AppColors.warmAmberSoft,
               icon: Icons.location_searching_rounded,
-              title: 'One More Step',
+              title: context.l10n.safeOneMoreStep,
               children: [
                 Text(
-                  'To keep you safe even when this app is closed, choose "Allow all the time" '
-                  'for Location in the next screen.',
+                  context.l10n.safeAllowAllTheTime,
                   style: textTheme.bodyLarge,
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.settings_rounded),
-                  label: const Text('Open Settings'),
+                  label: Text(context.l10n.openSettings),
                   onPressed: () => context.read<LocationSource>().openSettings(),
                 ),
               ],
@@ -219,7 +218,7 @@ class _PatientSafeZoneCardState extends State<PatientSafeZoneCard> with WidgetsB
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    'Sharing your location with your family. You can stop this in Profile.',
+                    context.l10n.safeSharingActive,
                     style: textTheme.bodyMedium,
                   ),
                 ),
@@ -285,8 +284,8 @@ class ShareLocationSwitch extends StatelessWidget {
         if (status == null || !status.consentGiven) return const SizedBox.shrink();
         return SwitchListTile(
           secondary: const Icon(Icons.location_on_rounded, size: 30),
-          title: Text('Share My Location', style: Theme.of(context).textTheme.titleMedium),
-          subtitle: const Text('Lets your family know if you leave your safe area'),
+          title: Text(context.l10n.safeShareSwitch, style: Theme.of(context).textTheme.titleMedium),
+          subtitle: Text(context.l10n.safeShareSwitchHint),
           value: status.sharingEnabled,
           onChanged: (on) async {
             final scheduler = context.read<BackgroundCheckScheduler>();

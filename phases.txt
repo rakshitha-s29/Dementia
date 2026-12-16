@@ -356,8 +356,38 @@ Tasks:
   * Document Android Doze/background execution limits and clearly state no
     guaranteed real-time tracking or emergency-service reliability.
 
-[PHASE 9] REPORTING, ANALYTICS, OFFLINE SYNC & MULTILINGUAL (Members 1 & 3)
-Target Packages: drift, sqlite3_flutter_libs, connectivity_plus, fl_chart
+[PHASE 9] REPORTING, ANALYTICS, OFFLINE SYNC & MULTILINGUAL (Members 1 & 3) — CODE COMPLETE on `feat/games-ai-reports` (fast-forwarded to Phase 8)
+Status notes:
+- Reports (`lib/features/reports/`): caregiver Overview -> "Last 7 Days" -> Full Reports
+  (`/caregiver/patients/:id/activity-reports`). Day / Week / Month comparisons are like-for-like:
+  yesterday vs the day before; this week so far vs the same weekdays last week; this month so far vs
+  the same dates last month (clamped to short months). Tiles: games completed, stopped early,
+  average accuracy (stopped games excluded), attempts, average time, active days, schedule done /
+  missed, feedback moods. Game-wise table. Charts (fl_chart): games per day (14 days), schedule done
+  vs missed per day (stacked, icon + label legend), weekly accuracy per game (8 weeks, one 0–100%
+  axis). Every chart has tap tooltips and a "View as table". Labelled as engagement tracking, NOT a
+  medical or cognitive assessment.
+- Offline design: Firestore's own offline cache already holds profile, memories, people, games,
+  schedules and queues document writes (game sessions, journal text) with idempotency keys — so no
+  second database copy of them. Drift (`lib/core/sync/`) holds a small `sync_outbox` only for
+  journal photo / voice uploads that could not reach Storage; on reconnect the SyncService uploads
+  them, patches the journal entry and drops items whose file or entry is gone. A banner on every
+  screen shows Offline (with files waiting) / Syncing / All changes saved. Web keeps the outbox in
+  memory. `sqlite3_flutter_libs` NOT used (end of life; sqlite3 3.x bundles SQLite).
+- Multilingual: ARB files (`lib/l10n/app_en.arb`, `app_kn.arb`, 329 keys) generated with
+  `flutter gen-l10n`. Every patient-facing screen, the games, the sync banner and the spoken
+  read-aloud text follow the patient's language (Profile -> Language). Built-in game suggestions are
+  worded in Kannada too and Gemini is asked to reply in the patient's language; Kannada medical
+  words are blocked like the English ones. Dashboard tiles now grow with their text (Kannada /
+  large system font no longer cut off).
+- STILL ENGLISH: sign-in and role screens, caregiver hub, healthcare portal, reports, and
+  notifications sent to caregivers. Adding a language = new `app_xx.arb` + `flutter gen-l10n`.
+- REVIEW NEEDED: Kannada text was machine-drafted — a native speaker must check it, especially
+  health / safety wording, before real patients use it.
+- Tests: `test/phase9_test.dart` (9 cases: report maths, reports screen, Drift outbox, sync replay,
+  sync banner, Kannada completeness, Kannada dashboard, Kannada suggestions). `flutter analyze`
+  clean, 99/99 tests passing.
+Target Packages: drift, connectivity_plus, fl_chart
 Tasks:
 - **Offline-First Sync (`Drift`)**:
   * Cache patient profile, downloaded memories/people, games, and schedules offline.

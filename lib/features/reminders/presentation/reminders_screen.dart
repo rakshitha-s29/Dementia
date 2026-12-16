@@ -13,6 +13,7 @@ import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
 import 'package:dementia_care/shared/widgets/caregiver_help_action.dart';
 import 'package:dementia_care/shared/widgets/patient_empty_state.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 /// Gentle visual + spoken reminders with Got It / Later / Ask for Help actions.
 ///
@@ -57,9 +58,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
     if (repository != _repository || patientId != _patientId) {
       _repository = repository;
       _patientId = patientId;
-      _stream = (repository != null && patientId != null)
-          ? repository.watchReminders(patientId)
-          : null;
+      _stream = (repository != null && patientId != null) ? repository.watchReminders(patientId) : null;
     }
   }
 
@@ -69,19 +68,17 @@ class _RemindersScreenState extends State<RemindersScreen> {
     super.dispose();
   }
 
-  String _dueKey(ReminderItem r) =>
-      '${r.reminderId}@${PatientTaskStatus.reminderDueAt(r).millisecondsSinceEpoch}';
+  String _dueKey(ReminderItem r) => '${r.reminderId}@${PatientTaskStatus.reminderDueAt(r).millisecondsSinceEpoch}';
 
   /// Speaks each newly-due reminder once (a snoozed reminder speaks again).
   void _announceDue() {
     final now = _now();
-    final due = _latest
-        .where((r) => PatientTaskStatus.isReminderDue(r, now) && !_announced.contains(_dueKey(r)))
-        .toList();
+    final due =
+        _latest.where((r) => PatientTaskStatus.isReminderDue(r, now) && !_announced.contains(_dueKey(r))).toList();
     if (due.isEmpty) return;
     _announced.addAll(due.map(_dueKey));
     final text = due.map((r) => r.spokenMessage?.isNotEmpty == true ? r.spokenMessage! : r.title).join('. ');
-    context.speakAloud('Reminder. $text', announceWhenOff: false);
+    context.speakAloud(context.l10n.reminderSpeech(text), announceWhenOff: false);
   }
 
   Future<void> _update(
@@ -105,7 +102,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
       debugPrint('Reminder update failed: $error');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save that just now. Please try again.')),
+        SnackBar(content: Text(context.l10n.couldNotSave)),
       );
     } finally {
       if (mounted) setState(() => _busyIds.remove(reminder.reminderId));
@@ -115,14 +112,14 @@ class _RemindersScreenState extends State<RemindersScreen> {
   void _acknowledge(ReminderItem r) => _update(
         r,
         status: 'acknowledged',
-        spokenConfirmation: 'Thank you.',
+        spokenConfirmation: context.l10n.thankYou,
       );
 
   void _snooze(ReminderItem r) => _update(
         r,
         status: 'postponed',
         postponedUntil: _now().add(PatientTaskStatus.reminderSnooze),
-        spokenConfirmation: 'Okay. I will remind you again in 15 minutes.',
+        spokenConfirmation: context.l10n.reminderSnoozeSpeech,
       );
 
   void _askForHelp(ReminderItem r) => sendCaregiverHelpAlert(
@@ -132,9 +129,9 @@ class _RemindersScreenState extends State<RemindersScreen> {
       );
 
   void _speak(ReminderItem r) {
-    final when = DateFormat.jm().format(PatientTaskStatus.reminderDueAt(r));
+    final when = DateFormat.jm(context.localeTag).format(PatientTaskStatus.reminderDueAt(r));
     final message = r.spokenMessage?.isNotEmpty == true ? r.spokenMessage! : r.title;
-    context.speakAloud('$message. At $when.');
+    context.speakAloud(context.l10n.reminderAtSpeech(message, when));
   }
 
   @override
@@ -143,13 +140,13 @@ class _RemindersScreenState extends State<RemindersScreen> {
     final textTheme = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Reminders')),
+      appBar: AppBar(title: Text(context.l10n.remindersTitle)),
       body: SafeArea(
         child: _stream == null
-            ? const PatientEmptyState(
+            ? PatientEmptyState(
                 icon: Icons.notifications_active_rounded,
-                title: 'No Reminders Yet',
-                message: 'Your caregiver can set gentle reminders for you here.',
+                title: context.l10n.remindersNoneTitle,
+                message: context.l10n.remindersNoneMessage,
               )
             : StreamBuilder<List<ReminderItem>>(
                 stream: _stream,
@@ -158,10 +155,10 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (snapshot.hasError) {
-                    return const PatientEmptyState(
+                    return PatientEmptyState(
                       icon: Icons.cloud_off_rounded,
-                      title: 'Could Not Load Reminders',
-                      message: 'Please check the internet connection and try again.',
+                      title: context.l10n.remindersLoadErrorTitle,
+                      message: context.l10n.checkConnection,
                     );
                   }
 
@@ -177,15 +174,14 @@ class _RemindersScreenState extends State<RemindersScreen> {
                   final dueNow = open.where((r) => PatientTaskStatus.isReminderDue(r, now)).toList();
                   final later = open.where((r) => !PatientTaskStatus.isReminderDue(r, now)).toList();
                   final doneToday = all
-                      .where((r) =>
-                          r.status == 'acknowledged' && PatientTaskStatus.isSameDay(r.updatedAt, now))
+                      .where((r) => r.status == 'acknowledged' && PatientTaskStatus.isSameDay(r.updatedAt, now))
                       .toList();
 
                   if (open.isEmpty && doneToday.isEmpty) {
-                    return const PatientEmptyState(
+                    return PatientEmptyState(
                       icon: Icons.notifications_none_rounded,
-                      title: 'You Are All Set',
-                      message: 'There are no reminders right now.',
+                      title: context.l10n.remindersAllSetTitle,
+                      message: context.l10n.remindersAllSetMessage,
                     );
                   }
 
@@ -193,7 +189,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                     padding: const EdgeInsets.all(AppSpacing.md),
                     children: [
                       if (dueNow.isNotEmpty) ...[
-                        Text('Now', style: textTheme.titleLarge),
+                        Text(context.l10n.remindersNow, style: textTheme.titleLarge),
                         const SizedBox(height: AppSpacing.sm),
                         for (final r in dueNow)
                           _ReminderCard(
@@ -208,7 +204,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       ],
                       if (later.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.sm),
-                        Text('Coming Up', style: textTheme.titleLarge),
+                        Text(context.l10n.remindersComingUp, style: textTheme.titleLarge),
                         const SizedBox(height: AppSpacing.sm),
                         for (final r in later)
                           _ReminderCard(
@@ -223,7 +219,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                       ],
                       if (doneToday.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.sm),
-                        Text('Done Today', style: textTheme.titleLarge),
+                        Text(context.l10n.remindersDoneToday, style: textTheme.titleLarge),
                         for (final r in doneToday)
                           ListTile(
                             leading: const Icon(Icons.check_circle_rounded, color: AppColors.calmSuccess, size: 30),
@@ -280,14 +276,14 @@ class _ReminderCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Text(
-                  DateFormat.jm().format(dueAt),
+                  DateFormat.jm(context.localeTag).format(dueAt),
                   style: textTheme.titleLarge?.copyWith(
                     color: isDue ? AppColors.warmAmber : AppColors.primary,
                   ),
                 ),
                 const Spacer(),
                 IconButton(
-                  tooltip: 'Listen to reminder',
+                  tooltip: context.l10n.remindersListen,
                   icon: const Icon(Icons.volume_up_rounded, size: 28),
                   onPressed: onSpeak,
                 ),
@@ -295,19 +291,18 @@ class _ReminderCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(reminder.title, style: textTheme.headlineSmall),
-            if (reminder.spokenMessage?.isNotEmpty == true &&
-                reminder.spokenMessage != reminder.title) ...[
+            if (reminder.spokenMessage?.isNotEmpty == true && reminder.spokenMessage != reminder.title) ...[
               const SizedBox(height: 4),
               Text(reminder.spokenMessage!, style: textTheme.bodyLarge),
             ],
             if (reminder.status == 'postponed') ...[
               const SizedBox(height: 4),
-              Text('Moved to later', style: textTheme.bodyMedium?.copyWith(color: AppColors.secondary)),
+              Text(context.l10n.remindersMovedLater, style: textTheme.bodyMedium?.copyWith(color: AppColors.secondary)),
             ],
             const SizedBox(height: AppSpacing.sm),
             ElevatedButton.icon(
               icon: const Icon(Icons.check_rounded),
-              label: const Text('Got It'),
+              label: Text(context.l10n.remindersGotIt),
               onPressed: busy ? null : onAcknowledge,
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -316,7 +311,7 @@ class _ReminderCard extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.snooze_rounded),
-                    label: const Text('In 15 Min'),
+                    label: Text(context.l10n.reminders15Min),
                     onPressed: busy ? null : onSnooze,
                   ),
                 ),
@@ -324,7 +319,7 @@ class _ReminderCard extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton.icon(
                     icon: const Icon(Icons.support_agent_rounded),
-                    label: const Text('Ask for Help'),
+                    label: Text(context.l10n.askForHelp),
                     onPressed: busy ? null : onHelp,
                   ),
                 ),

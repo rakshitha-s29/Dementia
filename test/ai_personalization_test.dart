@@ -16,6 +16,7 @@ import 'package:dementia_care/features/cognitive_games/data/game_repository.dart
 import 'package:dementia_care/features/cognitive_games/domain/game_catalog.dart';
 import 'package:dementia_care/features/cognitive_games/presentation/cognitive_games_screen.dart';
 import 'package:dementia_care/shared/models/models.dart';
+import 'package:dementia_care/l10n/app_localizations.dart';
 
 final _now = DateTime(2026, 12, 15, 10, 0);
 
@@ -141,8 +142,20 @@ void main() {
       ]).toJson());
 
       for (final secret in [
-        'Ramesh', 'Kumar', 'Asha', '9876543210', 'pat_ramesh_42', 'uid_', 'Alzheimer', 'Donepezil',
-        'moderate', 'severity', 'diagnos', 'smiled', 'age', '78',
+        'Ramesh',
+        'Kumar',
+        'Asha',
+        '9876543210',
+        'pat_ramesh_42',
+        'uid_',
+        'Alzheimer',
+        'Donepezil',
+        'moderate',
+        'severity',
+        'diagnos',
+        'smiled',
+        '"age"',
+        '78',
       ]) {
         expect(json.toLowerCase().contains(secret.toLowerCase()), isFalse, reason: 'leaked "$secret": $json');
       }
@@ -168,8 +181,8 @@ void main() {
       expect(open.difficulty, DifficultyLevel.intermediate);
       expect(open.reason, contains('doing very well'));
 
-      final capped =
-          local.recommend(_signals(_patient(assigned: [GameIds.matchingCards], cap: 'beginner'), sessions), patientSeed: 0);
+      final capped = local.recommend(_signals(_patient(assigned: [GameIds.matchingCards], cap: 'beginner'), sessions),
+          patientSeed: 0);
       expect(capped.difficulty, DifficultyLevel.beginner);
     });
 
@@ -185,7 +198,8 @@ void main() {
 
     test('recommends a break after tiredness or at the daily limit', () {
       final tired = local.recommend(
-        _signals(_patient(), [_s(GameIds.matchingCards, 0.8, ago: const Duration(minutes: 30), tired: true, stopped: true)]),
+        _signals(
+            _patient(), [_s(GameIds.matchingCards, 0.8, ago: const Duration(minutes: 30), tired: true, stopped: true)]),
         patientSeed: 0,
       );
       expect(tired.recommendBreak, isTrue);
@@ -217,12 +231,16 @@ void main() {
     test('patients with the same severity get different suggestions', () {
       // Same clinician-entered category ("moderate"), different histories.
       final a = local.recommend(
-        _signals(_patient(id: 'pat_a'), [for (var i = 1; i <= 3; i++) _s(GameIds.matchingCards, 0.95, ago: Duration(hours: 30 + i))],
+        _signals(
+            _patient(id: 'pat_a'),
+            [for (var i = 1; i <= 3; i++) _s(GameIds.matchingCards, 0.95, ago: Duration(hours: 30 + i))],
             [_fb(GameIds.matchingCards, 'enjoyed')]),
         patientSeed: stableHash('pat_a'),
       );
       final b = local.recommend(
-        _signals(_patient(id: 'pat_b'), [for (var i = 1; i <= 3; i++) _s(GameIds.findDifference, 0.4, ago: Duration(hours: 30 + i))],
+        _signals(
+            _patient(id: 'pat_b'),
+            [for (var i = 1; i <= 3; i++) _s(GameIds.findDifference, 0.4, ago: Duration(hours: 30 + i))],
             [_fb(GameIds.sequenceGame, 'enjoyed')]),
         patientSeed: stableHash('pat_b'),
       );
@@ -239,7 +257,8 @@ void main() {
   });
 
   group('model reply validation', () {
-    final s = _signals(_patient(cap: 'intermediate', assigned: [GameIds.matchingCards, GameIds.sequenceGame]), const []);
+    final s =
+        _signals(_patient(cap: 'intermediate', assigned: [GameIds.matchingCards, GameIds.sequenceGame]), const []);
 
     test('accepts a well-formed reply, even inside a code fence', () {
       final r = validateModelReply('```json\n${_reply(alt: GameIds.sequenceGame)}\n```', s)!;
@@ -295,8 +314,7 @@ void main() {
         _FakeModel((_) => Completer<String>().future),
       ]) {
         final store = _MemoryStore();
-        final service =
-            RecommendationService(store: store, model: model, timeout: const Duration(milliseconds: 20));
+        final service = RecommendationService(store: store, model: model, timeout: const Duration(milliseconds: 20));
         final r = await service.recommend(patient: _patient(), sessions: const [], now: _now);
         expect(r.source, RecommendationSource.localFallback);
         expect(store.saved.single.source, 'local_fallback');
@@ -337,11 +355,13 @@ void main() {
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
 
-    final session = SessionController(authService: _PatientAuth(), pairingStore: PatientPairingStore(store: _MemStore()));
+    final session =
+        SessionController(authService: _PatientAuth(), pairingStore: PatientPairingStore(store: _MemStore()));
     await session.signInWithEmail(email: 'p@test', password: 'x', role: UserRole.patient);
     final service = RecommendationService(
       store: _MemoryStore(),
-      model: _FakeModel((_) => _reply(game: GameIds.sequenceGame, level: 'beginner', reason: 'Let us put a morning in order.')),
+      model: _FakeModel(
+          (_) => _reply(game: GameIds.sequenceGame, level: 'beginner', reason: 'Let us put a morning in order.')),
     );
 
     await tester.pumpWidget(MultiProvider(
@@ -351,7 +371,11 @@ void main() {
         Provider<GameRepository?>.value(value: _Games()),
         Provider<RecommendationService?>.value(value: service),
       ],
-      child: MaterialApp(theme: AppTheme.buildTheme(highContrast: false), home: CognitiveGamesScreen(clock: () => _now)),
+      child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: AppTheme.buildTheme(highContrast: false),
+          home: CognitiveGamesScreen(clock: () => _now)),
     ));
     await tester.pumpAndSettle();
 

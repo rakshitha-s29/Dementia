@@ -5,8 +5,10 @@ import 'package:dementia_care/core/services/patient_speech.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/cognitive_games/presentation/game_shell.dart';
+import 'package:dementia_care/features/cognitive_games/presentation/game_text.dart';
 import 'package:dementia_care/features/cognitive_games/sequence_game/sequence_engine.dart';
 import 'package:dementia_care/shared/models/models.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 class SequenceGame extends StatefulWidget {
   const SequenceGame({
@@ -31,9 +33,10 @@ class _SequenceGameState extends State<SequenceGame> {
 
   void _speakSteps() {
     final steps = [
-      for (var i = 0; i < _engine.steps.length; i++) 'Step ${i + 1}, ${_engine.steps[i].label}.',
+      for (var i = 0; i < _engine.steps.length; i++)
+        context.l10n.sequenceStepSpeech(i + 1, context.l10n.routine(_engine.steps[i].label)),
     ].join(' ');
-    context.speakAloud('${_engine.title}. $steps');
+    context.speakAloud('${context.l10n.routine(_engine.title)}. $steps');
   }
 
   void _onPick(SequenceStep step) {
@@ -42,11 +45,11 @@ class _SequenceGameState extends State<SequenceGame> {
         return;
       case StepPick.correct:
         widget.controller.recordCorrect();
-        setState(() => _message = _engine.isComplete ? 'All in order!' : 'Yes! What comes next?');
+        setState(() => _message = _engine.isComplete ? context.l10n.sequenceAllInOrder : context.l10n.sequenceWhatNext);
         if (_engine.isComplete) widget.controller.complete();
       case StepPick.wrong:
         widget.controller.recordIncorrect();
-        setState(() => _message = 'Not quite. Which step comes next?');
+        setState(() => _message = context.l10n.sequenceNotQuite);
     }
   }
 
@@ -60,29 +63,28 @@ class _SequenceGameState extends State<SequenceGame> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        Text(_engine.title, style: textTheme.headlineSmall, textAlign: TextAlign.center),
+        Text(context.l10n.routine(_engine.title), style: textTheme.headlineSmall, textAlign: TextAlign.center),
         const SizedBox(height: 4),
         Text(
-          'Look at these steps. Take as long as you like.',
+          context.l10n.sequenceLookAtSteps,
           style: textTheme.bodyLarge,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.md),
-        for (var i = 0; i < _engine.steps.length; i++)
-          _StepTile(step: _engine.steps[i], number: i + 1),
+        for (var i = 0; i < _engine.steps.length; i++) _StepTile(step: _engine.steps[i], number: i + 1),
         const SizedBox(height: AppSpacing.sm),
         OutlinedButton.icon(
           icon: const Icon(Icons.volume_up_rounded),
-          label: const Text('Listen to the Steps'),
+          label: Text(context.l10n.sequenceListen),
           onPressed: _speakSteps,
         ),
         const SizedBox(height: AppSpacing.sm),
         ElevatedButton.icon(
           icon: const Icon(Icons.check_rounded),
-          label: const Text('I\'m Ready'),
+          label: Text(context.l10n.sequenceReady),
           onPressed: () => setState(() {
             _remembering = false;
-            _message = 'Tap the first step.';
+            _message = context.l10n.sequenceTapFirst;
           }),
         ),
       ],
@@ -94,11 +96,11 @@ class _SequenceGameState extends State<SequenceGame> {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
-        Text(_engine.title, style: textTheme.titleLarge, textAlign: TextAlign.center),
+        Text(context.l10n.routine(_engine.title), style: textTheme.titleLarge, textAlign: TextAlign.center),
         const SizedBox(height: 4),
         Text(_message, style: textTheme.bodyLarge, textAlign: TextAlign.center),
         const SizedBox(height: AppSpacing.sm),
-        Text('Your order', style: textTheme.titleMedium),
+        Text(context.l10n.sequenceYourOrder, style: textTheme.titleMedium),
         const SizedBox(height: 4),
         for (var i = 0; i < _engine.length; i++)
           i < _engine.placed.length
@@ -106,7 +108,7 @@ class _SequenceGameState extends State<SequenceGame> {
               : _EmptySlot(number: i + 1),
         if (!_engine.isComplete) ...[
           const SizedBox(height: AppSpacing.md),
-          Text('Choose from these', style: textTheme.titleMedium),
+          Text(context.l10n.sequenceChoose, style: textTheme.titleMedium),
           const SizedBox(height: 4),
           for (final step in _engine.shuffled)
             if (!_engine.isPlaced(step))
@@ -117,7 +119,7 @@ class _SequenceGameState extends State<SequenceGame> {
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(alignment: Alignment.centerLeft),
                     icon: Icon(step.icon, size: 30),
-                    label: Text(step.label),
+                    label: Text(context.l10n.routine(step.label)),
                     onPressed: () => _onPick(step),
                   ),
                 ),
@@ -126,7 +128,7 @@ class _SequenceGameState extends State<SequenceGame> {
             const SizedBox(height: AppSpacing.xs),
             TextButton.icon(
               icon: const Icon(Icons.visibility_rounded),
-              label: const Text('Show Me the Steps Again'),
+              label: Text(context.l10n.sequenceShowAgain),
               onPressed: () => setState(() => _remembering = true),
             ),
           ],
@@ -155,7 +157,7 @@ class _StepTile extends StatelessWidget {
           foregroundColor: AppColors.onPrimary,
           child: Text('$number'),
         ),
-        title: Text(step.label, style: Theme.of(context).textTheme.titleMedium),
+        title: Text(context.l10n.routine(step.label), style: Theme.of(context).textTheme.titleMedium),
         trailing: Icon(step.icon, size: 32, color: AppColors.primary),
       ),
     );
@@ -178,7 +180,8 @@ class _EmptySlot extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.border, width: 1.4),
       ),
-      child: Text('Step $number', style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)),
+      child: Text(context.l10n.sequenceStepSlot(number),
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary)),
     );
   }
 }

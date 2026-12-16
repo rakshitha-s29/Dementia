@@ -1,0 +1,691 @@
+{
+  "@@locale": "en",
+  "ageValue": "Age {age}",
+  "@ageValue": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "askForHelp": "Ask for Help",
+  "cancel": "Cancel",
+  "categoryAll": "All",
+  "categoryCarer": "Carer",
+  "categoryDoctor": "Doctor",
+  "categoryFamily": "Family",
+  "categoryFriend": "Friend",
+  "categoryNeighbour": "Neighbour",
+  "categoryOther": "Other",
+  "change": "Change",
+  "checkConnection": "Please check the internet connection and try again.",
+  "close": "Close",
+  "couldNotSave": "Could not save that just now. Please try again.",
+  "differenceAllFound": "You found them all!",
+  "differenceCount": "{found} of {total} differences found",
+  "@differenceCount": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "differenceFoundSuffix": "{item}, found",
+  "@differenceFoundSuffix": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "differenceMoreToFind": "{count, plural, =1{Well spotted! 1 more to find.} other{Well spotted! {count} more to find.}}",
+  "@differenceMoreToFind": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "differencePicture1": "Picture 1",
+  "differencePicture2": "Picture 2 — what changed?",
+  "differenceSame": "That one is the same in both pictures. Keep looking.",
+  "differenceStart": "Tap the things that are different in the second picture.",
+  "friend": "Friend",
+  "gameAllForToday": "That is all the games for today. Well done!",
+  "gameBackToGames": "Back to Games",
+  "gameBreakBody": "That is perfectly fine. What would you like to do?",
+  "gameBreakTitle": "Taking a Break",
+  "gameDifferenceInstructions": "Look at the two pictures. Some things in the second picture are different. Tap the things that changed. Take your time. There is no rush.",
+  "gameDifferenceShort": "Spot what changed between two pictures.",
+  "gameDifferenceTitle": "Find the Difference",
+  "gameFeelTired": "I Feel Tired",
+  "gameFinishedSpeech": "Well done. You finished {game}.",
+  "@gameFinishedSpeech": {
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "gameHowToPlay": "How to Play",
+  "gameKeepPlaying": "Keep Playing",
+  "gameMatchingInstructions": "Tap a card to turn it over. Then tap another card. If the two pictures are the same, they stay open. Take your time. There is no rush.",
+  "gameMatchingShort": "Turn over cards to find matching pairs.",
+  "gameMatchingTitle": "Matching Cards",
+  "gameNotFoundMessage": "Please go back and choose a game from the list.",
+  "gameNotFoundTitle": "Game Not Found",
+  "gameNotMedical": "Games are for enjoyment and gentle practice. They are not a medical test.",
+  "gameNotSaved": "This game could not be saved right now.",
+  "gamePlayAgain": "Play Again",
+  "gamePlayedAllToday": "You have played all of today’s games. You can play again tomorrow.",
+  "gamePlayedLessThanMinute": "You played for less than a minute.",
+  "gamePlayedMinutes": "{minutes, plural, =1{You played for about 1 minute.} other{You played for about {minutes} minutes.}}",
+  "@gamePlayedMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "gameRestWell": "Rest well. You can play again another time.",
+  "gameSequenceInstructions": "First, look at the steps in order. When you are ready, tap the steps one by one in the same order. Take your time. There is no rush.",
+  "gameSequenceShort": "Put everyday steps in the right order.",
+  "gameSequenceTitle": "Sequence & Remember",
+  "gameStopForNow": "Stop for Now",
+  "gameTakeBreak": "Take a Break",
+  "gameTimeToRest": "Time to Rest",
+  "gameWellDone": "Well Done!",
+  "gameYouFinished": "You finished {game}.",
+  "@gameYouFinished": {
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesAllDoneToday": "All done for today",
+  "gamesAllPlayed": "You have played all of today's games. Time to rest.",
+  "gamesCanPlayMore": "{count, plural, =1{You can play 1 more game today.} other{You can play {count} more games today.}}",
+  "@gamesCanPlayMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesChooseLevel": "Choose a Level",
+  "gamesGoodChoices": "{correct} good choices in {attempts} tries",
+  "@gamesGoodChoices": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "attempts": {
+        "type": "int"
+      }
+    }
+  },
+  "gamesNotMedical": "These games are for enjoyment and gentle practice. They are not a medical test.",
+  "gamesPlayGame": "Play {game}",
+  "@gamesPlayGame": {
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesPlayGameLevel": "Play {game} ({level})",
+  "@gamesPlayGameLevel": {
+    "placeholders": {
+      "game": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesReadSuggestion": "Read suggestion aloud",
+  "gamesRecent": "Recent Games",
+  "gamesRestTomorrow": "Lovely effort. Time to rest — you can play again tomorrow.",
+  "gamesShort": "Games",
+  "gamesSpeech": "Games. Choose Easy, Medium or Harder, then tap Play on a game. The games are {games}. {allowance} These games are for fun, not a medical test.",
+  "@gamesSpeech": {
+    "placeholders": {
+      "games": {
+        "type": "String"
+      },
+      "allowance": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesStoppedEarly": "Stopped early",
+  "gamesStoppedTired": "Stopped — felt tired",
+  "gamesSubtitle": "Gentle daily puzzles",
+  "gamesSuggested": "Suggested for You",
+  "gamesTimeForRest": "Time for a Rest",
+  "gamesTitle": "Cognitive Games",
+  "gamesTodayCount": "Games today: {played} of {limit}",
+  "@gamesTodayCount": {
+    "placeholders": {
+      "played": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "greeting": "Good Day",
+  "greetingNamed": "Good Day, {name}",
+  "@greetingNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "helpCallEmergencyBody": "This will call {number} for an ambulance, police, or fire help.",
+  "@helpCallEmergencyBody": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "helpCallEmergencyTitle": "Call Emergency Services?",
+  "helpCallName": "Call {name}",
+  "@helpCallName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "helpDialFailed": "Could not open the phone. Please dial {number}.",
+  "@helpDialFailed": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "helpEmergencyServices": "Emergency Services ({number})",
+  "@helpEmergencyServices": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "helpGoBack": "No, Go Back",
+  "helpMyContact": "My Contact",
+  "helpNoNumber": "No emergency phone number has been saved yet. Ask your caregiver to add one.",
+  "helpQueued": "Your message will reach your caregiver once the phone is online. If it is urgent, please use the Call button.",
+  "helpSendFailed": "Could not send the message right now. Please use the Call button.",
+  "helpSent": "Your caregiver has been told. Help is on the way.",
+  "helpSpeechNoContact": "You are safe. Tap Tell My Caregiver to send a message for help.",
+  "helpSpeechWithContact": "You are safe. Tap the big green button to call {name}. Or tap Tell My Caregiver to send a message for help.",
+  "@helpSpeechWithContact": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "helpStayCalm": "Stay calm. Help is one tap away.",
+  "helpSubtitle": "Call caregiver or doctor",
+  "helpTellCaregiver": "Tell My Caregiver I Need Help",
+  "helpTitle": "Help & Emergency",
+  "helpUnreachable": "Could not reach your caregiver from the app. Please use the Call button.",
+  "helpYesCall": "Yes, Call {number}",
+  "@helpYesCall": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "homeSpeech": "{greeting} Today is {date}. Tap a large button to open Memory Lane, My People, My Journal, Cognitive Games, Daily Schedule, Reminders, Profile, or Help and Emergency.",
+  "@homeSpeech": {
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeTitle": "My Home",
+  "iNeedHelp": "I Need Help",
+  "itemBicycle": "Bicycle",
+  "itemBook": "Book",
+  "itemCake": "Cake",
+  "itemCar": "Car",
+  "itemChair": "Chair",
+  "itemClock": "Clock",
+  "itemDog": "Dog",
+  "itemFlower": "Flower",
+  "itemHeart": "Heart",
+  "itemHouse": "House",
+  "itemKey": "Key",
+  "itemLeaf": "Leaf",
+  "itemMusic": "Music",
+  "itemPhone": "Phone",
+  "itemStar": "Star",
+  "itemSun": "Sun",
+  "itemTeaCup": "Tea Cup",
+  "itemUmbrella": "Umbrella",
+  "journalAddPhoto": "Add a photo",
+  "journalChangeEntry": "Change Entry",
+  "journalChoosePhoto": "Choose from My Photos",
+  "journalEmptyMessage": "Write your first thought below. Only you and your caregiver can see it.",
+  "journalEmptyTitle": "Your Journal Is Empty",
+  "journalEntryOptions": "Entry options",
+  "journalFromCaregiver": "From your caregiver",
+  "journalHint": "Write a thought…",
+  "journalHowTo": "How to use My Journal",
+  "journalLoadErrorTitle": "Could Not Load Your Journal",
+  "journalMicPermission": "Please allow the microphone to record a voice note.",
+  "journalNotReadyMessage": "Your journal will be available once your caregiver finishes setting up your profile.",
+  "journalNotReadyTitle": "Journal Not Ready Yet",
+  "journalNothingToSave": "Write something, add a photo, or record your voice first.",
+  "journalPhotoAdded": "Photo added",
+  "journalPhotoError": "Could not open photos. Please check the app permissions.",
+  "journalPlayError": "Could not play this voice note.",
+  "journalPlayVoice": "Play Voice Note",
+  "journalPlayVoiceDuration": "Play Voice Note ({duration})",
+  "@journalPlayVoiceDuration": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "journalQueuedUpload": "Saved. It will upload to your family when the phone is back online.",
+  "journalRecordSaveError": "Could not save the recording.",
+  "journalRecordStartError": "Could not start recording on this device.",
+  "journalRecordVoice": "Record your voice",
+  "journalRecording": "Recording… tap the red button to stop",
+  "journalRemoveError": "Could not remove this entry.",
+  "journalRemoveMessage": "It will be removed from your journal.",
+  "journalRemovePhoto": "Remove photo",
+  "journalRemoveTitle": "Remove This Entry?",
+  "journalRemoveVoice": "Remove voice note",
+  "journalRemoved": "Entry removed.",
+  "journalSaveError": "Could not save this entry. Please try again.",
+  "journalSaved": "Saved to your journal.",
+  "journalSavedOnPhone": "Saved on this phone.",
+  "journalSpeech": "My Journal. Write a thought in the box at the bottom, add a photo with the picture button, or tap the microphone to record your voice. Then tap Save.",
+  "journalStopRecording": "Stop recording",
+  "journalTakePhoto": "Take a Photo",
+  "journalUpdateError": "Could not change this entry.",
+  "journalUpdated": "Entry updated.",
+  "journalVoiceChip": "Voice note {duration}",
+  "@journalVoiceChip": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "journalVoiceElsewhere": "This voice note is saved on another phone.",
+  "keepIt": "Keep It",
+  "language": "Language",
+  "languageSyncLater": "Language changed on this phone. It will sync later.",
+  "levelEasy": "Easy",
+  "levelHarder": "Harder",
+  "levelMedium": "Medium",
+  "listen": "Listen",
+  "lockScreen": "Lock screen",
+  "lockScreenButton": "Lock Screen",
+  "matchingCardDown": "Card {position}, face down",
+  "@matchingCardDown": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      }
+    }
+  },
+  "matchingCardFace": "Card {position}, {item}",
+  "@matchingCardFace": {
+    "placeholders": {
+      "position": {
+        "type": "int"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "matchingFindPair": "Now find the matching card.",
+  "matchingMatch": "A match! Lovely.",
+  "matchingNoMatch": "Not a match. Let's try again.",
+  "matchingPairsFound": "{found} of {total} pairs found",
+  "@matchingPairsFound": {
+    "placeholders": {
+      "found": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "matchingStart": "Tap any card to begin.",
+  "matchingTapAnother": "Tap another card.",
+  "memoryAlbumEmptyMessage": "Tap All Albums above to view your other family memories.",
+  "memoryAlbumEmptyTitle": "No Photos in This Album Yet",
+  "memoryAllAlbums": "All Albums",
+  "memoryEmptyMessage": "Ask your caregiver to add and approve family photos, familiar places, and stories.",
+  "memoryEmptyTitle": "Your Memory Lane Is Empty",
+  "memoryGentleThought": "Gentle thought: {prompt}",
+  "@memoryGentleThought": {
+    "placeholders": {
+      "prompt": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryLaneSpeech": "Memory Lane. Enjoy family photographs, life stories, and familiar places at your own pace.",
+  "memoryLaneSubtitle": "Family photos & stories",
+  "memoryLaneTitle": "Memory Lane",
+  "memoryListen": "Listen to This Memory",
+  "memoryLoadErrorTitle": "Could Not Load Memories",
+  "memoryNoAlbumsMessage": "Once a caregiver adds approved family photos and stories, they will appear here.",
+  "memoryNoAlbumsTitle": "No Memory Albums Ready Yet",
+  "memoryReadAloud": "Read Story Aloud",
+  "memoryYourRelation": "{name}, your {relationship}",
+  "@memoryYourRelation": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "myJournalSubtitle": "Notes & voice thoughts",
+  "myJournalTitle": "My Journal",
+  "myPeopleSubtitle": "Familiar faces",
+  "myPeopleTitle": "My People",
+  "next": "Next",
+  "notNow": "Not Now",
+  "openSettings": "Open Settings",
+  "peopleCategoryEmptyMessage": "Tap All to see everyone.",
+  "peopleCategoryEmptyTitle": "No One in This Category",
+  "peopleEmptyMessage": "Ask your caregiver to add photos of your family and friends.",
+  "peopleEmptyTitle": "No Familiar People Yet",
+  "peopleHearName": "Hear Name & Relationship",
+  "peopleHowTo": "How to use My People",
+  "peopleIndex": "Person {index} of {total}",
+  "@peopleIndex": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "peopleLoadErrorTitle": "Could Not Load My People",
+  "peopleNextPerson": "Next Person",
+  "peopleNoneAddedMessage": "Your caregiver can add family members and friends with photos and voice introductions.",
+  "peopleNoneAddedTitle": "No Familiar People Added Yet",
+  "peoplePlayIntro": "Play Voice Introduction",
+  "peopleSpeech": "My People. Tap any photograph to hear their name and how you know them.",
+  "peopleTapPhotoHint": "Tap photo to hear {name}, your {relationship}",
+  "@peopleTapPhotoHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "peopleTapToHear": "Tap to Hear",
+  "peopleThisIs": "This is {name}, your {relationship}.",
+  "@peopleThisIs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "previous": "Previous",
+  "profileSpeech": "Your profile, {name}. Here you can make the text bigger, use stronger colours, turn reading aloud on or off, and choose your language.",
+  "@profileSpeech": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSubtitle": "Text size & language",
+  "profileTitle": "Profile",
+  "readAloud": "Read Aloud",
+  "readAloudHint": "Speak cards, reminders and instructions",
+  "readAloudOff": "Read aloud is turned off. You can turn it on in Profile.",
+  "readAloudOn": "Read aloud is on.",
+  "readAloudTooltip": "Read aloud",
+  "readScreenAloud": "Read screen aloud",
+  "reminderAtSpeech": "{message}. At {time}.",
+  "@reminderAtSpeech": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderSnoozeSpeech": "Okay. I will remind you again in 15 minutes.",
+  "reminderSpeech": "Reminder. {text}",
+  "@reminderSpeech": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "reminders15Min": "In 15 Min",
+  "remindersAllSetMessage": "There are no reminders right now.",
+  "remindersAllSetTitle": "You Are All Set",
+  "remindersComingUp": "Coming Up",
+  "remindersDoneToday": "Done Today",
+  "remindersGotIt": "Got It",
+  "remindersListen": "Listen to reminder",
+  "remindersLoadErrorTitle": "Could Not Load Reminders",
+  "remindersMovedLater": "Moved to later",
+  "remindersNoneMessage": "Your caregiver can set gentle reminders for you here.",
+  "remindersNoneTitle": "No Reminders Yet",
+  "remindersNow": "Now",
+  "remindersSubtitle": "Upcoming alerts",
+  "remindersTitle": "Reminders",
+  "remove": "Remove",
+  "routineCalling": "Calling Family",
+  "routineMorning": "Morning Routine",
+  "routinePlanting": "Planting a Flower",
+  "routineTea": "Making Tea",
+  "routineWalk": "Going for a Walk",
+  "safeAllowAllTheTime": "To keep you safe even when this app is closed, choose \"Allow all the time\" for Location in the next screen.",
+  "safeConsentMessage": "Your family would like to know where you are when you go out, so they can help if you need them.",
+  "safeConsentQuestion": "{message} Is that all right?",
+  "@safeConsentQuestion": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "safeLocationOff": "Location is turned off for this app. A caregiver can help turn it on in Settings.",
+  "safeOneMoreStep": "One More Step",
+  "safeShareSwitch": "Share My Location",
+  "safeShareSwitchHint": "Lets your family know if you leave your safe area",
+  "safeSharingActive": "Sharing your location with your family. You can stop this in Profile.",
+  "safeStayingSafe": "Staying Safe",
+  "safeYesShare": "Yes, Share My Location",
+  "save": "Save",
+  "saving": "Saving…",
+  "scheduleActivitySpeech": "At {time}, {activity}.",
+  "@scheduleActivitySpeech": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "activity": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleDoneSpeech": "Well done. {activity} is marked as done.",
+  "@scheduleDoneSpeech": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleHelpAsked": "Your caregiver has been asked to help.",
+  "scheduleLaterSpeech": "Okay. We will do {activity} a little later.",
+  "@scheduleLaterSpeech": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleLoadErrorTitle": "Could Not Load Today’s Plan",
+  "scheduleNextIs": "Next is {activity} at {time}.",
+  "@scheduleNextIs": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleNoneMessage": "Your caregiver can add your daily activities here.",
+  "scheduleNoneTitle": "No Schedule Yet",
+  "scheduleNothingElse": "There is nothing else planned for today.",
+  "scheduleNothingTodayMessage": "Enjoy a restful day.",
+  "scheduleNothingTodayTitle": "Nothing Planned Today",
+  "scheduleReadPlan": "Read today’s plan aloud",
+  "scheduleSubtitle": "Today’s activities",
+  "scheduleTitle": "Daily Schedule",
+  "scheduleTodayIs": "Today is {date}. {next}",
+  "@scheduleTodayIs": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleTodaysActivities": "Today’s Activities",
+  "sequenceAllInOrder": "All in order!",
+  "sequenceChoose": "Choose from these",
+  "sequenceListen": "Listen to the Steps",
+  "sequenceLookAtSteps": "Look at these steps. Take as long as you like.",
+  "sequenceNotQuite": "Not quite. Which step comes next?",
+  "sequenceReady": "I'm Ready",
+  "sequenceShowAgain": "Show Me the Steps Again",
+  "sequenceStepSlot": "Step {number}",
+  "@sequenceStepSlot": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "sequenceStepSpeech": "Step {number}, {step}.",
+  "@sequenceStepSpeech": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "sequenceTapFirst": "Tap the first step.",
+  "sequenceWhatNext": "Yes! What comes next?",
+  "sequenceYourOrder": "Your order",
+  "statusDone": "Done",
+  "statusLater": "Later",
+  "statusMissed": "Missed",
+  "statusToDo": "To Do",
+  "stepAddTea": "Add tea leaves",
+  "stepBath": "Take a bath",
+  "stepBoilWater": "Boil the water",
+  "stepBreakfast": "Eat breakfast",
+  "stepBrushTeeth": "Brush teeth",
+  "stepComeHome": "Come back home",
+  "stepCoverSoil": "Cover with soil",
+  "stepDigHole": "Dig a hole",
+  "stepDressed": "Get dressed",
+  "stepDrinkWater": "Drink some water",
+  "stepFillKettle": "Fill the kettle",
+  "stepFindName": "Find the name",
+  "stepFlowerBlooms": "Flower blooms",
+  "stepLockDoor": "Lock the door",
+  "stepPickPhone": "Pick up the phone",
+  "stepPlaceSeed": "Place the seed",
+  "stepPourCup": "Pour into a cup",
+  "stepPressCall": "Press call",
+  "stepSayGoodbye": "Say goodbye",
+  "stepSayHello": "Say hello",
+  "stepShoes": "Put on shoes",
+  "stepSipEnjoy": "Sip and enjoy",
+  "stepWakeUp": "Wake up",
+  "stepWalkPark": "Walk in the park",
+  "stepWaterSoil": "Water the soil",
+  "stop": "Stop",
+  "strongerColours": "Stronger Colours",
+  "strongerColoursHint": "High contrast for easier reading",
+  "syncFilesWaiting": "{count, plural, =1{1 file waiting} other{{count} files waiting}}",
+  "@syncFilesWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncOffline": "Offline. Your changes are saved on this phone and will sync when you are back online.",
+  "syncSaved": "All changes saved.",
+  "syncStillWaiting": "{count, plural, =1{1 file is still waiting to upload. Will retry.} other{{count} files are still waiting to upload. Will retry.}}",
+  "@syncStillWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncSyncing": "Syncing your changes…",
+  "textSize": "Text Size",
+  "textSizeLarge": "Large",
+  "textSizeLargest": "Largest",
+  "textSizeNormal": "Normal",
+  "thankYou": "Thank you.",
+  "today": "Today",
+  "toggleLargerText": "Toggle larger text",
+  "yesterday": "Yesterday"
+}

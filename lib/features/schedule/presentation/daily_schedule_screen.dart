@@ -13,6 +13,7 @@ import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
 import 'package:dementia_care/shared/widgets/caregiver_help_action.dart';
 import 'package:dementia_care/shared/widgets/patient_empty_state.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 
 /// Today's activities with simple Done / Later / I Need Help actions.
 class DailyScheduleScreen extends StatefulWidget {
@@ -52,9 +53,7 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
     if (repository != _repository || patientId != _patientId) {
       _repository = repository;
       _patientId = patientId;
-      _stream = (repository != null && patientId != null)
-          ? repository.watchSchedules(patientId)
-          : null;
+      _stream = (repository != null && patientId != null) ? repository.watchSchedules(patientId) : null;
     }
   }
 
@@ -85,14 +84,12 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
           );
           // Only alert for today's items so a backlog of old ones never floods
           // the caregiver; older items are still recorded as missed.
-          if (caregiverUid.isNotEmpty &&
-              PatientTaskStatus.isSameDay(activity.scheduledAt, _now())) {
+          if (caregiverUid.isNotEmpty && PatientTaskStatus.isSameDay(activity.scheduledAt, _now())) {
             await repository.sendAssistanceNotification(
               recipientUid: caregiverUid,
               patientId: activity.patientId,
               title: 'Missed activity',
-              body:
-                  '${activity.title} (${DateFormat.jm().format(activity.scheduledAt)}) was not marked done.',
+              body: '${activity.title} (${DateFormat.jm().format(activity.scheduledAt)}) was not marked done.',
               type: 'missed_activity',
             );
           }
@@ -121,7 +118,7 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
       debugPrint('Schedule update failed: $error');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save that just now. Please try again.')),
+        SnackBar(content: Text(context.l10n.couldNotSave)),
       );
     } finally {
       if (mounted) setState(() => _busyIds.remove(activity.scheduleId));
@@ -135,7 +132,7 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
           status: 'completed',
           completedAt: _now(),
         ),
-        spokenConfirmation: 'Well done. ${activity.title} is marked as done.',
+        spokenConfirmation: context.l10n.scheduleDoneSpeech(activity.title),
       );
 
   void _postpone(ScheduleActivity activity) => _runAction(
@@ -144,7 +141,7 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
           scheduleId: activity.scheduleId,
           status: 'postponed',
         ),
-        spokenConfirmation: 'Okay. We will do ${activity.title} a little later.',
+        spokenConfirmation: context.l10n.scheduleLaterSpeech(activity.title),
       );
 
   Future<void> _requestHelp(ScheduleActivity activity) async {
@@ -168,23 +165,22 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
   }
 
   void _speakActivity(ScheduleActivity activity) {
-    final time = DateFormat.jm().format(activity.scheduledAt);
-    final description =
-        (activity.description?.isNotEmpty ?? false) ? ' ${activity.description}.' : '';
-    context.speakAloud('At $time, ${activity.title}.$description');
+    final time = DateFormat.jm(context.localeTag).format(activity.scheduledAt);
+    final description = (activity.description?.isNotEmpty ?? false) ? ' ${activity.description}.' : '';
+    context.speakAloud('${context.l10n.scheduleActivitySpeech(time, activity.title)}$description');
   }
 
   void _speakSummary(List<ScheduleActivity> today) {
     final now = _now();
-    final dateText = DateFormat('EEEE, d MMMM y').format(now);
+    final dateText = DateFormat.yMMMMEEEEd(context.localeTag).format(now);
     final open = today
-        .where((a) =>
-            PatientTaskStatus.isOpenSchedule(PatientTaskStatus.effectiveScheduleStatus(a, now)))
+        .where((a) => PatientTaskStatus.isOpenSchedule(PatientTaskStatus.effectiveScheduleStatus(a, now)))
         .toList();
     final next = open.isEmpty
-        ? 'There is nothing else planned for today.'
-        : 'Next is ${open.first.title} at ${DateFormat.jm().format(open.first.scheduledAt)}.';
-    context.speakAloud('Today is $dateText. $next');
+        ? context.l10n.scheduleNothingElse
+        : context.l10n
+            .scheduleNextIs(open.first.title, DateFormat.jm(context.localeTag).format(open.first.scheduledAt));
+    context.speakAloud(context.l10n.scheduleTodayIs(dateText, next));
   }
 
   @override
@@ -204,24 +200,22 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
 
         Widget body;
         if (_stream == null) {
-          body = const PatientEmptyState(
+          body = PatientEmptyState(
             icon: Icons.calendar_today_rounded,
-            title: 'No Schedule Yet',
-            message: 'Your caregiver can add your daily activities here.',
+            title: context.l10n.scheduleNoneTitle,
+            message: context.l10n.scheduleNoneMessage,
           );
         } else if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
           body = const Center(child: CircularProgressIndicator());
         } else if (snapshot.hasError) {
-          body = const PatientEmptyState(
+          body = PatientEmptyState(
             icon: Icons.cloud_off_rounded,
-            title: 'Could Not Load Today’s Plan',
-            message: 'Please check the internet connection and try again.',
+            title: context.l10n.scheduleLoadErrorTitle,
+            message: context.l10n.checkConnection,
           );
         } else {
           final completed = today.where((a) => a.status == 'completed').length;
-          final missed = today
-              .where((a) => PatientTaskStatus.effectiveScheduleStatus(a, now) == 'missed')
-              .length;
+          final missed = today.where((a) => PatientTaskStatus.effectiveScheduleStatus(a, now) == 'missed').length;
           final remaining = today.length - completed - missed;
 
           body = ListView(
@@ -230,10 +224,10 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
               _DateHeader(now: now),
               const SizedBox(height: AppSpacing.md),
               if (today.isEmpty)
-                const PatientEmptyState(
+                PatientEmptyState(
                   icon: Icons.event_available_rounded,
-                  title: 'Nothing Planned Today',
-                  message: 'Enjoy a restful day.',
+                  title: context.l10n.scheduleNothingTodayTitle,
+                  message: context.l10n.scheduleNothingTodayMessage,
                 )
               else ...[
                 _ProgressSummary(
@@ -242,7 +236,7 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
                   missed: missed,
                 ),
                 const SizedBox(height: AppSpacing.md),
-                Text('Today’s Activities', style: textTheme.titleLarge),
+                Text(context.l10n.scheduleTodaysActivities, style: textTheme.titleLarge),
                 const SizedBox(height: AppSpacing.sm),
                 for (final activity in today)
                   Padding(
@@ -264,10 +258,10 @@ class _DailyScheduleScreenState extends State<DailyScheduleScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('Daily Schedule'),
+            title: Text(context.l10n.scheduleTitle),
             actions: [
               IconButton(
-                tooltip: 'Read today’s plan aloud',
+                tooltip: context.l10n.scheduleReadPlan,
                 icon: const Icon(Icons.volume_up_rounded, size: 28),
                 onPressed: () => _speakSummary(today),
               ),
@@ -297,10 +291,10 @@ class _DateHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(DateFormat('EEEE').format(now), style: textTheme.headlineMedium),
+          Text(DateFormat.EEEE(context.localeTag).format(now), style: textTheme.headlineMedium),
           const SizedBox(height: 4),
           Text(
-            DateFormat('d MMMM y').format(now),
+            DateFormat.yMMMMd(context.localeTag).format(now),
             style: textTheme.titleLarge?.copyWith(color: AppColors.primary),
           ),
         ],
@@ -334,10 +328,7 @@ class _ProgressSummary extends StatelessWidget {
             children: [
               Text(
                 '$value',
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineMedium
-                    ?.copyWith(color: color, fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: color, fontWeight: FontWeight.w700),
               ),
               Text(label, style: Theme.of(context).textTheme.bodyLarge),
             ],
@@ -348,11 +339,11 @@ class _ProgressSummary extends StatelessWidget {
 
     return Row(
       children: [
-        tile('Done', completed, AppColors.calmSuccess, AppColors.calmSuccessSoft),
+        tile(context.l10n.statusDone, completed, AppColors.calmSuccess, AppColors.calmSuccessSoft),
         const SizedBox(width: AppSpacing.sm),
-        tile('To Do', remaining, AppColors.primary, AppColors.primarySoft),
+        tile(context.l10n.statusToDo, remaining, AppColors.primary, AppColors.primarySoft),
         const SizedBox(width: AppSpacing.sm),
-        tile('Missed', missed, AppColors.warmAmber, AppColors.warmAmberSoft),
+        tile(context.l10n.statusMissed, missed, AppColors.warmAmber, AppColors.warmAmberSoft),
       ],
     );
   }
@@ -377,17 +368,17 @@ class _ActivityCard extends StatelessWidget {
   final VoidCallback onHelp;
   final VoidCallback onSpeak;
 
-  (String, Color, Color, IconData) get _statusStyle => switch (status) {
-        'completed' => ('Done', AppColors.calmSuccess, AppColors.calmSuccessSoft, Icons.check_circle_rounded),
-        'missed' => ('Missed', AppColors.warmAmber, AppColors.warmAmberSoft, Icons.history_rounded),
-        'postponed' => ('Later', AppColors.secondary, AppColors.secondarySoft, Icons.schedule_rounded),
-        _ => ('To Do', AppColors.primary, AppColors.primarySoft, Icons.radio_button_unchecked_rounded),
+  (String, Color, Color, IconData) _statusStyle(AppLocalizations l) => switch (status) {
+        'completed' => (l.statusDone, AppColors.calmSuccess, AppColors.calmSuccessSoft, Icons.check_circle_rounded),
+        'missed' => (l.statusMissed, AppColors.warmAmber, AppColors.warmAmberSoft, Icons.history_rounded),
+        'postponed' => (l.statusLater, AppColors.secondary, AppColors.secondarySoft, Icons.schedule_rounded),
+        _ => (l.statusToDo, AppColors.primary, AppColors.primarySoft, Icons.radio_button_unchecked_rounded),
       };
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
-    final (label, color, background, icon) = _statusStyle;
+    final (label, color, background, icon) = _statusStyle(context.l10n);
     final isOpen = PatientTaskStatus.isOpenSchedule(status);
 
     return Card(
@@ -399,7 +390,7 @@ class _ActivityCard extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  DateFormat.jm().format(activity.scheduledAt),
+                  DateFormat.jm(context.localeTag).format(activity.scheduledAt),
                   style: textTheme.titleLarge?.copyWith(color: AppColors.primary),
                 ),
                 const Spacer(),
@@ -419,7 +410,7 @@ class _ActivityCard extends StatelessWidget {
             if (activity.assistanceRequested) ...[
               const SizedBox(height: AppSpacing.xs),
               Text(
-                'Your caregiver has been asked to help.',
+                context.l10n.scheduleHelpAsked,
                 style: textTheme.bodyLarge?.copyWith(color: AppColors.secondary),
               ),
             ],
@@ -429,14 +420,14 @@ class _ActivityCard extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   icon: const Icon(Icons.volume_up_rounded),
-                  label: const Text('Listen'),
+                  label: Text(context.l10n.listen),
                   onPressed: onSpeak,
                 ),
               ),
             if (isOpen) ...[
               ElevatedButton.icon(
                 icon: const Icon(Icons.check_rounded),
-                label: const Text('Done'),
+                label: Text(context.l10n.statusDone),
                 onPressed: busy ? null : onDone,
               ),
               const SizedBox(height: AppSpacing.xs),
@@ -446,7 +437,7 @@ class _ActivityCard extends StatelessWidget {
                     Expanded(
                       child: OutlinedButton.icon(
                         icon: const Icon(Icons.schedule_rounded),
-                        label: const Text('Later'),
+                        label: Text(context.l10n.statusLater),
                         onPressed: busy ? null : onLater,
                       ),
                     ),
@@ -455,7 +446,7 @@ class _ActivityCard extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.support_agent_rounded),
-                      label: const Text('I Need Help'),
+                      label: Text(context.l10n.iNeedHelp),
                       onPressed: busy ? null : onHelp,
                     ),
                   ),
