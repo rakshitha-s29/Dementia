@@ -7,6 +7,7 @@ import 'package:dementia_care/core/services/patient_speech.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
+import 'package:dementia_care/features/safe_zone/presentation/patient_safe_zone_card.dart';
 import 'package:dementia_care/shared/widgets/accessible_action_card.dart';
 
 /// Simplified, high-contrast home screen for elderly patients.
@@ -82,6 +83,7 @@ class PatientDashboardScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
+              const PatientSafeZoneCard(),
               LayoutBuilder(
                 builder: (context, constraints) {
                   final crossAxisCount = constraints.maxWidth >= 600 ? 3 : 2;

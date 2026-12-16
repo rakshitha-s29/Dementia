@@ -67,6 +67,9 @@ dependencies:
   url_launcher: ^6.3.3
   file_picker: ^13.6.3
   firebase_ai: ^5.3.0
+  geolocator: ^14.0.1
+  workmanager: ^0.10.10
+  flutter_local_notifications: ^23.2.0
 
 dev_dependencies:
   flutter_test:

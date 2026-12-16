@@ -22,6 +22,9 @@ class FirestoreCollections {
   static const String safeZone = 'safeZone';
   static const String locationEvents = 'locationEvents';
 
+  /// Latest location + sharing consent, written only by the patient's phone.
+  static const String patientLocations = 'patientLocations';
+
   static const String doctors = 'doctors';
   static const String appointments = 'appointments';
   static const String medicalReports = 'medicalReports';

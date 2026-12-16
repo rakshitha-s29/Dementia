@@ -6,6 +6,7 @@ import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/services/tts_service.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
+import 'package:dementia_care/features/safe_zone/presentation/patient_safe_zone_card.dart';
 import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
 
 /// Patient profile with text size, high contrast, read-aloud, and language.
@@ -139,6 +140,8 @@ class PatientProfileScreen extends StatelessWidget {
                     value: session.ttsEnabled,
                     onChanged: (_) => _toggleReadAloud(context),
                   ),
+                  // Only shown once the patient has agreed to share location.
+                  const ShareLocationSwitch(),
                 ],
               ),
             ),

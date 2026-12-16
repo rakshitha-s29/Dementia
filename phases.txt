@@ -318,7 +318,31 @@ Tasks:
   * Implement deterministic local fallback recommender when Gemini is offline
     or returns invalid output.
 
-[PHASE 8] SAFE-ZONE MONITORING AND GEOFENCING (Owner: Member 2)
+[PHASE 8] SAFE-ZONE MONITORING AND GEOFENCING (Owner: Member 2) — CODE COMPLETE on `feat/caregiver-healthcare-geofence` (fast-forwarded to Phase 7; Android device test + functions deploy pending)
+Status notes:
+- `lib/features/safe_zone/`: geofence maths (haversine) with false-alarm guards — fixes worse than
+  max(100 m, radius) are "uncertain" and never change state; leaving needs distance − accuracy >
+  radius + margin; returning needs distance <= radius − margin (margin = max(25 m, 10% radius)).
+- Patient phone: home-screen "Staying Safe" consent card -> location permission -> "Allow all the
+  time" via Settings on Android. Checks every 5 min while the app is open and every ~15 min in the
+  background (workmanager, needs network). Patient can pause anytime (Profile -> Share My Location).
+- Writes `patientLocations/{patientId}` (latest fix + consent; ONLY the patient's phone may write),
+  `locationEvents` only on exit/return, and a `safe_zone_exit` / `safe_zone_return` notification to
+  every linked caregiver. Background task never switches a signed-in non-patient account.
+- Caregiver Safe Zone tab: set centre from their own phone or coordinates, radius 100 m–2 km,
+  monitoring switch, patient phone status (consent/paused/permission), inside/outside + distance +
+  accuracy, stale-check warning (>45 min), Google Maps links, recent exits/returns.
+- Stated limits (in-app + here): NOT real-time; Android Doze/battery saver/phone off/no signal can
+  delay or prevent checks and alerts; not for emergencies (call 112).
+- Push: `functions/index.js` `sendAlertPush` (asia-south1, Node 22) pushes every new `notifications`
+  doc to `users/{uid}.fcmTokens` on Android channel `smriticare_alerts` and prunes dead tokens.
+  App stores FCM registration tokens (getToken) and shows a local banner while open.
+- firestore.rules: new `patientLocations`; notifications may only be addressed to the patient's
+  care team (stops push spam to arbitrary users). Compiled OK (dry run).
+- Android: location/background-location/notification/boot permissions, default FCM channel,
+  core library desugaring (flutter_local_notifications). NOT yet compiled — this PC has no JDK.
+- DEPLOY: `firebase.cmd deploy --only "firestore:rules,functions" --project dementia-77259`
+- Tests: `test/safe_zone_test.dart` (14 cases). `flutter analyze` clean, 90/90 tests passing.
 Target Packages: geolocator, permission_handler, workmanager, flutter_local_notifications
 Tasks:
 - Phone-based geofencing only (no smartwatch or microcontroller):

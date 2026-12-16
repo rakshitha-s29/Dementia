@@ -15,6 +15,9 @@ import 'package:dementia_care/core/theme/app_theme.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
 import 'package:dementia_care/features/cognitive_games/data/game_repository.dart';
 import 'package:dementia_care/features/healthcare/data/healthcare_repository.dart';
+import 'package:dementia_care/features/safe_zone/data/background_checks.dart';
+import 'package:dementia_care/features/safe_zone/data/location_source.dart';
+import 'package:dementia_care/features/safe_zone/data/safe_zone_repository.dart';
 import 'package:dementia_care/shared/repositories/patient_data_repository.dart';
 
 /// Root application widget holding global session, theme, and router state.
@@ -30,6 +33,9 @@ class DementiaCareApp extends StatefulWidget {
     this.pushNotificationService,
     this.healthcareRepository,
     this.recommendationService,
+    this.safeZoneRepository,
+    this.locationSource,
+    this.backgroundScheduler,
   });
 
   /// Optional controller injection to simplify unit and widget testing.
@@ -59,6 +65,11 @@ class DementiaCareApp extends StatefulWidget {
   /// Optional AI recommendation service injection for widget tests.
   final RecommendationService? recommendationService;
 
+  /// Optional safe-zone injections for widget tests.
+  final SafeZoneRepository? safeZoneRepository;
+  final LocationSource? locationSource;
+  final BackgroundCheckScheduler? backgroundScheduler;
+
   @override
   State<DementiaCareApp> createState() => _DementiaCareAppState();
 }
@@ -73,6 +84,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
   late final PushNotificationService? _pushNotificationService;
   late final HealthcareRepository? _healthcareRepository;
   late final RecommendationService? _recommendationService;
+  late final SafeZoneRepository? _safeZoneRepository;
   late final GoRouter _router;
   late final bool _ownsController;
   late final bool _ownsTts;
@@ -96,6 +108,8 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
     _healthcareRepository =
         widget.healthcareRepository ?? (FirebaseBootstrap.isInitialized ? FirestoreHealthcareRepository() : null);
     _recommendationService = widget.recommendationService ?? _buildRecommendationService();
+    _safeZoneRepository = widget.safeZoneRepository ??
+        (FirebaseBootstrap.isInitialized ? FirestoreSafeZoneRepository() : null);
     _router = AppRouter.create(_sessionController);
     if (_ownsController) {
       _sessionController.initialize();
@@ -141,6 +155,9 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
         Provider<PushNotificationService?>.value(value: _pushNotificationService),
         Provider<HealthcareRepository?>.value(value: _healthcareRepository),
         Provider<RecommendationService?>.value(value: _recommendationService),
+        Provider<SafeZoneRepository?>.value(value: _safeZoneRepository),
+        Provider<LocationSource>.value(value: widget.locationSource ?? const GeolocatorLocationSource()),
+        Provider<BackgroundCheckScheduler>.value(value: widget.backgroundScheduler ?? const WorkmanagerScheduler()),
       ],
       child: Consumer<SessionController>(
         builder: (context, session, _) {

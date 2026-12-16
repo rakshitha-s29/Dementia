@@ -47,6 +47,7 @@ class AlertsCard extends StatelessWidget {
         'missed_activity' => Icons.event_busy_rounded,
         'assistance_request' => Icons.support_agent_rounded,
         'safe_zone_exit' => Icons.location_off_rounded,
+        'safe_zone_return' => Icons.where_to_vote_rounded,
         'appointment' => Icons.medical_services_rounded,
         _ => Icons.notifications_rounded,
       };

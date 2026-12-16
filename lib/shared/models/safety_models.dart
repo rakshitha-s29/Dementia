@@ -51,7 +51,8 @@ class SafeZoneConfig {
   }
 }
 
-/// Recorded safe-zone location check or boundary event in `locationEvents/{eventId}`.
+/// Safe-zone boundary event in `locationEvents/{eventId}` (written only when
+/// the patient leaves or comes back, not for every check).
 class LocationEvent {
   const LocationEvent({
     required this.eventId,
@@ -62,7 +63,13 @@ class LocationEvent {
     required this.isInsideSafeZone,
     required this.recordedAt,
     required this.idempotencyKey,
+    this.eventType = 'check',
+    this.accuracyMeters,
   });
+
+  /// exit | return | check
+  final String eventType;
+  final double? accuracyMeters;
 
   final String eventId;
   final String patientId;
@@ -83,6 +90,8 @@ class LocationEvent {
       isInsideSafeZone: map['isInsideSafeZone'] as bool? ?? true,
       recordedAt: FirestoreModelHelper.parseDateTime(map['recordedAt']),
       idempotencyKey: map['idempotencyKey'] as String? ?? '',
+      eventType: map['eventType'] as String? ?? 'check',
+      accuracyMeters: (map['accuracyMeters'] as num?)?.toDouble(),
     );
   }
 
@@ -96,6 +105,112 @@ class LocationEvent {
       'isInsideSafeZone': isInsideSafeZone,
       'recordedAt': Timestamp.fromDate(recordedAt),
       'idempotencyKey': idempotencyKey,
+      'eventType': eventType,
+      'accuracyMeters': accuracyMeters,
+    };
+  }
+}
+
+/// The patient phone's latest safe-zone check and location-sharing consent,
+/// in `patientLocations/{patientId}`. Only the patient's own phone writes it.
+class PatientLocationStatus {
+  const PatientLocationStatus({
+    required this.patientId,
+    required this.consentGiven,
+    required this.sharingEnabled,
+    required this.permission,
+    required this.updatedAt,
+    this.consentAt,
+    this.latitude,
+    this.longitude,
+    this.accuracyMeters,
+    this.distanceMeters,
+    this.zoneStatus = 'unknown',
+    this.checkedAt,
+  });
+
+  final String patientId;
+
+  /// The patient agreed on their own phone to share location with caregivers.
+  final bool consentGiven;
+  final DateTime? consentAt;
+
+  /// The patient can pause sharing at any time from their Profile.
+  final bool sharingEnabled;
+
+  /// always | whileInUse | denied | unknown (from the patient's phone).
+  final String permission;
+  final double? latitude;
+  final double? longitude;
+  final double? accuracyMeters;
+  final double? distanceMeters;
+
+  /// inside | outside | uncertain | unknown
+  final String zoneStatus;
+  final DateTime? checkedAt;
+  final DateTime updatedAt;
+
+  bool get isActive => consentGiven && sharingEnabled && permission != 'denied';
+
+  PatientLocationStatus copyWith({
+    bool? consentGiven,
+    DateTime? consentAt,
+    bool? sharingEnabled,
+    String? permission,
+    double? latitude,
+    double? longitude,
+    double? accuracyMeters,
+    double? distanceMeters,
+    String? zoneStatus,
+    DateTime? checkedAt,
+    required DateTime updatedAt,
+  }) =>
+      PatientLocationStatus(
+        patientId: patientId,
+        consentGiven: consentGiven ?? this.consentGiven,
+        consentAt: consentAt ?? this.consentAt,
+        sharingEnabled: sharingEnabled ?? this.sharingEnabled,
+        permission: permission ?? this.permission,
+        latitude: latitude ?? this.latitude,
+        longitude: longitude ?? this.longitude,
+        accuracyMeters: accuracyMeters ?? this.accuracyMeters,
+        distanceMeters: distanceMeters ?? this.distanceMeters,
+        zoneStatus: zoneStatus ?? this.zoneStatus,
+        checkedAt: checkedAt ?? this.checkedAt,
+        updatedAt: updatedAt,
+      );
+
+  factory PatientLocationStatus.fromMap(Map<String, dynamic> map, {String? id}) {
+    return PatientLocationStatus(
+      patientId: id ?? (map['patientId'] as String? ?? ''),
+      consentGiven: map['consentGiven'] as bool? ?? false,
+      consentAt: FirestoreModelHelper.parseNullableDateTime(map['consentAt']),
+      sharingEnabled: map['sharingEnabled'] as bool? ?? false,
+      permission: map['permission'] as String? ?? 'unknown',
+      latitude: (map['latitude'] as num?)?.toDouble(),
+      longitude: (map['longitude'] as num?)?.toDouble(),
+      accuracyMeters: (map['accuracyMeters'] as num?)?.toDouble(),
+      distanceMeters: (map['distanceMeters'] as num?)?.toDouble(),
+      zoneStatus: map['zoneStatus'] as String? ?? 'unknown',
+      checkedAt: FirestoreModelHelper.parseNullableDateTime(map['checkedAt']),
+      updatedAt: FirestoreModelHelper.parseDateTime(map['updatedAt']),
+    );
+  }
+
+  Map<String, dynamic> toMap() {
+    return {
+      'patientId': patientId,
+      'consentGiven': consentGiven,
+      'consentAt': consentAt != null ? Timestamp.fromDate(consentAt!) : null,
+      'sharingEnabled': sharingEnabled,
+      'permission': permission,
+      'latitude': latitude,
+      'longitude': longitude,
+      'accuracyMeters': accuracyMeters,
+      'distanceMeters': distanceMeters,
+      'zoneStatus': zoneStatus,
+      'checkedAt': checkedAt != null ? Timestamp.fromDate(checkedAt!) : null,
+      'updatedAt': Timestamp.fromDate(updatedAt),
     };
   }
 }

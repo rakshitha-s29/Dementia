@@ -241,6 +241,15 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Latest location + consent: only the patient's own phone writes it, so a
+    // caregiver can never fake consent or a location.
+    match /patientLocations/{patientId} {
+      allow read: if isPatientOwner(patientId) || isLinkedCaregiver(patientId);
+      allow create, update: if isPatientOwner(patientId) &&
+        request.resource.data.patientId == patientId;
+      allow delete: if false;
+    }
+
     match /locationEvents/{eventId} {
       allow read: if isPatientOwner(resource.data.patientId) ||
         isLinkedCaregiver(resource.data.patientId);
@@ -279,13 +288,20 @@ service cloud.firestore {
     }
 
     // Notifications
+    // Alerts may only be addressed to the patient's own care team (the
+    // sendAlertPush function pushes them to the recipient's phones).
+    function isCareTeamMember(patientId, uid) {
+      let p = patientData(patientId);
+      return uid == p.patientUid || uid in p.caregiverUids || uid in p.assignedHealthcareUids;
+    }
+
     match /notifications/{notificationId} {
       allow read: if isSignedIn() && resource.data.recipientUid == request.auth.uid;
       allow create: if isSignedIn() && (
         isPatientOwner(request.resource.data.patientId) ||
         isLinkedCaregiver(request.resource.data.patientId) ||
         isAssignedHealthcare(request.resource.data.patientId)
-      );
+      ) && isCareTeamMember(request.resource.data.patientId, request.resource.data.recipientUid);
       allow update: if isSignedIn() &&
         resource.data.recipientUid == request.auth.uid &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']);

@@ -10,6 +10,7 @@ import 'package:dementia_care/features/caregiver/presentation/tabs/activities_ta
 import 'package:dementia_care/features/caregiver/presentation/tabs/overview_tab.dart';
 import 'package:dementia_care/features/caregiver/presentation/tabs/patients_tab.dart';
 import 'package:dementia_care/features/caregiver/presentation/tabs/schedule_tab.dart';
+import 'package:dementia_care/features/safe_zone/presentation/safe_zone_tab.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/role_badge.dart';
 
@@ -158,17 +159,7 @@ class _CaregiverDashboardScreenState extends State<CaregiverDashboardScreen> {
         ),
       2 => needsPatient((p) => ActivitiesTab(key: ValueKey('act_${p.patientId}'), patient: p)),
       3 => needsPatient((p) => ScheduleTab(key: ValueKey('sch_${p.patientId}'), patient: p, clock: widget.clock)),
-      _ => const Padding(
-          padding: EdgeInsets.all(AppSpacing.md),
-          child: SectionCard(
-            title: 'Safe Zone',
-            icon: Icons.location_on_rounded,
-            child: Text(
-              'Phone-based safe-zone monitoring (home location, radius, and boundary alerts) '
-              'arrives in the geofencing update.',
-            ),
-          ),
-        ),
+      _ => needsPatient((p) => SafeZoneTab(key: ValueKey('sz_${p.patientId}'), patient: p, clock: widget.clock)),
     };
   }
 }
