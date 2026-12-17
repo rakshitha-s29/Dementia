@@ -386,7 +386,7 @@ class _FinishedView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 48,
           backgroundColor: AppColors.calmSuccessSoft,
           child: Icon(Icons.celebration_rounded, size: 52, color: AppColors.calmSuccess),
@@ -463,7 +463,7 @@ class _LimitReachedView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       children: [
-        const Icon(Icons.self_improvement_rounded, size: 72, color: AppColors.primary),
+        Icon(Icons.self_improvement_rounded, size: 72, color: AppColors.primary),
         const SizedBox(height: AppSpacing.md),
         Text(context.l10n.gameTimeToRest, style: textTheme.headlineMedium, textAlign: TextAlign.center),
         const SizedBox(height: AppSpacing.xs),

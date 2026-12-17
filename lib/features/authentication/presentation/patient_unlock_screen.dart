@@ -1,4 +1,6 @@
+import 'package:dementia_care/features/authentication/presentation/account_access_buttons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:dementia_care/shared/models/models.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
@@ -73,7 +75,7 @@ class _PatientUnlockScreenState extends State<PatientUnlockScreen> {
           ),
           child: Column(
             children: [
-              const Icon(Icons.accessibility_new_rounded, size: 56, color: AppColors.primary),
+              Icon(Icons.accessibility_new_rounded, size: 56, color: AppColors.primary),
               const SizedBox(height: AppSpacing.xs),
               Text('Hello, $displayName', style: textTheme.headlineMedium, textAlign: TextAlign.center),
             ],
@@ -89,7 +91,7 @@ class _PatientUnlockScreenState extends State<PatientUnlockScreen> {
           child: ElevatedButton.icon(
             style: ElevatedButton.styleFrom(textStyle: textTheme.headlineSmall),
             icon: session.isBusy
-                ? const SizedBox(
+                ? SizedBox(
                     width: 28,
                     height: 28,
                     child: CircularProgressIndicator(strokeWidth: 3, color: AppColors.onPrimary),
@@ -180,12 +182,17 @@ class _PatientUnlockScreenState extends State<PatientUnlockScreen> {
           ElevatedButton(
             onPressed: session.isBusy ? null : () => _submitPairing(session),
             child: session.isBusy
-                ? const SizedBox(
+                ? SizedBox(
                     height: 24,
                     width: 24,
                     child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.onPrimary),
                   )
                 : const Text('Pair This Phone & Open'),
+          ),
+          ForgotPasswordButton(emailController: _emailController, label: 'Forgot passcode?'),
+          const GoogleSignInSection(
+            role: UserRole.patient,
+            hint: 'If your caregiver added you with your own Gmail, sign in with it here.',
           ),
           if (hasExistingPairing) ...[
             const SizedBox(height: AppSpacing.sm),

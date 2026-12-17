@@ -160,7 +160,7 @@ class _SceneGrid extends StatelessWidget {
                     children: [
                       Icon(cell.item.icon, size: 42, color: cell.color),
                       if (isFound)
-                        const Positioned(
+                        Positioned(
                           top: 2,
                           right: 2,
                           child: Icon(Icons.check_circle_rounded, size: 22, color: AppColors.calmSuccess),

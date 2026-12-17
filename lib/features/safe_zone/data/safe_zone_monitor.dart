@@ -19,7 +19,15 @@ class SafeZoneMonitor {
   final LocationSource location;
   final DateTime Function() _now;
 
-  Future<CheckOutcome> checkOnce(PatientProfile patient) async {
+  /// A trail point is added when the patient moved at least this far...
+  static const double trailMinMoveMeters = 20;
+
+  /// ...or this long after the previous point, so a still patient shows up too.
+  static const Duration trailMaxGap = Duration(minutes: 10);
+
+  /// Checks [liveReading] when given (from the live position stream), otherwise
+  /// asks the phone for a fresh fix.
+  Future<CheckOutcome> checkOnce(PatientProfile patient, {LocationReading? liveReading}) async {
     final zone = await repo.getZone(patient.patientId);
     if (zone == null) return CheckOutcome.notConfigured;
     if (!zone.isEnabled) return CheckOutcome.monitoringOff;
@@ -28,14 +36,36 @@ class SafeZoneMonitor {
     if (status == null || !status.consentGiven || !status.sharingEnabled) return CheckOutcome.noConsent;
 
     final access = await location.access();
-    final reading = access == LocationAccess.denied ? null : await location.current();
+    final fix = liveReading ?? (access == LocationAccess.denied ? null : await location.current());
     final now = _now();
-    if (reading == null) {
+    if (fix == null) {
       await confirmOrQueue(repo.saveStatus(status.copyWith(permission: access.name, updatedAt: now)));
       return CheckOutcome.noLocation;
     }
 
+    final reading = fix;
     final check = checkReading(zone, reading, zoneStatusFromName(status.zoneStatus));
+
+    final lastTrail = status.trailAt;
+    final moved = status.latitude == null || status.longitude == null
+        ? double.infinity
+        : distanceMeters(status.latitude!, status.longitude!, reading.latitude, reading.longitude);
+    final addTrail = reading.accuracyMeters <= 100 &&
+        (lastTrail == null || moved >= trailMinMoveMeters || reading.at.difference(lastTrail) >= trailMaxGap);
+    if (addTrail) {
+      final pointId = repo.newId(FirestoreCollections.locationTrail);
+      await confirmOrQueue(repo.addTrailPoint(TrailPoint(
+        pointId: pointId,
+        patientId: patient.patientId,
+        latitude: reading.latitude,
+        longitude: reading.longitude,
+        accuracyMeters: reading.accuracyMeters,
+        distanceMeters: check.distance,
+        zoneStatus: check.status.name,
+        recordedAt: reading.at,
+      )));
+    }
+
     await confirmOrQueue(repo.saveStatus(status.copyWith(
       permission: access.name,
       latitude: reading.latitude,
@@ -44,6 +74,7 @@ class SafeZoneMonitor {
       distanceMeters: check.distance,
       zoneStatus: check.status.name,
       checkedAt: reading.at,
+      trailAt: addTrail ? reading.at : null,
       updatedAt: now,
     )));
 

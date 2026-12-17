@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:dementia_care/shared/widgets/dark_mode_toggle.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/constants/app_constants.dart';
@@ -48,7 +49,7 @@ class RoleEntryScreen extends StatelessWidget {
                           ),
                           child: Column(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.favorite_rounded,
                                 size: 48,
                                 color: AppColors.primary,
@@ -123,6 +124,8 @@ class RoleEntryScreen extends StatelessWidget {
                             onChanged: (_) => session.toggleHighContrast(),
                           ),
                         ),
+                        const SizedBox(height: AppSpacing.xs),
+                        const Card(child: DarkModeSwitch()),
                       ],
                     ),
                   ),

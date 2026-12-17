@@ -1123,6 +1123,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get strongerColoursHint => 'High contrast for easier reading';
 
   @override
+  String get darkMode => 'Dark Mode';
+
+  @override
+  String get darkModeHint => 'Dark background, softer on the eyes at night';
+
+  @override
   String syncFilesWaiting(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -26,6 +26,7 @@ class SessionController extends ChangeNotifier {
 
   double _textScale = 1.0;
   bool _highContrast = false;
+  bool _darkMode = false;
   bool _ttsEnabled = true;
   String _languageCode = 'en';
 
@@ -48,6 +49,7 @@ class SessionController extends ChangeNotifier {
 
   double get textScale => _textScale;
   bool get highContrast => _highContrast;
+  bool get darkMode => _darkMode;
   bool get ttsEnabled => _ttsEnabled;
   String get languageCode => _languageCode;
 
@@ -64,6 +66,11 @@ class SessionController extends ChangeNotifier {
 
     try {
       _pairedPatient = await _pairingStore.getPairedPatient();
+      try {
+        _darkMode = await _pairingStore.readDarkMode();
+      } catch (error) {
+        debugPrint('Dark mode preference unavailable: $error');
+      }
       final auth = _authService;
       if (auth != null) {
         final restored = await auth.restoreActiveSession();
@@ -99,6 +106,34 @@ class SessionController extends ChangeNotifier {
       );
       _applySession(result);
     });
+  }
+
+  /// Google sign-in and reset emails, when the sign-in service offers them.
+  AccountAccessService? get accountAccess {
+    final auth = _authService;
+    return auth is AccountAccessService ? auth as AccountAccessService : null;
+  }
+
+  Future<bool> signInWithGoogle(UserRole role) {
+    return _runAuthAction(() async {
+      final access = accountAccess;
+      if (access == null) throw const AuthFailure('Google sign-in needs Firebase to be set up.');
+      _applySession(await access.signInWithGoogle(role: role));
+    });
+  }
+
+  /// Sends a reset link; returns null on success, or what went wrong.
+  Future<String?> sendPasswordReset(String email) async {
+    final access = accountAccess;
+    if (access == null) return 'Password reset needs Firebase to be set up.';
+    try {
+      await access.sendPasswordReset(email);
+      return null;
+    } on AuthFailure catch (e) {
+      return e.message;
+    } catch (e) {
+      return 'Could not send the email: $e';
+    }
   }
 
   Future<bool> registerCaregiver({
@@ -217,6 +252,27 @@ class SessionController extends ChangeNotifier {
     });
   }
 
+  /// After a passcode reset, keeps this device's pairing working when it is
+  /// paired with that patient. Other phones must be paired again.
+  Future<void> updatePairedLogin({
+    required String patientId,
+    required String email,
+    required String passcode,
+  }) async {
+    final paired = _pairedPatient;
+    if (paired == null || paired.patientId != patientId) return;
+    final record = PairedPatientRecord(
+      patientId: paired.patientId,
+      patientUid: paired.patientUid,
+      displayName: paired.displayName,
+      email: email.isEmpty ? paired.email : email,
+      assistedCredential: passcode,
+    );
+    await _pairingStore.savePairedPatient(record);
+    _pairedPatient = record;
+    notifyListeners();
+  }
+
   /// Opens the paired patient's home on this phone. No PIN.
   Future<bool> openPairedPatientHome() async {
     final paired = _pairedPatient;
@@ -272,6 +328,12 @@ class SessionController extends ChangeNotifier {
   void toggleHighContrast() {
     _highContrast = !_highContrast;
     notifyListeners();
+  }
+
+  void toggleDarkMode() {
+    _darkMode = !_darkMode;
+    notifyListeners();
+    _pairingStore.saveDarkMode(_darkMode).catchError((Object e) => debugPrint('Dark mode not saved: $e'));
   }
 
   void toggleTts() {

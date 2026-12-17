@@ -1,3 +1,4 @@
+import 'package:dementia_care/features/authentication/presentation/account_access_buttons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
@@ -79,7 +80,7 @@ class _CaregiverAuthScreenState extends State<CaregiverAuthScreen> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.family_restroom_rounded,
                             size: 36,
                             color: AppColors.secondary,
@@ -176,11 +177,12 @@ class _CaregiverAuthScreenState extends State<CaregiverAuthScreen> {
                         return null;
                       },
                     ),
+                    if (!_isRegisterMode) ForgotPasswordButton(emailController: _emailController),
                     const SizedBox(height: AppSpacing.lg),
                     ElevatedButton(
                       onPressed: session.isBusy ? null : () => _submit(session),
                       child: session.isBusy
-                          ? const SizedBox(
+                          ? SizedBox(
                               height: 24,
                               width: 24,
                               child: CircularProgressIndicator(
@@ -207,6 +209,10 @@ class _CaregiverAuthScreenState extends State<CaregiverAuthScreen> {
                             ? 'Already have a Caregiver account? Sign In'
                             : 'New caregiver? Create an account',
                       ),
+                    ),
+                    const GoogleSignInSection(
+                      role: UserRole.caregiver,
+                      hint: 'Use your own Gmail. The first time, a caregiver account is made for you.',
                     ),
                   ],
                 ),

@@ -2,18 +2,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 
-/// Builds standard and high-contrast Material 3 themes for the application.
+/// Builds light/dark and standard/high-contrast Material 3 themes for the application.
 class AppTheme {
   AppTheme._();
 
-  static ThemeData buildTheme({required bool highContrast}) {
+  static ThemeData buildTheme({required bool highContrast, bool dark = false}) {
+    // Screens read AppColors directly, so it must match before building.
+    AppColors.dark = dark;
     final background =
         highContrast ? AppColors.highContrastBackground : AppColors.background;
     final textPrimary =
         highContrast ? AppColors.highContrastText : AppColors.textPrimary;
     final primary =
         highContrast ? AppColors.highContrastPrimary : AppColors.primary;
-    final borderColor = highContrast ? Colors.black : AppColors.border;
+    final borderColor = highContrast ? AppColors.highContrastText : AppColors.border;
     final borderWidth = highContrast ? 2.0 : 1.2;
 
     final colorScheme = ColorScheme.fromSeed(
@@ -24,11 +26,20 @@ class AppTheme {
       surface: AppColors.surface,
       onSurface: textPrimary,
       error: AppColors.gentleCoral,
-      brightness: Brightness.light,
+      brightness: dark ? Brightness.dark : Brightness.light,
+    ).copyWith(
+      surfaceContainerLowest: AppColors.surface,
+      surfaceContainerLow: AppColors.surface,
+      surfaceContainer: AppColors.surfaceMuted,
+      surfaceContainerHigh: AppColors.surfaceMuted,
+      surfaceContainerHighest: AppColors.surfaceMuted,
+      outline: borderColor,
+      outlineVariant: AppColors.border,
     );
 
     return ThemeData(
       useMaterial3: true,
+      brightness: dark ? Brightness.dark : Brightness.light,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: background,
       appBarTheme: AppBarTheme(
@@ -41,6 +52,16 @@ class AppTheme {
           fontSize: 22,
           fontWeight: FontWeight.w700,
         ),
+      ),
+      dialogTheme: DialogThemeData(backgroundColor: AppColors.surface),
+      bottomSheetTheme: BottomSheetThemeData(backgroundColor: AppColors.surface),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: AppColors.surfaceMuted,
+        indicatorColor: AppColors.primarySoft,
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: dark ? const Color(0xFFE9EEEC) : const Color(0xFF2B3134),
+        contentTextStyle: TextStyle(color: dark ? const Color(0xFF121614) : Colors.white, fontSize: 16),
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,

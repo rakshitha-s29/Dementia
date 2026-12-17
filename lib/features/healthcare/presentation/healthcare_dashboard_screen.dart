@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:dementia_care/shared/widgets/dark_mode_toggle.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/constants/app_routes.dart';
@@ -37,6 +38,7 @@ class _HealthcareDashboardScreenState extends State<HealthcareDashboardScreen> {
       appBar: AppBar(
         title: const Text('Healthcare Portal'),
         actions: [
+          const DarkModeButton(),
           IconButton(
             tooltip: 'Sign out',
             icon: const Icon(Icons.logout_rounded),
@@ -137,7 +139,7 @@ class _PatientsTab extends StatelessWidget {
           Card(
             margin: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: ListTile(
-              leading: const CircleAvatar(
+              leading: CircleAvatar(
                 backgroundColor: AppColors.primarySoft,
                 child: Icon(Icons.person_rounded, color: AppColors.primary),
               ),

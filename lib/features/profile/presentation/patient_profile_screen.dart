@@ -1,3 +1,4 @@
+import 'package:dementia_care/shared/widgets/dark_mode_toggle.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/services/offline_write.dart';
@@ -84,7 +85,7 @@ class PatientProfileScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(AppSpacing.md),
                 child: Row(
                   children: [
-                    const CircleAvatar(
+                    CircleAvatar(
                       radius: 36,
                       backgroundColor: AppColors.primarySoft,
                       child: Icon(Icons.person_rounded, size: 40, color: AppColors.primary),
@@ -140,6 +141,8 @@ class PatientProfileScreen extends StatelessWidget {
                     value: session.highContrast,
                     onChanged: (_) => session.toggleHighContrast(),
                   ),
+                  const Divider(height: 1),
+                  DarkModeSwitch(titleStyle: textTheme.titleMedium),
                   const Divider(height: 1),
                   SwitchListTile(
                     secondary: const Icon(Icons.record_voice_over_rounded, size: 30),

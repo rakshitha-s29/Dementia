@@ -160,7 +160,7 @@ class _CardTile extends StatelessWidget {
                       ),
                     ],
                   )
-                : const Center(
+                : Center(
                     child: Icon(Icons.question_mark_rounded, size: 40, color: AppColors.onPrimary),
                   ),
           ),

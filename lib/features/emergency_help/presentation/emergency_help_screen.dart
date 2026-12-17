@@ -154,7 +154,7 @@ class EmergencyHelpScreen extends StatelessWidget {
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.gentleCoral,
-                  side: const BorderSide(color: AppColors.gentleCoral, width: 1.6),
+                  side: BorderSide(color: AppColors.gentleCoral, width: 1.6),
                 ),
                 icon: const Icon(Icons.local_hospital_rounded),
                 label: Text(context.l10n.helpEmergencyServices(emergencyServicesNumber)),

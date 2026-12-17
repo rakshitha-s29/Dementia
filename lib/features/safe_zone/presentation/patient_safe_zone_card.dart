@@ -11,12 +11,19 @@ import 'package:dementia_care/features/safe_zone/data/background_checks.dart';
 import 'package:dementia_care/features/safe_zone/data/location_source.dart';
 import 'package:dementia_care/features/safe_zone/data/safe_zone_monitor.dart';
 import 'package:dementia_care/features/safe_zone/data/safe_zone_repository.dart';
+import 'package:dementia_care/features/safe_zone/domain/geofence.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/hub_ui.dart';
 import 'package:dementia_care/l10n/l10n.dart';
 
-/// How often to check while the patient has the app open.
+/// How often to check while the patient has the app open (a fallback: the
+/// live position stream below reports movement as it happens).
 const Duration foregroundCheckInterval = Duration(minutes: 5);
+
+/// While the app is open, a live position is sent when the patient has moved
+/// this far, or after [liveMaxGap] if they've stayed put.
+const double liveMinMoveMeters = 25;
+const Duration liveMaxGap = Duration(minutes: 2);
 
 /// Shown on the patient's home screen when a caregiver has switched on
 /// safe-zone monitoring. Asks the patient for consent in plain words, guides
@@ -32,6 +39,9 @@ class PatientSafeZoneCard extends StatefulWidget {
 
 class _PatientSafeZoneCardState extends State<PatientSafeZoneCard> with WidgetsBindingObserver {
   Timer? _timer;
+  StreamSubscription<LocationReading>? _live;
+  LocationReading? _lastSent;
+  bool _checking = false;
   bool _dismissed = false;
   bool _working = false;
 
@@ -49,6 +59,7 @@ class _PatientSafeZoneCardState extends State<PatientSafeZoneCard> with WidgetsB
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
+    _stopLive();
     super.dispose();
   }
 
@@ -56,19 +67,56 @@ class _PatientSafeZoneCardState extends State<PatientSafeZoneCard> with WidgetsB
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // Coming back from Settings (permission change) or from the background.
     if (state == AppLifecycleState.resumed) _refreshPermissionThenCheck();
+    // The background task takes over while the app is not in front.
+    if (state == AppLifecycleState.paused) _stopLive();
+  }
+
+  void _stopLive() {
+    _live?.cancel();
+    _live = null;
+  }
+
+  /// Follows the phone's position while the app is open, so caregivers see
+  /// movement within a minute or two instead of every 15 minutes.
+  void _startLive() {
+    if (_live != null || !mounted) return;
+    _live = context.read<LocationSource>().watch().listen(
+      (reading) {
+        final last = _lastSent;
+        final due = last == null ||
+            reading.at.difference(last.at) >= liveMaxGap ||
+            distanceMeters(last.latitude, last.longitude, reading.latitude, reading.longitude) >= liveMinMoveMeters;
+        if (due) _checkNow(reading: reading);
+      },
+      onError: (Object error) {
+        debugPrint('Live location stopped: $error');
+        _stopLive();
+      },
+      cancelOnError: true,
+    );
   }
 
   PatientProfile? get _patient => context.read<SessionController>().activePatient;
 
-  Future<void> _checkNow() async {
+  Future<void> _checkNow({LocationReading? reading}) async {
+    if (!mounted || _checking) return;
     final patient = _patient;
     final repo = context.read<SafeZoneRepository?>();
-    if (!mounted || patient == null || repo == null) return;
+    if (patient == null || repo == null) return;
+    _checking = true;
     try {
-      await SafeZoneMonitor(repo: repo, location: context.read<LocationSource>(), clock: widget.clock)
-          .checkOnce(patient);
+      final outcome = await SafeZoneMonitor(repo: repo, location: context.read<LocationSource>(), clock: widget.clock)
+          .checkOnce(patient, liveReading: reading);
+      if (outcome == CheckOutcome.checked) {
+        if (reading != null) _lastSent = reading;
+        _startLive();
+      } else {
+        _stopLive();
+      }
     } catch (error) {
       debugPrint('Safe-zone check failed: $error');
+    } finally {
+      _checking = false;
     }
   }
 
@@ -214,7 +262,7 @@ class _PatientSafeZoneCardState extends State<PatientSafeZoneCard> with WidgetsB
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: Row(
               children: [
-                const Icon(Icons.location_on_rounded, size: 18, color: AppColors.primary),
+                Icon(Icons.location_on_rounded, size: 18, color: AppColors.primary),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(

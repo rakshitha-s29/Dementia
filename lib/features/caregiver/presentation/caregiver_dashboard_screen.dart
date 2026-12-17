@@ -1,3 +1,4 @@
+import 'package:dementia_care/shared/widgets/dark_mode_toggle.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/services/push_notification_service.dart';
@@ -60,6 +61,7 @@ class _CaregiverDashboardScreenState extends State<CaregiverDashboardScreen> {
         appBar: AppBar(
           title: const Text('Caregiver Hub'),
           actions: [
+            const DarkModeButton(),
             IconButton(
               tooltip: unread == 0 ? 'Alerts' : '$unread new alerts',
               icon: Badge(

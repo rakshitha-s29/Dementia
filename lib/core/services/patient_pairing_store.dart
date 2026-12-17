@@ -85,6 +85,13 @@ class PatientPairingStore {
     }
   }
 
+  /// Dark mode on this device (not secret; kept here so all device prefs live together).
+  Future<bool> readDarkMode() async => (await _store.read(_darkModeKey)) == 'true';
+
+  Future<void> saveDarkMode(bool on) => _store.write(_darkModeKey, on ? 'true' : 'false');
+
+  static const _darkModeKey = 'pref_dark_mode';
+
   Future<void> clearPairedPatient() async {
     await _store.delete(_pairedPatientKey);
   }

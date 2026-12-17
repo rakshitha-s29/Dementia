@@ -22,6 +22,9 @@ class FirestoreCollections {
   static const String safeZone = 'safeZone';
   static const String locationEvents = 'locationEvents';
 
+  /// Movement trail points from the patient's phone (kept for the live map).
+  static const String locationTrail = 'locationTrail';
+
   /// Latest location + sharing consent, written only by the patient's phone.
   static const String patientLocations = 'patientLocations';
 
@@ -29,4 +32,7 @@ class FirestoreCollections {
   static const String appointments = 'appointments';
   static const String medicalReports = 'medicalReports';
   static const String notifications = 'notifications';
+
+  /// Patient sign-in email + passcode, readable only by linked caregivers.
+  static const String patientLogins = 'patientLogins';
 }

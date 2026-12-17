@@ -1,3 +1,4 @@
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +13,8 @@ import 'package:dementia_care/features/safe_zone/data/safe_zone_monitor.dart';
 import 'package:dementia_care/features/safe_zone/data/safe_zone_repository.dart';
 import 'package:dementia_care/features/safe_zone/domain/geofence.dart';
 import 'package:dementia_care/features/safe_zone/presentation/patient_safe_zone_card.dart';
+import 'package:dementia_care/features/safe_zone/domain/movement.dart';
+import 'package:dementia_care/features/safe_zone/presentation/safe_zone_map.dart';
 import 'package:dementia_care/features/safe_zone/presentation/safe_zone_tab.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/l10n/app_localizations.dart';
@@ -54,6 +57,7 @@ PatientLocationStatus _status({
   String zoneStatus = 'unknown',
   DateTime? checkedAt,
   double? distance,
+  (double, double)? at,
 }) =>
     PatientLocationStatus(
       patientId: 'pat_1',
@@ -63,8 +67,9 @@ PatientLocationStatus _status({
       zoneStatus: zoneStatus,
       checkedAt: checkedAt,
       distanceMeters: distance,
-      latitude: checkedAt == null ? null : _home.$1,
-      longitude: checkedAt == null ? null : _home.$2,
+      latitude: checkedAt == null ? null : (at ?? _home).$1,
+      longitude: checkedAt == null ? null : (at ?? _home).$2,
+      accuracyMeters: checkedAt == null ? null : 20,
       updatedAt: _now,
     );
 
@@ -106,6 +111,15 @@ class _FakeRepo implements SafeZoneRepository {
   @override
   Future<void> sendNotification(AppNotification n) async => notifications.add(n);
 
+  final List<TrailPoint> trail = [];
+
+  @override
+  Stream<List<TrailPoint>> watchTrail(String patientId, DateTime since) =>
+      Stream.value(trail.where((p) => !p.recordedAt.isBefore(since)).toList());
+
+  @override
+  Future<void> addTrailPoint(TrailPoint point) async => trail.add(point);
+
   @override
   String newId(String collection) => '${collection}_${_id++}';
 }
@@ -133,7 +147,10 @@ class _FakeLocation implements LocationSource {
   Future<void> openSettings() async => settingsOpened++;
 
   @override
-  Future<LocationReading?> current() async => fix;
+  Future<LocationReading?> current({bool precise = false}) async => fix;
+
+  @override
+  Stream<LocationReading> watch() => const Stream.empty();
 }
 
 class _FakeScheduler implements BackgroundCheckScheduler {
@@ -249,8 +266,9 @@ void main() {
       required _FakeRepo repo,
       _FakeLocation? location,
       UserRole role = UserRole.patient,
+      double height = 2400,
     }) async {
-      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.physicalSize = Size(1080, height);
       tester.view.devicePixelRatio = 2.625;
       addTearDown(tester.view.reset);
       final loc = location ?? _FakeLocation(fix: _at(_north(10)));
@@ -333,13 +351,19 @@ void main() {
       final repo = _FakeRepo();
       await pump(
         tester,
-        SafeZoneTab(patient: _patient(), clock: () => _now),
+        SafeZoneTab(patient: _patient(), clock: () => _now, mapTileUrl: null),
         repo: repo,
         location: _FakeLocation(fix: _at(_home)),
         role: UserRole.caregiver,
       );
       expect(find.text('Set Up a Safe Zone'), findsOneWidget);
       await tester.tap(find.text('Use My Current Location'));
+      await tester.pumpAndSettle();
+      // The fix and its accuracy are shown before anything is saved.
+      expect(find.text('Set Home Here?'), findsOneWidget);
+      expect(find.text('Accurate to about 20 m.'), findsOneWidget);
+      expect(repo.savedZones, isEmpty);
+      await tester.tap(find.text('Set Home Here'));
       await tester.pumpAndSettle();
       final saved = repo.savedZones.single;
       expect((saved.centerLatitude, saved.centerLongitude), _home);
@@ -369,6 +393,7 @@ void main() {
         SafeZoneTab(
           patient: _patient(),
           clock: () => _now,
+          mapTileUrl: null,
           openUrl: (u) async {
             opened.add(u);
             return true;
@@ -376,6 +401,7 @@ void main() {
         ),
         repo: repo,
         role: UserRole.caregiver,
+        height: 6000,
       );
 
       expect(find.text('OUTSIDE the safe zone'), findsOneWidget);
@@ -385,22 +411,179 @@ void main() {
       await tester.tap(find.text('Open Last Location in Maps'));
       expect(opened.single.toString(), contains('google.com/maps/search/?api=1&query=12.971600,77.594600'));
 
-      await tester.scrollUntilVisible(find.text('Left the safe zone'), 300, scrollable: find.byType(Scrollable).first);
       expect(find.text('Left the safe zone'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.textContaining('Do not rely on it in an emergency'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
+      expect(find.textContaining('Do not rely on it in an emergency'), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.text('Monitoring'), -300, scrollable: find.byType(Scrollable).first);
       await tester.ensureVisible(find.text('Monitoring'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Monitoring'));
       await tester.pumpAndSettle();
       expect(repo.savedZones.last.isEnabled, isFalse);
     });
+
+    testWidgets('caregiver sees the map and live movement; Home is locked while the patient is outside',
+        (tester) async {
+      final repo = _FakeRepo()
+        ..zone = _zone()
+        ..status = _status(zoneStatus: 'outside', checkedAt: _now, distance: 700, at: _north(700));
+      repo.trail.addAll([
+        _point(400, 'outside', 10),
+        _point(550, 'outside', 5),
+        _point(700, 'outside', 0),
+      ]);
+      await pump(
+        tester,
+        SafeZoneTab(patient: _patient(), clock: () => _now, mapTileUrl: null),
+        repo: repo,
+        location: _FakeLocation(fix: _at(_home)),
+        role: UserRole.caregiver,
+        height: 6000,
+      );
+
+      expect(find.byType(SafeZoneMap), findsOneWidget);
+      expect(find.text('Live Movement'), findsOneWidget);
+      expect(find.textContaining('outside the safe zone and moving away'), findsOneWidget);
+      expect(find.text('Away from Home'), findsOneWidget);
+
+      // Tapping the map never moves Home.
+      await tester.tapAt(tester.getTopLeft(find.byType(FlutterMap)) + const Offset(60, 120));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+
+      expect(find.textContaining('Home is locked: Ramesh is outside the safe zone'), findsOneWidget);
+      await tester.tap(find.text('Move to My Location'));
+      await tester.tap(find.text('Enter Coordinates'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(repo.savedZones, isEmpty);
+    });
+
+    testWidgets('Home can be moved while the patient is inside the zone', (tester) async {
+      final repo = _FakeRepo()
+        ..zone = _zone()
+        ..status = _status(zoneStatus: 'inside', checkedAt: _now, distance: 50, at: _north(50));
+      await pump(
+        tester,
+        SafeZoneTab(patient: _patient(), clock: () => _now, mapTileUrl: null),
+        repo: repo,
+        location: _FakeLocation(fix: _at(_north(30))),
+        role: UserRole.caregiver,
+        height: 6000,
+      );
+      expect(find.textContaining('Ramesh is inside the safe zone, so Home can be changed'), findsOneWidget);
+      await tester.tap(find.text('Move to My Location'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Set Home Here'));
+      await tester.pumpAndSettle();
+      expect(repo.savedZones.single.centerLatitude, closeTo(_north(30).$1, 1e-9));
+    });
+
+    test('homeLock: setup, inside, outside, and old or rough fixes', () {
+      final zone = _zone();
+      expect(homeLock(null, null, _now), HomeLock.setup);
+      expect(homeLock(zone, _status(), _now), HomeLock.setup, reason: 'phone has not reported yet');
+      expect(homeLock(zone, _status(checkedAt: _now, at: _north(100)), _now), HomeLock.open);
+      expect(homeLock(zone, _status(checkedAt: _now, at: _north(400)), _now), HomeLock.patientOutside);
+      expect(
+        homeLock(zone, _status(checkedAt: _now.subtract(const Duration(hours: 1))), _now),
+        HomeLock.noRecentFix,
+      );
+    });
   });
+
+  group('movement trail', () {
+    test('the phone adds a trail point when it moves or after a quiet spell', () async {
+      final repo = _FakeRepo()
+        ..zone = _zone()
+        ..status = _status();
+      final loc = _FakeLocation(fix: _at(_north(10)));
+      var clock = _now;
+      final monitor = SafeZoneMonitor(repo: repo, location: loc, clock: () => clock);
+
+      await monitor.checkOnce(_patient(), liveReading: _reading(_north(10), clock));
+      expect(repo.trail, hasLength(1));
+
+      clock = _now.add(const Duration(minutes: 1));
+      await monitor.checkOnce(_patient(), liveReading: _reading(_north(15), clock));
+      expect(repo.trail, hasLength(1), reason: 'moved only 5 m a minute later');
+
+      clock = _now.add(const Duration(minutes: 2));
+      await monitor.checkOnce(_patient(), liveReading: _reading(_north(80), clock));
+      expect(repo.trail, hasLength(2));
+      expect(repo.trail.last.distanceMeters, closeTo(80, 1));
+
+      clock = _now.add(const Duration(minutes: 13));
+      await monitor.checkOnce(_patient(), liveReading: _reading(_north(80), clock));
+      expect(repo.trail, hasLength(3), reason: 'a still patient still shows up every 10 minutes');
+    });
+
+    test('analysis: walking away outside the zone needs action', () {
+      final m = const MovementAnalyzer().analyze(
+        [_point(400, 'outside', 10), _point(550, 'outside', 5), _point(700, 'outside', 0)],
+        _zone(),
+        _now,
+        name: 'Ramesh',
+      );
+      expect(m.alert, MovementAlert.act);
+      expect(m.direction, MovementDirection.awayFromHome);
+      expect(m.state, MovementState.walking);
+      expect(m.distanceTravelledMeters, closeTo(300, 2));
+      expect(m.farthestMeters, closeTo(700, 1));
+      expect(m.timeOutside, const Duration(minutes: 10));
+    });
+
+    test('analysis: heading back is watched, fast movement is flagged', () {
+      final back =
+          const MovementAnalyzer().analyze([_point(900, 'outside', 10), _point(600, 'outside', 0)], _zone(), _now);
+      expect(back.alert, MovementAlert.watch);
+      expect(back.direction, MovementDirection.towardsHome);
+
+      final car = const MovementAnalyzer()
+          .analyze([_point(500, 'outside', 2), _point(1500, 'outside', 0)], _zone(), _now, name: 'Ramesh');
+      expect(car.state, MovementState.travelling);
+      expect(car.alert, MovementAlert.act);
+      expect(car.headline, contains('moving fast'));
+    });
+
+    test('analysis: GPS jitter at home is not movement, and old data is stale', () {
+      final home = const MovementAnalyzer().analyze(
+        [
+          _point(5, 'inside', 20, accuracy: 30),
+          _point(25, 'inside', 10, accuracy: 30),
+          _point(10, 'inside', 0, accuracy: 30)
+        ],
+        _zone(),
+        _now,
+      );
+      expect(home.alert, MovementAlert.calm);
+      expect(home.state, MovementState.still);
+      expect(home.distanceTravelledMeters, 0);
+
+      final old = const MovementAnalyzer().analyze([_point(10, 'inside', 90)], _zone(), _now);
+      expect(old.stale, isTrue);
+      expect(old.alert, MovementAlert.watch);
+      expect(old.state, MovementState.unknown);
+    });
+  });
+}
+
+LocationReading _reading((double, double) p, DateTime at) =>
+    LocationReading(latitude: p.$1, longitude: p.$2, accuracyMeters: 15, at: at);
+
+/// A trail point [meters] north of home, [minutesAgo] before _now.
+TrailPoint _point(double meters, String zoneStatus, int minutesAgo, {double accuracy = 15}) {
+  final p = _north(meters);
+  return TrailPoint(
+    pointId: 'tp_${meters}_$minutesAgo',
+    patientId: 'pat_1',
+    latitude: p.$1,
+    longitude: p.$2,
+    accuracyMeters: accuracy,
+    distanceMeters: meters,
+    zoneStatus: zoneStatus,
+    recordedAt: _now.subtract(Duration(minutes: minutesAgo)),
+  );
 }
 
 class _Mem implements KeyValueSecureStore {

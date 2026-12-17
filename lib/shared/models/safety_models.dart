@@ -127,9 +127,13 @@ class PatientLocationStatus {
     this.distanceMeters,
     this.zoneStatus = 'unknown',
     this.checkedAt,
+    this.trailAt,
   });
 
   final String patientId;
+
+  /// When the last point was added to the movement trail.
+  final DateTime? trailAt;
 
   /// The patient agreed on their own phone to share location with caregivers.
   final bool consentGiven;
@@ -163,6 +167,7 @@ class PatientLocationStatus {
     double? distanceMeters,
     String? zoneStatus,
     DateTime? checkedAt,
+    DateTime? trailAt,
     required DateTime updatedAt,
   }) =>
       PatientLocationStatus(
@@ -177,6 +182,7 @@ class PatientLocationStatus {
         distanceMeters: distanceMeters ?? this.distanceMeters,
         zoneStatus: zoneStatus ?? this.zoneStatus,
         checkedAt: checkedAt ?? this.checkedAt,
+        trailAt: trailAt ?? this.trailAt,
         updatedAt: updatedAt,
       );
 
@@ -193,6 +199,7 @@ class PatientLocationStatus {
       distanceMeters: (map['distanceMeters'] as num?)?.toDouble(),
       zoneStatus: map['zoneStatus'] as String? ?? 'unknown',
       checkedAt: FirestoreModelHelper.parseNullableDateTime(map['checkedAt']),
+      trailAt: FirestoreModelHelper.parseNullableDateTime(map['trailAt']),
       updatedAt: FirestoreModelHelper.parseDateTime(map['updatedAt']),
     );
   }
@@ -210,6 +217,7 @@ class PatientLocationStatus {
       'distanceMeters': distanceMeters,
       'zoneStatus': zoneStatus,
       'checkedAt': checkedAt != null ? Timestamp.fromDate(checkedAt!) : null,
+      'trailAt': trailAt != null ? Timestamp.fromDate(trailAt!) : null,
       'updatedAt': Timestamp.fromDate(updatedAt),
     };
   }
@@ -262,4 +270,53 @@ class AppNotification {
       'createdAt': Timestamp.fromDate(createdAt),
     };
   }
+}
+
+/// One point of the patient's movement trail (patient phone → caregivers).
+class TrailPoint {
+  const TrailPoint({
+    required this.pointId,
+    required this.patientId,
+    required this.latitude,
+    required this.longitude,
+    required this.accuracyMeters,
+    required this.distanceMeters,
+    required this.zoneStatus,
+    required this.recordedAt,
+  });
+
+  final String pointId;
+  final String patientId;
+  final double latitude;
+  final double longitude;
+  final double accuracyMeters;
+
+  /// Distance from the safe-zone centre.
+  final double distanceMeters;
+
+  /// inside | outside | uncertain | unknown, as decided on the phone.
+  final String zoneStatus;
+  final DateTime recordedAt;
+
+  factory TrailPoint.fromMap(Map<String, dynamic> map, {String? id}) => TrailPoint(
+        pointId: id ?? (map['pointId'] as String? ?? ''),
+        patientId: map['patientId'] as String? ?? '',
+        latitude: (map['latitude'] as num?)?.toDouble() ?? 0,
+        longitude: (map['longitude'] as num?)?.toDouble() ?? 0,
+        accuracyMeters: (map['accuracyMeters'] as num?)?.toDouble() ?? 0,
+        distanceMeters: (map['distanceMeters'] as num?)?.toDouble() ?? 0,
+        zoneStatus: map['zoneStatus'] as String? ?? 'unknown',
+        recordedAt: FirestoreModelHelper.parseDateTime(map['recordedAt']),
+      );
+
+  Map<String, dynamic> toMap() => {
+        'pointId': pointId,
+        'patientId': patientId,
+        'latitude': latitude,
+        'longitude': longitude,
+        'accuracyMeters': accuracyMeters,
+        'distanceMeters': distanceMeters,
+        'zoneStatus': zoneStatus,
+        'recordedAt': Timestamp.fromDate(recordedAt),
+      };
 }

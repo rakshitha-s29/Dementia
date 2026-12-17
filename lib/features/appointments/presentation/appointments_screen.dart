@@ -146,7 +146,7 @@ class AppointmentTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.medical_services_rounded, color: AppColors.secondary),
+              Icon(Icons.medical_services_rounded, color: AppColors.secondary),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Column(

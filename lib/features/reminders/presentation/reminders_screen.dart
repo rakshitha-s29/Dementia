@@ -222,7 +222,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         Text(context.l10n.remindersDoneToday, style: textTheme.titleLarge),
                         for (final r in doneToday)
                           ListTile(
-                            leading: const Icon(Icons.check_circle_rounded, color: AppColors.calmSuccess, size: 30),
+                            leading: Icon(Icons.check_circle_rounded, color: AppColors.calmSuccess, size: 30),
                             title: Text(r.title, style: textTheme.titleMedium),
                           ),
                       ],

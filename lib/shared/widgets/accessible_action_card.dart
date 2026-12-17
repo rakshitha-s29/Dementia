@@ -10,9 +10,9 @@ class AccessibleActionCard extends StatelessWidget {
     required this.title,
     required this.icon,
     required this.onTap,
-    this.accentColor = AppColors.primary,
-    this.backgroundColor = AppColors.surface,
-    this.iconBackgroundColor = AppColors.primarySoft,
+    this.accentColor,
+    this.backgroundColor,
+    this.iconBackgroundColor,
     this.subtitle,
   });
 
@@ -20,9 +20,10 @@ class AccessibleActionCard extends StatelessWidget {
   final String? subtitle;
   final IconData icon;
   final VoidCallback onTap;
-  final Color accentColor;
-  final Color backgroundColor;
-  final Color iconBackgroundColor;
+  /// Defaults follow the light/dark palette.
+  final Color? accentColor;
+  final Color? backgroundColor;
+  final Color? iconBackgroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +33,7 @@ class AccessibleActionCard extends StatelessWidget {
       button: true,
       label: subtitle != null ? '$title. $subtitle' : title,
       child: Material(
-        color: backgroundColor,
+        color: backgroundColor ?? AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
         child: InkWell(
           onTap: onTap,
@@ -53,10 +54,10 @@ class AccessibleActionCard extends StatelessWidget {
                   width: 60,
                   height: 60,
                   decoration: BoxDecoration(
-                    color: iconBackgroundColor,
+                    color: iconBackgroundColor ?? AppColors.primarySoft,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(icon, size: 32, color: accentColor),
+                  child: Icon(icon, size: 32, color: accentColor ?? AppColors.primary),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(

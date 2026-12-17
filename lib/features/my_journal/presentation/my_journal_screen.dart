@@ -651,7 +651,7 @@ class _EntryBubble extends StatelessWidget {
                   ),
                 ),
               if (hasPhoto) ...[
-                SmritiImage(imageUrl: entry.photoUrl, height: 200),
+                SmritiImage(imageUrl: entry.photoUrl, height: 200, viewable: true),
                 const SizedBox(height: AppSpacing.xs),
               ],
               if (hasText) Text(entry.textContent!, style: textTheme.bodyLarge),
@@ -765,7 +765,7 @@ class _Composer extends StatelessWidget {
                       ),
                     if (isRecording)
                       Chip(
-                        avatar: const Icon(Icons.fiber_manual_record_rounded, color: AppColors.gentleCoral),
+                        avatar: Icon(Icons.fiber_manual_record_rounded, color: AppColors.gentleCoral),
                         label: Text(context.l10n.journalRecording),
                         backgroundColor: AppColors.gentleCoralSoft,
                       ),

@@ -102,6 +102,18 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Patient sign-in details (email + passcode) so a caregiver can look them
+    // up. Linked caregivers only: never the patient or healthcare staff.
+    // Passcode resets are written by the resetPatientPasscode function.
+    match /patientLogins/{patientId} {
+      allow read: if isLinkedCaregiver(patientId);
+      allow create, update: if isLinkedCaregiver(patientId) &&
+        request.resource.data.patientId == patientId &&
+        request.resource.data.updatedByUid == request.auth.uid &&
+        request.resource.data.keys().hasOnly(['patientId', 'email', 'passcode', 'updatedAt', 'updatedByUid']);
+      allow delete: if false;
+    }
+
     // Caregiver links
     match /caregiverLinks/{linkId} {
       allow read: if isSignedIn() && (
@@ -248,6 +260,16 @@ service cloud.firestore {
       allow create, update: if isPatientOwner(patientId) &&
         request.resource.data.patientId == patientId;
       allow delete: if false;
+    }
+
+    // Movement trail for the caregiver's live map. Written only by the
+    // patient's own phone; never changed afterwards.
+    match /locationTrail/{pointId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId);
+      allow create: if isPatientOwner(request.resource.data.patientId) &&
+        request.resource.data.pointId == pointId;
+      allow update, delete: if false;
     }
 
     match /locationEvents/{eventId} {

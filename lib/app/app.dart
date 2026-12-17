@@ -16,6 +16,7 @@ import 'package:dementia_care/core/sync/sync_status_banner.dart';
 import 'package:dementia_care/core/theme/app_theme.dart';
 import 'package:dementia_care/l10n/app_localizations.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
+import 'package:dementia_care/features/caregiver/data/patient_login_service.dart';
 import 'package:dementia_care/features/cognitive_games/data/game_repository.dart';
 import 'package:dementia_care/features/healthcare/data/healthcare_repository.dart';
 import 'package:dementia_care/features/safe_zone/data/background_checks.dart';
@@ -78,8 +79,24 @@ class DementiaCareApp extends StatefulWidget {
 }
 
 class _DementiaCareAppState extends State<DementiaCareApp> {
+  /// The dark setting the tree was last built with.
+  bool? _shownDark;
+
+  /// Screens read [AppColors] directly, and widgets that don't look up the
+  /// theme won't rebuild on their own when dark mode flips: rebuild them all
+  /// (state is kept, as with hot reload).
+  void _repaintAll() {
+    void visit(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(visit);
+    }
+
+    WidgetsBinding.instance.rootElement?.visitChildren(visit);
+  }
+
   late final SessionController _sessionController;
   late final TtsService _ttsService;
+  late final PatientLoginService? _patientLoginService;
   late final PatientDataRepository? _patientDataRepository;
   late final PatientMediaService? _patientMediaService;
   late final GameRepository? _gameRepository;
@@ -100,7 +117,8 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
     _ownsController = widget.sessionController == null;
     _ownsTts = widget.ttsService == null;
     _sessionController = widget.sessionController ?? SessionController();
-    _ttsService = widget.ttsService ?? FlutterTtsService();
+    _ttsService = widget.ttsService ??
+        FlutterTtsService(cloud: FirebaseBootstrap.isInitialized ? FirebaseCloudSpeech() : null);
     _patientDataRepository =
         widget.patientDataRepository ?? (FirebaseBootstrap.isInitialized ? FirestorePatientDataRepository() : null);
     _patientMediaService =
@@ -108,6 +126,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
     _gameRepository = widget.gameRepository ?? (FirebaseBootstrap.isInitialized ? FirestoreGameRepository() : null);
     _caregiverRepository =
         widget.caregiverRepository ?? (FirebaseBootstrap.isInitialized ? FirestoreCaregiverRepository() : null);
+    _patientLoginService = FirebaseBootstrap.isInitialized ? FirebasePatientLoginService() : null;
     _pushNotificationService =
         widget.pushNotificationService ?? (FirebaseBootstrap.isInitialized ? FirebasePushNotificationService() : null);
     _healthcareRepository =
@@ -168,6 +187,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
         Provider<GameRepository?>.value(value: _gameRepository),
         Provider<PuzzlePackLoader?>.value(value: _puzzlePack),
         Provider<CaregiverRepository?>.value(value: _caregiverRepository),
+        Provider<PatientLoginService?>.value(value: _patientLoginService),
         Provider<PushNotificationService?>.value(value: _pushNotificationService),
         Provider<HealthcareRepository?>.value(value: _healthcareRepository),
         Provider<RecommendationService?>.value(value: _recommendationService),
@@ -178,10 +198,14 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
       ],
       child: Consumer<SessionController>(
         builder: (context, session, _) {
+          if (_shownDark != null && _shownDark != session.darkMode) {
+            WidgetsBinding.instance.addPostFrameCallback((_) => _repaintAll());
+          }
+          _shownDark = session.darkMode;
           return MaterialApp.router(
             title: AppConstants.appName,
             debugShowCheckedModeBanner: false,
-            theme: AppTheme.buildTheme(highContrast: session.highContrast),
+            theme: AppTheme.buildTheme(highContrast: session.highContrast, dark: session.darkMode),
             routerConfig: _router,
             locale: Locale(session.languageCode),
             // English + Kannada (lib/l10n/*.arb); Material/Cupertino text follows.

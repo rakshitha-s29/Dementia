@@ -1,10 +1,10 @@
-import 'dart:math';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:dementia_care/core/constants/firestore_collections.dart';
 import 'package:dementia_care/core/services/patient_pairing_store.dart';
+import 'package:dementia_care/features/authentication/services/memorable_credentials.dart';
 import 'package:dementia_care/firebase_options.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/repositories/firestore_user_repository.dart';
@@ -94,8 +94,24 @@ abstract class AuthService {
   Future<void> signOut();
 }
 
+/// Sign-in with a person's own Google account, and password-reset emails.
+///
+/// Separate from [AuthService] so offline and test sign-in services don't
+/// have to offer it; screens show these options only when it's available.
+abstract class AccountAccessService {
+  /// Signs in with Google. A new caregiver gets an account straight away; a
+  /// patient must already have been added by their caregiver with this Gmail.
+  Future<AuthSessionResult> signInWithGoogle({required UserRole role});
+
+  /// Emails a password-reset link.
+  Future<void> sendPasswordReset(String email);
+}
+
+/// Made-up test addresses (see MemorableCredentials) can't receive email.
+bool isTestOnlyEmail(String email) => email.trim().toLowerCase().endsWith('@smriticare.local');
+
 /// Firebase Authentication + Firestore + [PatientPairingStore] implementation.
-class FirebaseAuthService implements AuthService {
+class FirebaseAuthService implements AuthService, AccountAccessService {
   FirebaseAuthService({
     FirebaseAuth? auth,
     UserRepository? userRepository,
@@ -103,6 +119,8 @@ class FirebaseAuthService implements AuthService {
   })  : _auth = auth ?? FirebaseAuth.instance,
         _userRepository = userRepository ?? FirestoreUserRepository(),
         _pairingStore = pairingStore ?? PatientPairingStore();
+
+  final MemorableCredentials _memorable = MemorableCredentials();
 
   static const String _provisionerAppName = 'smriticare_patient_provisioner';
 
@@ -172,6 +190,95 @@ class FirebaseAuthService implements AuthService {
       throw AuthFailure(_mapFirebaseAuthError(e));
     }
   }
+
+  @override
+  Future<AuthSessionResult> signInWithGoogle({required UserRole role}) async {
+    final provider = GoogleAuthProvider()
+      ..addScope('email')
+      ..setCustomParameters({'prompt': 'select_account'});
+    final UserCredential credential;
+    try {
+      credential = kIsWeb ? await _auth.signInWithPopup(provider) : await _auth.signInWithProvider(provider);
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(_mapGoogleError(e));
+    }
+    final user = credential.user;
+    if (user == null) throw const AuthFailure('Google did not return an account. Please try again.');
+    // Firebase keeps one account per email address: a patient the caregiver
+    // added with this Gmail signs in to that same account (same uid).
+    final email = user.email ?? '';
+
+    var appUser = await _userRepository.getUser(user.uid);
+    if (appUser == null) {
+      if (role != UserRole.caregiver) {
+        // Don't leave an empty account behind for someone who isn't set up.
+        if (credential.additionalUserInfo?.isNewUser ?? false) await _deleteProvisionedUser(user);
+        await _auth.signOut();
+        throw AuthFailure(
+          role == UserRole.patient
+              ? 'No patient profile uses $email yet. Ask your caregiver to add you with this Gmail address '
+                  '(Patients → Add Patient → Patient\'s Gmail).'
+              : 'No ${role.displayName} account uses $email yet. Create one with email and password first.',
+        );
+      }
+      final now = DateTime.now();
+      appUser = AppUser(
+        uid: user.uid,
+        email: email,
+        displayName: (user.displayName?.trim().isNotEmpty ?? false) ? user.displayName!.trim() : email.split('@').first,
+        role: UserRole.caregiver,
+        phoneNumber: user.phoneNumber,
+        createdAt: now,
+        updatedAt: now,
+      );
+      await _userRepository.saveUser(appUser);
+      return AuthSessionResult(user: appUser);
+    }
+    if (!appUser.isActive || appUser.role != role) {
+      await _auth.signOut();
+      throw AuthFailure(
+        appUser.role != role
+            ? '$email belongs to a ${appUser.role.displayName} account, not ${role.displayName}.'
+            : 'This account has been turned off.',
+      );
+    }
+    PatientProfile? patient;
+    if (role == UserRole.patient) {
+      patient = appUser.linkedPatientId != null
+          ? await _userRepository.getPatientById(appUser.linkedPatientId!)
+          : await _userRepository.getPatientByUid(appUser.uid);
+    }
+    return AuthSessionResult(user: appUser, patientProfile: patient);
+  }
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    final address = email.trim();
+    if (isTestOnlyEmail(address)) {
+      throw const AuthFailure(
+        'This is a made-up test address, so no email can reach it. '
+        'Ask the caregiver to tap Reset Passcode under Patients → Login Details.',
+      );
+    }
+    try {
+      await _auth.sendPasswordResetEmail(email: address);
+    } on FirebaseAuthException catch (e) {
+      throw AuthFailure(_mapFirebaseAuthError(e));
+    }
+  }
+
+  String _mapGoogleError(FirebaseAuthException e) => switch (e.code) {
+        'popup-closed-by-user' || 'cancelled-popup-request' || 'web-context-canceled' || 'canceled' =>
+          'Google sign-in was cancelled.',
+        'popup-blocked' => 'The browser blocked the Google window. Allow pop-ups for this site and try again.',
+        'operation-not-allowed' => 'Google sign-in is not turned on yet. In the Firebase console, open '
+            'Authentication → Sign-in method and enable Google.',
+        'unauthorized-domain' => 'This web address is not allowed to use Google sign-in. Add it in the Firebase '
+            'console under Authentication → Settings → Authorized domains.',
+        'account-exists-with-different-credential' =>
+          'This Gmail already has an account with a different sign-in. Sign in with email and password.',
+        _ => _mapFirebaseAuthError(e),
+      };
 
   @override
   Future<AuthSessionResult> registerCaregiver({
@@ -273,19 +380,25 @@ class FirebaseAuthService implements AuthService {
     final secondaryApp = await _getProvisionerApp();
     final secondaryAuth = FirebaseAuth.instanceFor(app: secondaryApp);
 
-    final sanitizedSlug = preferredName.trim().toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
-    final randomSuffix = Random.secure().nextInt(900000) + 100000; // 6-digit suffix
-    final email = (patientEmail != null && patientEmail.trim().isNotEmpty)
-        ? patientEmail.trim()
-        : 'patient.${sanitizedSlug.isEmpty ? 'user' : sanitizedSlug}.$randomSuffix@smriticare.local';
-    final assistedCredential = _generateStrongSecret();
+    final customEmail = patientEmail?.trim() ?? '';
+    final assistedCredential = _memorable.passcode();
+    var email = customEmail.isNotEmpty ? customEmail : _memorable.email(preferredName);
 
     UserCredential? credential;
     try {
-      credential = await secondaryAuth.createUserWithEmailAndPassword(
-        email: email,
-        password: assistedCredential,
-      );
+      // A made-up address can already be taken; try a few others before giving up.
+      for (var attempt = 1;; attempt++) {
+        try {
+          credential = await secondaryAuth.createUserWithEmailAndPassword(
+            email: email,
+            password: assistedCredential,
+          );
+          break;
+        } on FirebaseAuthException catch (e) {
+          if (e.code != 'email-already-in-use' || customEmail.isNotEmpty || attempt >= 5) rethrow;
+          email = _memorable.email(preferredName, attempt: attempt + 1);
+        }
+      }
       final patientUid = credential.user?.uid;
       if (patientUid == null) {
         throw const AuthFailure('Could not provision patient account.');
@@ -342,6 +455,20 @@ class FirebaseAuthService implements AuthService {
         patientProfile: patientProfile,
         caregiverLink: caregiverLink,
       );
+
+      // 3. Keep the sign-in details where linked caregivers can look them up.
+      //    Not fatal: the details are also shown once in the success dialog.
+      try {
+        await FirebaseFirestore.instance.collection(FirestoreCollections.patientLogins).doc(patientId).set({
+          'patientId': patientId,
+          'email': email,
+          'passcode': assistedCredential,
+          'updatedAt': Timestamp.fromDate(now),
+          'updatedByUid': caregiverUid,
+        });
+      } catch (saveError) {
+        debugPrint('Could not save patient login details: $saveError');
+      }
 
       await secondaryAuth.signOut();
 
@@ -438,15 +565,6 @@ class FirebaseAuthService implements AuthService {
       name: _provisionerAppName,
       options: DefaultFirebaseOptions.currentPlatform,
     );
-  }
-
-  String _generateStrongSecret() {
-    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#%';
-    final rand = Random.secure();
-    return List<String>.generate(
-      20,
-      (_) => chars[rand.nextInt(chars.length)],
-    ).join();
   }
 
   String _mapFirebaseAuthError(FirebaseAuthException e) {

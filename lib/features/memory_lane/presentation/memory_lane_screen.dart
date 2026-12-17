@@ -202,8 +202,11 @@ class _MemoryLaneScreenState extends State<MemoryLaneScreen> {
                   const SizedBox(height: AppSpacing.md),
                   SmritiImage(
                     imageUrl: memory.photoUrl,
-                    height: 260,
+                    height: 320,
+                    fit: BoxFit.contain,
                     fallbackIcon: Icons.photo_album_rounded,
+                    viewable: true,
+                    viewerTitle: memory.title,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   if (memory.personName != null && memory.personName!.isNotEmpty) ...[

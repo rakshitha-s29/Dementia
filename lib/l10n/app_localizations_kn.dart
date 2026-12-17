@@ -1126,6 +1126,12 @@ class AppLocalizationsKn extends AppLocalizations {
   String get strongerColoursHint => 'ಸುಲಭವಾಗಿ ಓದಲು ಹೆಚ್ಚಿನ ಕಾಂಟ್ರಾಸ್ಟ್';
 
   @override
+  String get darkMode => 'ಡಾರ್ಕ್ ಮೋಡ್';
+
+  @override
+  String get darkModeHint => 'ಗಾಢ ಹಿನ್ನೆಲೆ, ರಾತ್ರಿ ಕಣ್ಣಿಗೆ ಹಿತ';
+
+  @override
   String syncFilesWaiting(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

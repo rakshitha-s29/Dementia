@@ -398,18 +398,18 @@ class _Picture extends StatelessWidget {
                         Image.asset(
                           asset,
                           fit: BoxFit.fill,
-                          errorBuilder: (_, __, ___) => const ColoredBox(color: AppColors.primarySoft),
+                          errorBuilder: (_, __, ___) => ColoredBox(color: AppColors.primarySoft),
                         ),
                         for (final i in found) ...[
                           ring(puzzle.differences[i], AppColors.calmSuccess),
                           Positioned(
                             left: puzzle.differences[i].x * w - 14,
                             top: puzzle.differences[i].y * h - 14,
-                            child: const IgnorePointer(
+                            child: IgnorePointer(
                               child: CircleAvatar(
                                 radius: 14,
                                 backgroundColor: AppColors.calmSuccess,
-                                child: Icon(Icons.check_rounded, size: 18, color: Colors.white),
+                                child: Icon(Icons.check_rounded, size: 18, color: AppColors.onPrimary),
                               ),
                             ),
                           ),

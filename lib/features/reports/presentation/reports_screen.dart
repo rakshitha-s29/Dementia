@@ -361,12 +361,12 @@ class _Swatch extends StatelessWidget {
 FlGridData _grid(double interval) => FlGridData(
       drawVerticalLine: false,
       horizontalInterval: interval,
-      getDrawingHorizontalLine: (_) => const FlLine(color: AppColors.border, strokeWidth: 1),
+      getDrawingHorizontalLine: (_) => FlLine(color: AppColors.border, strokeWidth: 1),
     );
 
 Widget _axisText(String text) => Padding(
       padding: const EdgeInsets.only(top: 4),
-      child: Text(text, style: const TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+      child: Text(text, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
     );
 
 double _niceMax(num value) => value <= 4 ? 4 : (value / 2).ceil() * 2 + 0.0;
@@ -427,7 +427,7 @@ class _GamesPerDayChart extends StatelessWidget {
                     getTooltipColor: (_) => AppColors.textPrimary,
                     getTooltipItem: (group, _, rod, __) => BarTooltipItem(
                       '${DateFormat('EEE d MMM').format(points[group.x].day)}\n${rod.toY.round()} games',
-                      const TextStyle(color: Colors.white, fontSize: 12),
+                      TextStyle(color: AppColors.surface, fontSize: 12),
                     ),
                   ),
                 ),
@@ -490,15 +490,15 @@ class _ScheduleChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final maxY = _niceMax(points.map((p) => p.tasksDone + p.tasksMissed).fold(0, (a, b) => a > b ? a : b));
     // Done and missed are status colours, always shown with an icon + label.
-    const done = AppColors.calmSuccess;
-    const missed = AppColors.warmAmber;
+    final done = AppColors.calmSuccess;
+    final missed = AppColors.warmAmber;
     return SectionCard(
       title: 'Daily Schedule · Done vs Missed',
       icon: Icons.event_note_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Wrap(
+          Wrap(
             spacing: AppSpacing.md,
             children: [
               _LegendItem(color: done, icon: Icons.check_circle_rounded, label: 'Done'),
@@ -520,7 +520,7 @@ class _ScheduleChart extends StatelessWidget {
                       final p = points[group.x];
                       return BarTooltipItem(
                         '${DateFormat('EEE d MMM').format(p.day)}\n${p.tasksDone} done · ${p.tasksMissed} missed',
-                        const TextStyle(color: Colors.white, fontSize: 12),
+                        TextStyle(color: AppColors.surface, fontSize: 12),
                       );
                     },
                   ),
@@ -665,7 +665,7 @@ class _AccuracyTrendChart extends StatelessWidget {
                             for (final s in spots)
                               LineTooltipItem(
                                 '${GameCatalog.byId(played[s.barIndex])?.title}: ${s.y.round()}%',
-                                const TextStyle(color: Colors.white, fontSize: 12),
+                                TextStyle(color: AppColors.surface, fontSize: 12),
                               ),
                           ],
                         ),

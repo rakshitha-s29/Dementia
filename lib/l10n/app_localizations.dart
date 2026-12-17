@@ -2021,6 +2021,18 @@ abstract class AppLocalizations {
   /// **'High contrast for easier reading'**
   String get strongerColoursHint;
 
+  /// No description provided for @darkMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark Mode'**
+  String get darkMode;
+
+  /// No description provided for @darkModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark background, softer on the eyes at night'**
+  String get darkModeHint;
+
   /// No description provided for @syncFilesWaiting.
   ///
   /// In en, this message translates to:

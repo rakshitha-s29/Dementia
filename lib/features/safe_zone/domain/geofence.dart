@@ -94,3 +94,37 @@ GeofenceCheck checkReading(
 /// Human-friendly distance ("350 m", "1.2 km").
 String formatDistance(double meters) =>
     meters < 1000 ? '${meters.round()} m' : '${(meters / 1000).toStringAsFixed(1)} km';
+
+/// Whether the caregiver may move Home right now.
+enum HomeLock {
+  /// No home yet, or the patient's phone has not reported a location yet.
+  setup,
+
+  /// The patient's latest location is inside the safe zone: Home can move.
+  open,
+
+  /// The patient is outside the safe zone: Home is locked.
+  patientOutside,
+
+  /// The latest location is too old or too rough to tell: Home is locked.
+  noRecentFix,
+}
+
+/// The patient's latest location must be this recent to unlock Home.
+const Duration homeUnlockFreshness = Duration(minutes: 30);
+
+/// Home can only be moved while the patient is known to be inside the zone,
+/// so a wrong tap or a wrong location can't shift the safe zone away from them.
+HomeLock homeLock(SafeZoneConfig? zone, PatientLocationStatus? status, DateTime now) {
+  if (zone == null) return HomeLock.setup;
+  final lat = status?.latitude, lng = status?.longitude, at = status?.checkedAt;
+  if (lat == null || lng == null || at == null) return HomeLock.setup;
+  if (now.difference(at) > homeUnlockFreshness || (status!.accuracyMeters ?? 0) > maxUsableAccuracyMeters) {
+    return HomeLock.noRecentFix;
+  }
+  final d = distanceMeters(lat, lng, zone.centerLatitude, zone.centerLongitude);
+  return d <= zone.radiusMeters ? HomeLock.open : HomeLock.patientOutside;
+}
+
+/// Fixes rougher than this can't say which side of the boundary someone is.
+const double maxUsableAccuracyMeters = 100;

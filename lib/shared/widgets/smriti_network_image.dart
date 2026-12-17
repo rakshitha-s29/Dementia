@@ -15,6 +15,8 @@ class SmritiImage extends StatelessWidget {
     this.borderRadius = 16,
     this.fallbackIcon = Icons.photo_rounded,
     this.fit = BoxFit.cover,
+    this.viewable = false,
+    this.viewerTitle,
   });
 
   final String? imageUrl;
@@ -23,6 +25,12 @@ class SmritiImage extends StatelessWidget {
   final double borderRadius;
   final IconData fallbackIcon;
   final BoxFit fit;
+
+  /// Tapping opens the photo full screen, where it can be zoomed.
+  final bool viewable;
+
+  /// Shown at the top of the full-screen viewer.
+  final String? viewerTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -92,12 +100,37 @@ class SmritiImage extends StatelessWidget {
       child = _fallback();
     }
 
-    return ClipRRect(
+    final framed = ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: SizedBox(
         height: height,
         width: width,
         child: child,
+      ),
+    );
+    if (!viewable || url == null || url.isEmpty) return framed;
+    return Semantics(
+      button: true,
+      label: viewerTitle,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.zoomIn,
+        child: GestureDetector(
+          onTap: () => showPhotoViewer(context, url, title: viewerTitle),
+          child: Stack(
+            children: [
+              framed,
+              Positioned(
+                right: 6,
+                bottom: 6,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(8)),
+                  child: Icon(Icons.zoom_out_map_rounded, color: Colors.white, size: height < 120 ? 16 : 24),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -116,4 +149,39 @@ class SmritiImage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Opens [imageUrl] full screen on a dark background; pinch or scroll to zoom.
+Future<void> showPhotoViewer(BuildContext context, String imageUrl, {String? title}) {
+  return Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (viewerContext) => Scaffold(
+        backgroundColor: Colors.black,
+        appBar: AppBar(
+          backgroundColor: Colors.black,
+          foregroundColor: Colors.white,
+          title: title == null ? null : Text(title, style: const TextStyle(color: Colors.white)),
+          leading: IconButton(
+            tooltip: MaterialLocalizations.of(viewerContext).closeButtonTooltip,
+            icon: const Icon(Icons.close_rounded, size: 30),
+            onPressed: () => Navigator.of(viewerContext).pop(),
+          ),
+        ),
+        body: LayoutBuilder(
+          builder: (_, box) => InteractiveViewer(
+            minScale: 1,
+            maxScale: 5,
+            child: SmritiImage(
+              imageUrl: imageUrl,
+              height: box.maxHeight,
+              width: box.maxWidth,
+              borderRadius: 0,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

@@ -293,7 +293,7 @@ class _PersonFocusCard extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.volume_up_rounded,
                               color: AppColors.onPrimary,
                               size: 20,
@@ -301,7 +301,7 @@ class _PersonFocusCard extends StatelessWidget {
                             const SizedBox(width: 6),
                             Text(
                               context.l10n.peopleTapToHear,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.onPrimary,
                                 fontWeight: FontWeight.w700,
                               ),

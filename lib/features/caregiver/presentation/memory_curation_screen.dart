@@ -296,7 +296,14 @@ class _MemoryTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SmritiImage(imageUrl: memory.photoUrl, height: 88, width: 88, borderRadius: 12),
+            SmritiImage(
+              imageUrl: memory.photoUrl,
+              height: 120,
+              width: 120,
+              borderRadius: 12,
+              viewable: true,
+              viewerTitle: memory.title,
+            ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(

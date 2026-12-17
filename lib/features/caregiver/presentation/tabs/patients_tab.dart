@@ -7,6 +7,7 @@ import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/authentication/services/auth_service.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
+import 'package:dementia_care/features/caregiver/presentation/tabs/patient_login_card.dart';
 import 'package:dementia_care/features/healthcare/data/healthcare_repository.dart';
 import 'package:dementia_care/shared/widgets/hub_ui.dart';
 import 'package:dementia_care/shared/models/models.dart';
@@ -52,19 +53,26 @@ class PatientsTab extends StatelessWidget {
               color: p.patientId == selected?.patientId ? AppColors.primarySoft : null,
               margin: const EdgeInsets.only(bottom: AppSpacing.sm),
               child: ListTile(
-                leading: const CircleAvatar(
+                leading: CircleAvatar(
                   backgroundColor: AppColors.surface,
                   child: Icon(Icons.person_rounded, color: AppColors.primary),
                 ),
                 title: Text(p.fullName),
-                subtitle: Text('Preferred: ${p.preferredName}${p.age != null ? ' · Age ${p.age}' : ''}'),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Preferred: ${p.preferredName}${p.age != null ? ' · Age ${p.age}' : ''}'),
+                    PatientLoginEmailLine(patientId: p.patientId),
+                  ],
+                ),
                 trailing: p.patientId == selected?.patientId
-                    ? const Icon(Icons.check_circle_rounded, color: AppColors.primary)
+                    ? Icon(Icons.check_circle_rounded, color: AppColors.primary)
                     : null,
                 onTap: () => onSelect(p.patientId),
               ),
             ),
           if (selected != null) _SelectedPatientCard(patient: selected!, repo: repo),
+          if (selected != null) PatientLoginCard(patient: selected!),
           if (selected != null) _CareTeamCard(patient: selected!),
         ],
       ],
@@ -244,7 +252,7 @@ class _CareTeamCard extends StatelessWidget {
                     for (final d in snap.data!)
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.badge_rounded, color: AppColors.secondary),
+                        leading: Icon(Icons.badge_rounded, color: AppColors.secondary),
                         title: Text(d.name),
                         subtitle: Text('${d.specialization} · ${d.hospitalOrClinic}'),
                         trailing: IconButton(
@@ -392,9 +400,10 @@ Future<void> _createAndLinkPatient(
         '',
         session.currentUser?.displayName ?? '',
         session.currentUser?.phoneNumber ?? '',
+        '',
       ],
       builder: (dialogContext, c) {
-        final [fullName, preferredName, relationship, age, emergencyName, emergencyPhone] = c;
+        final [fullName, preferredName, relationship, age, emergencyName, emergencyPhone, gmail] = c;
         return StatefulBuilder(
             builder: (dialogContext, setDialogState) => AlertDialog(
                   title: const Text('Create & Link Patient'),
@@ -416,6 +425,23 @@ Future<void> _createAndLinkPatient(
                             decoration:
                                 const InputDecoration(labelText: 'Preferred Name', border: OutlineInputBorder()),
                             validator: requiredText,
+                          ),
+                          const SizedBox(height: AppSpacing.sm),
+                          TextFormField(
+                            controller: gmail,
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: const InputDecoration(
+                              labelText: 'Patient\'s Gmail (optional)',
+                              helperText: 'Add it so they can sign in with Google and get password-reset emails. '
+                                  'Leave empty for a test login.',
+                              helperMaxLines: 3,
+                              border: OutlineInputBorder(),
+                            ),
+                            validator: (v) {
+                              final t = v?.trim() ?? '';
+                              if (t.isEmpty) return null;
+                              return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(t) ? null : 'Enter a valid email address';
+                            },
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           TextFormField(
@@ -452,7 +478,7 @@ Future<void> _createAndLinkPatient(
                           ),
                           if (error != null) ...[
                             const SizedBox(height: AppSpacing.sm),
-                            Text(error!, style: const TextStyle(color: AppColors.gentleCoral)),
+                            Text(error!, style: TextStyle(color: AppColors.gentleCoral)),
                           ],
                         ],
                       ),
@@ -477,6 +503,7 @@ Future<void> _createAndLinkPatient(
                                 age: int.tryParse(age.text.trim()),
                                 emergencyContactName: trimmedOrNull(emergencyName.text),
                                 emergencyContactPhone: trimmedOrNull(emergencyPhone.text),
+                                patientEmail: trimmedOrNull(gmail.text)?.toLowerCase(),
                               );
                               if (!dialogContext.mounted) return;
                               if (result == null) {
@@ -526,6 +553,15 @@ Future<void> _showProvisionedDialog(
           SelectableText('Assisted Passcode: ${result.assistedCredential}'),
           const SizedBox(height: AppSpacing.sm),
           const Text('After this one-time setup, the phone opens their home with a single tap.'),
+          if (!isTestOnlyEmail(result.patientLoginEmail)) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              '${result.patientProfile.preferredName} can also tap "Continue with Google" on the Patient sign-in '
+              'screen with this Gmail, and can get password-reset emails there.',
+            ),
+          ],
+          const SizedBox(height: AppSpacing.xs),
+          const Text('You can see these details again later under Patients → Login Details.'),
         ],
       ),
       actions: [

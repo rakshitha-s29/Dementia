@@ -16,6 +16,10 @@ abstract class SafeZoneRepository {
   Future<void> addEvent(LocationEvent event);
   Future<void> sendNotification(AppNotification notification);
 
+  /// Trail points recorded at or after [since], oldest first.
+  Stream<List<TrailPoint>> watchTrail(String patientId, DateTime since);
+  Future<void> addTrailPoint(TrailPoint point);
+
   String newId(String collection);
 }
 
@@ -70,6 +74,20 @@ class FirestoreSafeZoneRepository implements SafeZoneRepository {
   @override
   Future<void> sendNotification(AppNotification notification) =>
       _db.collection(FirestoreCollections.notifications).doc(notification.notificationId).set(notification.toMap());
+
+  @override
+  Stream<List<TrailPoint>> watchTrail(String patientId, DateTime since) => _db
+      .collection(FirestoreCollections.locationTrail)
+      .where('patientId', isEqualTo: patientId)
+      .where('recordedAt', isGreaterThanOrEqualTo: Timestamp.fromDate(since))
+      .orderBy('recordedAt', descending: true)
+      .limit(300)
+      .snapshots()
+      .map((s) => s.docs.map((d) => TrailPoint.fromMap(d.data(), id: d.id)).toList().reversed.toList());
+
+  @override
+  Future<void> addTrailPoint(TrailPoint point) =>
+      _db.collection(FirestoreCollections.locationTrail).doc(point.pointId).set(point.toMap());
 
   @override
   String newId(String collection) => _db.collection(collection).doc().id;

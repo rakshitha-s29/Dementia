@@ -197,6 +197,34 @@ class _FakeAuthService implements AuthService {
   Future<void> signOut() async {}
 }
 
+/// Adds Google sign-in and reset emails, like the Firebase service.
+class _GoogleAuth extends _FakeAuthService implements AccountAccessService {
+  _GoogleAuth({required super.pairingStore});
+
+  final resets = <String>[];
+
+  @override
+  Future<AuthSessionResult> signInWithGoogle({required UserRole role}) async {
+    if (role == UserRole.patient) {
+      throw const AuthFailure('No patient profile uses ramesh@gmail.com yet. Ask your caregiver to add you.');
+    }
+    final now = DateTime(2026, 12, 13);
+    return AuthSessionResult(
+      user: AppUser(
+        uid: 'uid_google',
+        email: 'asha@gmail.com',
+        displayName: 'Asha Google',
+        role: role,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+  }
+
+  @override
+  Future<void> sendPasswordReset(String email) async => resets.add(email);
+}
+
 void main() {
   testWidgets('Role entry displays all three roles and Caregiver signs in', (WidgetTester tester) async {
     final pairingStore = PatientPairingStore(store: _InMemoryStore());
@@ -217,6 +245,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Caregiver Sign In'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsNothing, reason: 'this sign-in service has no Google');
 
     await tester.enterText(
       find.byType(TextFormField).at(0),
@@ -329,5 +358,66 @@ void main() {
 
     expect(find.text('Healthcare Portal'), findsOneWidget);
     expect(find.text('Signed in as Dr. Rao'), findsOneWidget);
+  });
+
+  testWidgets('Caregiver signs in with Google and can ask for a reset email', (WidgetTester tester) async {
+    final pairingStore = PatientPairingStore(store: _InMemoryStore());
+    final auth = _GoogleAuth(pairingStore: pairingStore);
+    final session = SessionController(authService: auth, pairingStore: pairingStore);
+    await tester.pumpWidget(DementiaCareApp(sessionController: session));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Caregiver'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField).at(0), 'asha@gmail.com');
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset Password'), findsOneWidget);
+    await tester.tap(find.text('Send Reset Link'));
+    await tester.pumpAndSettle();
+    expect(auth.resets, ['asha@gmail.com']);
+    expect(find.textContaining('a reset link is on its way'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Continue with Google'));
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
+    expect(find.text('Caregiver Hub'), findsOneWidget);
+    expect(find.text('Signed in as Asha Google'), findsOneWidget);
+  });
+
+  testWidgets('A patient not added by Gmail sees why Google sign-in failed', (WidgetTester tester) async {
+    final pairingStore = PatientPairingStore(store: _InMemoryStore());
+    final session = SessionController(authService: _GoogleAuth(pairingStore: pairingStore), pairingStore: pairingStore);
+    await tester.pumpWidget(DementiaCareApp(sessionController: session));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Patient'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Continue with Google'));
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No patient profile uses ramesh@gmail.com'), findsOneWidget);
+    expect(find.text('Assisted Patient Setup'), findsOneWidget);
+  });
+
+  testWidgets('Dark mode switches the theme and is remembered', (WidgetTester tester) async {
+    final store = _InMemoryStore();
+    final pairingStore = PatientPairingStore(store: store);
+    final session =
+        SessionController(authService: _FakeAuthService(pairingStore: pairingStore), pairingStore: pairingStore);
+    await tester.pumpWidget(DementiaCareApp(sessionController: session));
+    await tester.pumpAndSettle();
+
+    Brightness brightness() => Theme.of(tester.element(find.text('Sign In by Role'))).brightness;
+    expect(brightness(), Brightness.light);
+    await tester.ensureVisible(find.text('Dark Mode'));
+    await tester.tap(find.text('Dark Mode'));
+    await tester.pumpAndSettle();
+    expect(brightness(), Brightness.dark);
+    expect(await pairingStore.readDarkMode(), isTrue);
+
+    session.toggleDarkMode();
+    await tester.pumpAndSettle();
+    expect(brightness(), Brightness.light);
   });
 }

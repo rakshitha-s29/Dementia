@@ -1,3 +1,4 @@
+import 'package:dementia_care/features/authentication/presentation/account_access_buttons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
@@ -85,7 +86,7 @@ class _HealthcareAuthScreenState extends State<HealthcareAuthScreen> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.medical_information_rounded,
                             size: 36,
                             color: AppColors.warmAmber,
@@ -212,11 +213,12 @@ class _HealthcareAuthScreenState extends State<HealthcareAuthScreen> {
                         return null;
                       },
                     ),
+                    if (!_isRegisterMode) ForgotPasswordButton(emailController: _emailController),
                     const SizedBox(height: AppSpacing.lg),
                     ElevatedButton(
                       onPressed: session.isBusy ? null : () => _submit(session),
                       child: session.isBusy
-                          ? const SizedBox(
+                          ? SizedBox(
                               height: 24,
                               width: 24,
                               child: CircularProgressIndicator(

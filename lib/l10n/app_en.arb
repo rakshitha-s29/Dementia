@@ -680,6 +680,8 @@
   "stop": "Stop",
   "strongerColours": "Stronger Colours",
   "strongerColoursHint": "High contrast for easier reading",
+  "darkMode": "Dark Mode",
+  "darkModeHint": "Dark background, softer on the eyes at night",
   "syncFilesWaiting": "{count, plural, =1{1 file waiting} other{{count} files waiting}}",
   "@syncFilesWaiting": {
     "placeholders": {
