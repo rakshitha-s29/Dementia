@@ -92,6 +92,13 @@ class PatientPairingStore {
 
   static const _darkModeKey = 'pref_dark_mode';
 
+  /// The patient chose to share sleep and activity from Health Connect.
+  Future<bool> readHealthSharing() async => (await _store.read(_healthSharingKey)) == 'true';
+
+  Future<void> saveHealthSharing(bool on) => _store.write(_healthSharingKey, on ? 'true' : 'false');
+
+  static const _healthSharingKey = 'pref_health_sharing';
+
   Future<void> clearPairedPatient() async {
     await _store.delete(_pairedPatientKey);
   }

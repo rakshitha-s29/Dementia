@@ -1183,4 +1183,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yesterday => 'Yesterday';
+
+  @override
+  String get healthTitle => 'Sleep & Activity';
+
+  @override
+  String get healthIntro =>
+      'Share sleep and steps from your watch or band with your family. Your watch app (for example Fitbit, Samsung Health or Zepp) must save to Health Connect.';
+
+  @override
+  String get healthConnect => 'Connect';
+
+  @override
+  String get healthInstall => 'Install Health Connect';
+
+  @override
+  String get healthUnsupported =>
+      'This works on Android phones that have Health Connect.';
+
+  @override
+  String get healthUpdateNow => 'Update Now';
+
+  @override
+  String get healthStop => 'Stop Sharing';
+
+  @override
+  String healthLastUpdated(String time) {
+    return 'Last updated $time';
+  }
+
+  @override
+  String healthLastNight(String duration) {
+    return 'Last night: $duration of sleep';
+  }
+
+  @override
+  String healthStepsToday(String steps) {
+    return 'Today: $steps steps';
+  }
+
+  @override
+  String get healthNoDataYet =>
+      'No sleep or steps found yet. Wear your watch, and check that its app saves to Health Connect.';
+
+  @override
+  String get healthNotAllowed =>
+      'Access was not allowed. Tap Connect again and turn on the switches in Health Connect.';
+
+  @override
+  String get healthSyncFailed =>
+      'Could not update just now. It will try again later.';
+
+  @override
+  String get healthStopped =>
+      'Sharing stopped. To remove access fully, open Health Connect settings.';
 }

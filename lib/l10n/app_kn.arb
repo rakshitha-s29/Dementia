@@ -335,5 +335,19 @@
   "thankYou": "ಧನ್ಯವಾದಗಳು.",
   "today": "ಇಂದು",
   "toggleLargerText": "ದೊಡ್ಡ ಅಕ್ಷರಗಳು",
-  "yesterday": "ನಿನ್ನೆ"
+  "yesterday": "ನಿನ್ನೆ",
+  "healthTitle": "ನಿದ್ರೆ ಮತ್ತು ಚಟುವಟಿಕೆ",
+  "healthIntro": "ನಿಮ್ಮ ವಾಚ್ ಅಥವಾ ಬ್ಯಾಂಡ್‌ನಿಂದ ನಿದ್ರೆ ಮತ್ತು ಹೆಜ್ಜೆಗಳನ್ನು ನಿಮ್ಮ ಕುಟುಂಬದೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಿ. ನಿಮ್ಮ ವಾಚ್ ಆ್ಯಪ್ (ಉದಾ. Fitbit, Samsung Health ಅಥವಾ Zepp) Health Connect‌ಗೆ ಉಳಿಸಬೇಕು.",
+  "healthConnect": "ಸಂಪರ್ಕಿಸಿ",
+  "healthInstall": "Health Connect ಸ್ಥಾಪಿಸಿ",
+  "healthUnsupported": "ಇದು Health Connect ಇರುವ Android ಫೋನ್‌ಗಳಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ.",
+  "healthUpdateNow": "ಈಗ ನವೀಕರಿಸಿ",
+  "healthStop": "ಹಂಚಿಕೆ ನಿಲ್ಲಿಸಿ",
+  "healthLastUpdated": "ಕೊನೆಯ ನವೀಕರಣ {time}",
+  "healthLastNight": "ನಿನ್ನೆ ರಾತ್ರಿ: {duration} ನಿದ್ರೆ",
+  "healthStepsToday": "ಇಂದು: {steps} ಹೆಜ್ಜೆಗಳು",
+  "healthNoDataYet": "ಇನ್ನೂ ನಿದ್ರೆ ಅಥವಾ ಹೆಜ್ಜೆಗಳು ಸಿಕ್ಕಿಲ್ಲ. ವಾಚ್ ಧರಿಸಿ, ಅದರ ಆ್ಯಪ್ Health Connect‌ಗೆ ಉಳಿಸುತ್ತಿದೆಯೇ ಎಂದು ನೋಡಿ.",
+  "healthNotAllowed": "ಅನುಮತಿ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಸಂಪರ್ಕಿಸಿ ಒತ್ತಿ, Health Connect‌ನಲ್ಲಿ ಸ್ವಿಚ್‌ಗಳನ್ನು ಆನ್ ಮಾಡಿ.",
+  "healthSyncFailed": "ಈಗ ನವೀಕರಿಸಲಾಗಲಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತದೆ.",
+  "healthStopped": "ಹಂಚಿಕೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ. ಪೂರ್ಣವಾಗಿ ತೆಗೆದುಹಾಕಲು Health Connect ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ."
 }

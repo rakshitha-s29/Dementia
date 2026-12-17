@@ -708,5 +708,40 @@
   "thankYou": "Thank you.",
   "today": "Today",
   "toggleLargerText": "Toggle larger text",
-  "yesterday": "Yesterday"
+  "yesterday": "Yesterday",
+  "healthTitle": "Sleep & Activity",
+  "healthIntro": "Share sleep and steps from your watch or band with your family. Your watch app (for example Fitbit, Samsung Health or Zepp) must save to Health Connect.",
+  "healthConnect": "Connect",
+  "healthInstall": "Install Health Connect",
+  "healthUnsupported": "This works on Android phones that have Health Connect.",
+  "healthUpdateNow": "Update Now",
+  "healthStop": "Stop Sharing",
+  "healthLastUpdated": "Last updated {time}",
+  "@healthLastUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "healthLastNight": "Last night: {duration} of sleep",
+  "@healthLastNight": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "healthStepsToday": "Today: {steps} steps",
+  "@healthStepsToday": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "healthNoDataYet": "No sleep or steps found yet. Wear your watch, and check that its app saves to Health Connect.",
+  "healthNotAllowed": "Access was not allowed. Tap Connect again and turn on the switches in Health Connect.",
+  "healthSyncFailed": "Could not update just now. It will try again later.",
+  "healthStopped": "Sharing stopped. To remove access fully, open Health Connect settings."
 }

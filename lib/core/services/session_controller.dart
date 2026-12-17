@@ -30,6 +30,9 @@ class SessionController extends ChangeNotifier {
   bool _ttsEnabled = true;
   String _languageCode = 'en';
 
+  /// This device's small encrypted store (pairing, preferences).
+  PatientPairingStore get pairingStore => _pairingStore;
+
   AppUser? get currentUser => _currentUser;
   PatientProfile? get activePatient => _activePatient;
   PairedPatientRecord? get pairedPatient => _pairedPatient;

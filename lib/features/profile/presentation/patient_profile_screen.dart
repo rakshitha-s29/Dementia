@@ -1,4 +1,5 @@
 import 'package:dementia_care/shared/widgets/dark_mode_toggle.dart';
+import 'package:dementia_care/features/health_data/presentation/patient_health_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/services/offline_write.dart';
@@ -156,6 +157,8 @@ class PatientProfileScreen extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(height: AppSpacing.md),
+            const PatientHealthCard(),
             const SizedBox(height: AppSpacing.md),
             Text(context.l10n.language, style: textTheme.titleLarge),
             const SizedBox(height: AppSpacing.xs),

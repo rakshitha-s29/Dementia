@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:dementia_care/features/health_data/presentation/caregiver_health_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/constants/firestore_collections.dart';
@@ -36,6 +37,7 @@ class ActivitiesTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
+        CaregiverHealthCard(patient: patient),
         _SettingsCard(patient: patient, repo: repo),
         _RecommendationsCard(patient: patient, repo: repo),
         _HistoryCard(patient: patient, repo: repo),

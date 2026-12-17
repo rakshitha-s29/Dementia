@@ -272,6 +272,19 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Daily sleep and activity from Health Connect, written only by the
+    // patient's own phone as {patientId}_{yyyy-MM-dd}.
+    match /healthDaily/{dayId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId) ||
+        isAssignedHealthcare(resource.data.patientId);
+      allow create, update: if isPatientOwner(request.resource.data.patientId) &&
+        request.resource.data.date is string &&
+        request.resource.data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        dayId == request.resource.data.patientId + '_' + request.resource.data.date;
+      allow delete: if isPatientOwner(resource.data.patientId);
+    }
+
     match /locationEvents/{eventId} {
       allow read: if isPatientOwner(resource.data.patientId) ||
         isLinkedCaregiver(resource.data.patientId);

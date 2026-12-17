@@ -35,4 +35,8 @@ class FirestoreCollections {
 
   /// Patient sign-in email + passcode, readable only by linked caregivers.
   static const String patientLogins = 'patientLogins';
+
+  /// One sleep-and-activity summary per patient per day, from the patient's
+  /// phone (Health Connect). `{patientId}_{yyyy-MM-dd}`.
+  static const String healthDaily = 'healthDaily';
 }

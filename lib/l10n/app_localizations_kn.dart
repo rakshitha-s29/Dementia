@@ -1187,4 +1187,58 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get yesterday => 'ನಿನ್ನೆ';
+
+  @override
+  String get healthTitle => 'ನಿದ್ರೆ ಮತ್ತು ಚಟುವಟಿಕೆ';
+
+  @override
+  String get healthIntro =>
+      'ನಿಮ್ಮ ವಾಚ್ ಅಥವಾ ಬ್ಯಾಂಡ್‌ನಿಂದ ನಿದ್ರೆ ಮತ್ತು ಹೆಜ್ಜೆಗಳನ್ನು ನಿಮ್ಮ ಕುಟುಂಬದೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಿ. ನಿಮ್ಮ ವಾಚ್ ಆ್ಯಪ್ (ಉದಾ. Fitbit, Samsung Health ಅಥವಾ Zepp) Health Connect‌ಗೆ ಉಳಿಸಬೇಕು.';
+
+  @override
+  String get healthConnect => 'ಸಂಪರ್ಕಿಸಿ';
+
+  @override
+  String get healthInstall => 'Health Connect ಸ್ಥಾಪಿಸಿ';
+
+  @override
+  String get healthUnsupported =>
+      'ಇದು Health Connect ಇರುವ Android ಫೋನ್‌ಗಳಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ.';
+
+  @override
+  String get healthUpdateNow => 'ಈಗ ನವೀಕರಿಸಿ';
+
+  @override
+  String get healthStop => 'ಹಂಚಿಕೆ ನಿಲ್ಲಿಸಿ';
+
+  @override
+  String healthLastUpdated(String time) {
+    return 'ಕೊನೆಯ ನವೀಕರಣ $time';
+  }
+
+  @override
+  String healthLastNight(String duration) {
+    return 'ನಿನ್ನೆ ರಾತ್ರಿ: $duration ನಿದ್ರೆ';
+  }
+
+  @override
+  String healthStepsToday(String steps) {
+    return 'ಇಂದು: $steps ಹೆಜ್ಜೆಗಳು';
+  }
+
+  @override
+  String get healthNoDataYet =>
+      'ಇನ್ನೂ ನಿದ್ರೆ ಅಥವಾ ಹೆಜ್ಜೆಗಳು ಸಿಕ್ಕಿಲ್ಲ. ವಾಚ್ ಧರಿಸಿ, ಅದರ ಆ್ಯಪ್ Health Connect‌ಗೆ ಉಳಿಸುತ್ತಿದೆಯೇ ಎಂದು ನೋಡಿ.';
+
+  @override
+  String get healthNotAllowed =>
+      'ಅನುಮತಿ ಸಿಗಲಿಲ್ಲ. ಮತ್ತೆ ಸಂಪರ್ಕಿಸಿ ಒತ್ತಿ, Health Connect‌ನಲ್ಲಿ ಸ್ವಿಚ್‌ಗಳನ್ನು ಆನ್ ಮಾಡಿ.';
+
+  @override
+  String get healthSyncFailed =>
+      'ಈಗ ನವೀಕರಿಸಲಾಗಲಿಲ್ಲ. ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತದೆ.';
+
+  @override
+  String get healthStopped =>
+      'ಹಂಚಿಕೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ. ಪೂರ್ಣವಾಗಿ ತೆಗೆದುಹಾಕಲು Health Connect ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ.';
 }

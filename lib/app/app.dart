@@ -1,4 +1,7 @@
 import 'package:go_router/go_router.dart';
+import 'package:dementia_care/features/health_data/data/health_repository.dart';
+import 'package:dementia_care/features/health_data/data/health_source.dart';
+import 'package:dementia_care/features/health_data/data/health_sync.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/app/router.dart';
@@ -40,6 +43,8 @@ class DementiaCareApp extends StatefulWidget {
     this.safeZoneRepository,
     this.locationSource,
     this.backgroundScheduler,
+    this.healthRepository,
+    this.healthSource,
   });
 
   /// Optional controller injection to simplify unit and widget testing.
@@ -74,6 +79,10 @@ class DementiaCareApp extends StatefulWidget {
   final LocationSource? locationSource;
   final BackgroundCheckScheduler? backgroundScheduler;
 
+  /// Optional sleep-and-activity injections for widget tests.
+  final HealthRepository? healthRepository;
+  final HealthSource? healthSource;
+
   @override
   State<DementiaCareApp> createState() => _DementiaCareAppState();
 }
@@ -106,6 +115,8 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
   late final HealthcareRepository? _healthcareRepository;
   late final RecommendationService? _recommendationService;
   late final SafeZoneRepository? _safeZoneRepository;
+  late final HealthRepository? _healthRepository;
+  late final HealthSync _healthSync;
   SyncService? _syncService;
   late final GoRouter _router;
   late final bool _ownsController;
@@ -134,6 +145,13 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
     _recommendationService = widget.recommendationService ?? _buildRecommendationService();
     _safeZoneRepository =
         widget.safeZoneRepository ?? (FirebaseBootstrap.isInitialized ? FirestoreSafeZoneRepository() : null);
+    _healthRepository =
+        widget.healthRepository ?? (FirebaseBootstrap.isInitialized ? FirestoreHealthRepository() : null);
+    _healthSync = HealthSync(
+      source: widget.healthSource ?? HealthConnectSource(),
+      repository: _healthRepository,
+      store: _sessionController.pairingStore,
+    );
     if (FirebaseBootstrap.isInitialized) {
       // Firestore caches data and queues document writes itself; the outbox
       // (Drift/SQLite on phones) holds file uploads made while offline.
@@ -171,6 +189,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
       _ttsService.dispose();
     }
     _syncService?.dispose();
+    _healthSync.dispose();
     super.dispose();
   }
 
@@ -192,6 +211,8 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
         Provider<HealthcareRepository?>.value(value: _healthcareRepository),
         Provider<RecommendationService?>.value(value: _recommendationService),
         Provider<SafeZoneRepository?>.value(value: _safeZoneRepository),
+        Provider<HealthRepository?>.value(value: _healthRepository),
+        ChangeNotifierProvider<HealthSync?>.value(value: _healthSync),
         ChangeNotifierProvider<SyncService?>.value(value: _syncService),
         Provider<LocationSource>.value(value: widget.locationSource ?? const GeolocatorLocationSource()),
         Provider<BackgroundCheckScheduler>.value(value: widget.backgroundScheduler ?? const WorkmanagerScheduler()),

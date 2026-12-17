@@ -2110,6 +2110,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yesterday'**
   String get yesterday;
+
+  /// No description provided for @healthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep & Activity'**
+  String get healthTitle;
+
+  /// No description provided for @healthIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Share sleep and steps from your watch or band with your family. Your watch app (for example Fitbit, Samsung Health or Zepp) must save to Health Connect.'**
+  String get healthIntro;
+
+  /// No description provided for @healthConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get healthConnect;
+
+  /// No description provided for @healthInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Install Health Connect'**
+  String get healthInstall;
+
+  /// No description provided for @healthUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This works on Android phones that have Health Connect.'**
+  String get healthUnsupported;
+
+  /// No description provided for @healthUpdateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Now'**
+  String get healthUpdateNow;
+
+  /// No description provided for @healthStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop Sharing'**
+  String get healthStop;
+
+  /// No description provided for @healthLastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated {time}'**
+  String healthLastUpdated(String time);
+
+  /// No description provided for @healthLastNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night: {duration} of sleep'**
+  String healthLastNight(String duration);
+
+  /// No description provided for @healthStepsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today: {steps} steps'**
+  String healthStepsToday(String steps);
+
+  /// No description provided for @healthNoDataYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No sleep or steps found yet. Wear your watch, and check that its app saves to Health Connect.'**
+  String get healthNoDataYet;
+
+  /// No description provided for @healthNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Access was not allowed. Tap Connect again and turn on the switches in Health Connect.'**
+  String get healthNotAllowed;
+
+  /// No description provided for @healthSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update just now. It will try again later.'**
+  String get healthSyncFailed;
+
+  /// No description provided for @healthStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing stopped. To remove access fully, open Health Connect settings.'**
+  String get healthStopped;
 }
 
 class _AppLocalizationsDelegate
