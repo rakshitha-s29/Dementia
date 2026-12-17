@@ -37,9 +37,14 @@ service firebase.storage {
     }
 
     // Patient journal photos and voice notes
+    // (Read and write are separate: a read has no request.resource, so a
+    // shared size check made every read fail — including the getDownloadURL
+    // call that finishes each upload.)
     match /patients/{patientId}/journal/{allPaths=**} {
-      allow read, write: if (isPatientOwner(patientId) || isLinkedCaregiver(patientId)) &&
-        (request.resource == null || request.resource.size < 15 * 1024 * 1024);
+      allow read: if isPatientOwner(patientId) || isLinkedCaregiver(patientId);
+      allow create, update: if (isPatientOwner(patientId) || isLinkedCaregiver(patientId)) &&
+        request.resource.size < 15 * 1024 * 1024;
+      allow delete: if isPatientOwner(patientId) || isLinkedCaregiver(patientId);
     }
 
     // Medical reports (PDFs & images)

@@ -71,6 +71,7 @@ class GameSession {
     required this.idempotencyKey,
     this.stoppedEarly = false,
     this.tirednessReported = false,
+    this.details,
   });
 
   final String sessionId;
@@ -86,6 +87,10 @@ class GameSession {
   final DateTime completedAt;
   final DateTime updatedAt;
   final String idempotencyKey;
+
+  /// Game-specific round data, e.g. the picture played and response times
+  /// for adaptive Find the Difference. Optional; older sessions have none.
+  final Map<String, dynamic>? details;
 
   factory GameSession.fromMap(Map<String, dynamic> map, {String? id}) {
     return GameSession(
@@ -103,11 +108,13 @@ class GameSession {
       completedAt: FirestoreModelHelper.parseDateTime(map['completedAt']),
       updatedAt: FirestoreModelHelper.parseDateTime(map['updatedAt']),
       idempotencyKey: map['idempotencyKey'] as String? ?? '',
+      details: map['details'] is Map ? Map<String, dynamic>.from(map['details'] as Map) : null,
     );
   }
 
   Map<String, dynamic> toMap() {
     return {
+      if (details != null) 'details': details,
       'sessionId': sessionId,
       'patientId': patientId,
       'gameId': gameId,

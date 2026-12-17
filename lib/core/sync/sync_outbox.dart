@@ -1,9 +1,6 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:path_provider/path_provider.dart';
 
 /// A change that Firestore cannot queue by itself and must be retried when
 /// the phone is back online. Firestore already caches documents and queues
@@ -121,15 +118,8 @@ class OutboxDatabase extends GeneratedDatabase {
 class DriftSyncOutbox implements SyncOutbox {
   DriftSyncOutbox(this._db);
 
-  /// Opens (or creates) `smriticare_outbox.sqlite` in the app's documents folder.
-  static Future<DriftSyncOutbox> open() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final file = File('${dir.path}${Platform.pathSeparator}smriticare_outbox.sqlite');
-    return DriftSyncOutbox(OutboxDatabase(NativeDatabase.createInBackground(file)));
-  }
-
-  /// For tests.
-  factory DriftSyncOutbox.inMemory() => DriftSyncOutbox(OutboxDatabase(NativeDatabase.memory()));
+  // The SQLite file is opened in `local_outbox_native.dart`, which only phone
+  // and desktop builds import, so web builds never compile dart:ffi code.
 
   final OutboxDatabase _db;
 

@@ -1,5 +1,4 @@
 import 'package:go_router/go_router.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/app/router.dart';
@@ -10,7 +9,8 @@ import 'package:dementia_care/core/services/patient_media_service.dart';
 import 'package:dementia_care/core/services/push_notification_service.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/services/tts_service.dart';
-import 'package:dementia_care/core/sync/sync_outbox.dart';
+import 'package:dementia_care/core/sync/local_outbox.dart';
+import 'package:dementia_care/features/cognitive_games/find_difference/photo_puzzle.dart';
 import 'package:dementia_care/core/sync/sync_service.dart';
 import 'package:dementia_care/core/sync/sync_status_banner.dart';
 import 'package:dementia_care/core/theme/app_theme.dart';
@@ -83,6 +83,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
   late final PatientDataRepository? _patientDataRepository;
   late final PatientMediaService? _patientMediaService;
   late final GameRepository? _gameRepository;
+  final PuzzlePackLoader _puzzlePack = AssetPuzzlePackLoader();
   late final CaregiverRepository? _caregiverRepository;
   late final PushNotificationService? _pushNotificationService;
   late final HealthcareRepository? _healthcareRepository;
@@ -118,7 +119,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
       // Firestore caches data and queues document writes itself; the outbox
       // (Drift/SQLite on phones) holds file uploads made while offline.
       _syncService = SyncService(
-        outbox: kIsWeb ? MemorySyncOutbox() : DeferredSyncOutbox(DriftSyncOutbox.open),
+        outbox: createLocalOutbox(),
         media: _patientMediaService,
         journal: _patientDataRepository,
       )..start();
@@ -165,6 +166,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
         Provider<PatientDataRepository?>.value(value: _patientDataRepository),
         Provider<PatientMediaService?>.value(value: _patientMediaService),
         Provider<GameRepository?>.value(value: _gameRepository),
+        Provider<PuzzlePackLoader?>.value(value: _puzzlePack),
         Provider<CaregiverRepository?>.value(value: _caregiverRepository),
         Provider<PushNotificationService?>.value(value: _pushNotificationService),
         Provider<HealthcareRepository?>.value(value: _healthcareRepository),

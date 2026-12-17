@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 
@@ -62,14 +63,6 @@ class FirebasePatientMediaService implements PatientMediaService {
     required String folder,
     required String contentType,
   }) async {
-    if (kIsWeb) {
-      return UploadedMediaResult(
-        urlOrPath: localPath,
-        uploadedToCloud: false,
-        warningMessage: 'Saved locally (web file upload skipped).',
-      );
-    }
-
     try {
       final downloadUrl = await _upload(
         localPath: localPath,
@@ -99,7 +92,6 @@ class FirebasePatientMediaService implements PatientMediaService {
     required String folder,
     required String contentType,
   }) {
-    if (kIsWeb) throw UnsupportedError('Queued uploads are not supported on the web.');
     return _upload(localPath: localPath, storagePath: 'patients/$patientId/journal/$folder', contentType: contentType);
   }
 
@@ -110,9 +102,6 @@ class FirebasePatientMediaService implements PatientMediaService {
     required String area,
     required String contentType,
   }) {
-    if (kIsWeb) {
-      throw UnsupportedError('Uploading photos and audio from the web app is not supported yet.');
-    }
     if (area != 'memories' && area != 'people') {
       throw ArgumentError.value(area, 'area', 'must be memories or people');
     }
@@ -128,16 +117,29 @@ class FirebasePatientMediaService implements PatientMediaService {
     required String storagePath,
     required String contentType,
   }) async {
-    final file = File(localPath);
-    if (!file.existsSync()) {
-      throw StateError('Selected file could not be found.');
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    final metadata = SettableMetadata(contentType: contentType);
+    final UploadTask Function(Reference ref) start;
+    final String fileName;
+    if (kIsWeb) {
+      // In the browser a picked or recorded file is a temporary blob: URL,
+      // not a path on disk, so read its bytes and upload those.
+      final bytes = await XFile(localPath).readAsBytes();
+      if (bytes.isEmpty) throw StateError('Selected file could not be read.');
+      fileName = '${stamp}_upload.${_extensionFor(contentType)}';
+      start = (ref) => ref.putData(bytes, metadata);
+    } else {
+      final file = File(localPath);
+      if (!file.existsSync()) {
+        throw StateError('Selected file could not be found.');
+      }
+      fileName = '${stamp}_${localPath.split(Platform.pathSeparator).last}';
+      start = (ref) => ref.putFile(file, metadata);
     }
-    final fileName = '${DateTime.now().millisecondsSinceEpoch}_'
-        '${localPath.split(Platform.pathSeparator).last}';
     final ref = _storage.ref().child('$storagePath/$fileName');
 
     // Bound the upload instead of retrying for the SDK default of ten minutes.
-    final task = ref.putFile(file, SettableMetadata(contentType: contentType));
+    final task = start(ref);
     await task.timeout(
       uploadTimeout,
       onTimeout: () async {
@@ -147,4 +149,14 @@ class FirebasePatientMediaService implements PatientMediaService {
     );
     return ref.getDownloadURL();
   }
+
+  static String _extensionFor(String contentType) => switch (contentType) {
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+        'image/jpeg' => 'jpg',
+        'audio/mp4' || 'audio/aac' || 'audio/m4a' => 'm4a',
+        'audio/webm' => 'webm',
+        'audio/mpeg' => 'mp3',
+        _ => 'bin',
+      };
 }

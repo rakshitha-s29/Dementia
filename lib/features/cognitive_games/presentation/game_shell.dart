@@ -20,6 +20,10 @@ abstract class GameRoundController {
   void recordCorrect();
   void recordIncorrect();
   void complete();
+
+  /// Optional round data saved with the session (e.g. picture and response
+  /// times for adaptive games). Call before [complete]; the latest wins.
+  void setDetails(Map<String, Object?> details);
 }
 
 typedef GameRoundBuilder = Widget Function(
@@ -116,6 +120,11 @@ class _GameShellState extends State<GameShell> implements GameRoundController {
   @override
   void recordIncorrect() => setState(() => _incorrect++);
 
+  Map<String, Object?>? _details;
+
+  @override
+  void setDetails(Map<String, Object?> details) => _details = details;
+
   @override
   void complete() {
     if (_view != _ShellView.playing) return;
@@ -154,6 +163,7 @@ class _GameShellState extends State<GameShell> implements GameRoundController {
       completedAt: now,
       updatedAt: now,
       idempotencyKey: sessionId,
+      details: _details == null ? null : Map<String, dynamic>.from(_details!),
     );
 
     if (mounted) setState(() => _saving = true);
@@ -240,6 +250,7 @@ class _GameShellState extends State<GameShell> implements GameRoundController {
       _round++;
       _correct = 0;
       _incorrect = 0;
+      _details = null;
       _savedToCloud = null;
       _view = _ShellView.playing;
     });

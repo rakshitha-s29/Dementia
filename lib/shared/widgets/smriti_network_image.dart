@@ -31,6 +31,27 @@ class SmritiImage extends StatelessWidget {
 
     if (url == null || url.isEmpty) {
       child = _fallback();
+    } else if (kIsWeb && (url.startsWith('http://') || url.startsWith('https://'))) {
+      // Web: the browser caches images itself; cached_network_image's web path
+      // fell back to the placeholder without loading Storage URLs.
+      child = Image.network(
+        url,
+        height: height,
+        width: width,
+        fit: fit,
+        loadingBuilder: (_, image, progress) => progress == null
+            ? image
+            : Container(
+                height: height,
+                width: width,
+                color: AppColors.primarySoft,
+                child: const Center(child: CircularProgressIndicator()),
+              ),
+        errorBuilder: (_, error, __) {
+          debugPrint('Image failed to load: $error');
+          return _fallback();
+        },
+      );
     } else if (url.startsWith('http://') || url.startsWith('https://')) {
       child = CachedNetworkImage(
         imageUrl: url,
@@ -44,6 +65,15 @@ class SmritiImage extends StatelessWidget {
           child: const Center(child: CircularProgressIndicator()),
         ),
         errorWidget: (_, __, ___) => _fallback(),
+      );
+    } else if (url.startsWith('blob:') || url.startsWith('data:')) {
+      // Web: a photo just picked in the browser, not yet uploaded.
+      child = Image.network(
+        url,
+        height: height,
+        width: width,
+        fit: fit,
+        errorBuilder: (_, __, ___) => _fallback(),
       );
     } else if (!kIsWeb) {
       final file = File(url);

@@ -584,9 +584,13 @@ class _DayDivider extends StatelessWidget {
       child: Row(
         children: [
           const Expanded(child: Divider()),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-            child: Text(label, style: Theme.of(context).textTheme.titleMedium),
+          // Long dates (or large text) wrap instead of running off screen.
+          Flexible(
+            flex: 6,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              child: Text(label, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
+            ),
           ),
           const Expanded(child: Divider()),
         ],

@@ -380,13 +380,30 @@ Status notes:
   worded in Kannada too and Gemini is asked to reply in the patient's language; Kannada medical
   words are blocked like the English ones. Dashboard tiles now grow with their text (Kannada /
   large system font no longer cut off).
+- Find the Difference with real photos, adapting to the player:
+  * `tool/spot_difference/analyze_pack.py` reads each puzzle (original | changed, split by a white
+    line) and its red-circled answer key: finds every circle (robust ring fit, edge-cut circles OK),
+    then measures each difference's changed area, contrast and surrounding clutter -> hardness
+    0–1, and scores each picture's difficulty. Output `assets/spot_difference/puzzles.json`
+    (committed) and split pictures in `assets/spot_difference/images/` (NOT committed — the
+    current 12 are Getty Images photos from a published puzzle; replace with owned/licensed
+    pictures before release, then rerun the tool).
+  * Skill (0–1, shown as level 1–10) is rebuilt from saved rounds: each round saves picture,
+    differences required/found, mistakes, hints, seconds per find (response time) and total time
+    in `gameSessions.details`. Round score = completion x (accuracy, speed vs the time expected
+    for that picture), minus hints; Elo-style update vs the picture's difficulty, small steps
+    (+0.10 / -0.08), tired rounds never lower it.
+  * As skill rises: harder pictures (next = just above current skill, last 4 never repeated),
+    more differences required (3 -> all), smaller tap targets, auto-hint after 20 s -> 40 s ->
+    only on request. The hub level (capped by the clinician) is a ceiling.
+  * No photos bundled (fresh clone / tests) -> the original picture-grid game.
 - STILL ENGLISH: sign-in and role screens, caregiver hub, healthcare portal, reports, and
   notifications sent to caregivers. Adding a language = new `app_xx.arb` + `flutter gen-l10n`.
 - REVIEW NEEDED: Kannada text was machine-drafted — a native speaker must check it, especially
   health / safety wording, before real patients use it.
 - Tests: `test/phase9_test.dart` (9 cases: report maths, reports screen, Drift outbox, sync replay,
-  sync banner, Kannada completeness, Kannada dashboard, Kannada suggestions). `flutter analyze`
-  clean, 99/99 tests passing.
+  sync banner, Kannada completeness, Kannada dashboard, Kannada suggestions) and
+  `test/spot_difference_test.dart` (13 cases). `flutter analyze` clean, 112/112 tests passing.
 Target Packages: drift, connectivity_plus, fl_chart
 Tasks:
 - **Offline-First Sync (`Drift`)**:

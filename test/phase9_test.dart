@@ -10,6 +10,7 @@ import 'package:dementia_care/core/services/patient_media_service.dart';
 import 'package:dementia_care/core/services/patient_pairing_store.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/services/tts_service.dart';
+import 'package:dementia_care/core/sync/local_outbox_native.dart';
 import 'package:dementia_care/core/sync/sync_outbox.dart';
 import 'package:dementia_care/core/sync/sync_service.dart';
 import 'package:dementia_care/core/sync/sync_status_banner.dart';
@@ -179,7 +180,7 @@ void main() {
 
   group('sync outbox', () {
     test('Drift outbox replaces duplicates, records failures, and removes', () async {
-      final outbox = DriftSyncOutbox.inMemory();
+      final outbox = inMemoryDriftOutbox();
       final item = OutboxItem(
         id: OutboxItem.idFor('e1', 'photoUrl'),
         entryId: 'e1',

@@ -106,6 +106,11 @@ class _FakeGameRepository implements GameRepository {
 }
 
 class _RecordingController implements GameRoundController {
+  Map<String, Object?>? details;
+
+  @override
+  void setDetails(Map<String, Object?> d) => details = d;
+
   int correct = 0;
   int incorrect = 0;
   bool completed = false;

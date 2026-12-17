@@ -44,7 +44,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get change => 'ಬದಲಿಸಿ';
 
   @override
-  String get checkConnection => 'ದಯವಿಟ್ಟು ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+  String get checkConnection =>
+      'ದಯವಿಟ್ಟು ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
   String get close => 'ಮುಚ್ಚಿ';
@@ -86,7 +87,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get differenceSame => 'ಅದು ಎರಡೂ ಚಿತ್ರಗಳಲ್ಲಿ ಒಂದೇ ಇದೆ. ಹುಡುಕುತ್ತಿರಿ.';
 
   @override
-  String get differenceStart => 'ಎರಡನೇ ಚಿತ್ರದಲ್ಲಿ ಬೇರೆಯಾಗಿರುವ ವಸ್ತುಗಳನ್ನು ಒತ್ತಿ.';
+  String get differenceStart =>
+      'ಎರಡನೇ ಚಿತ್ರದಲ್ಲಿ ಬೇರೆಯಾಗಿರುವ ವಸ್ತುಗಳನ್ನು ಒತ್ತಿ.';
 
   @override
   String get friend => 'ಸ್ನೇಹಿತರೇ';
@@ -108,7 +110,8 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಎರಡು ಚಿತ್ರಗಳನ್ನು ನೋಡಿ. ಎರಡನೇ ಚಿತ್ರದಲ್ಲಿ ಕೆಲವು ವಸ್ತುಗಳು ಬೇರೆಯಾಗಿವೆ. ಬದಲಾದವುಗಳನ್ನು ಒತ್ತಿ. ನಿಧಾನವಾಗಿ ಆಡಿ. ಆತುರವಿಲ್ಲ.';
 
   @override
-  String get gameDifferenceShort => 'ಎರಡು ಚಿತ್ರಗಳಲ್ಲಿ ಏನು ಬದಲಾಗಿದೆ ಎಂದು ಹುಡುಕಿ.';
+  String get gameDifferenceShort =>
+      'ಎರಡು ಚಿತ್ರಗಳಲ್ಲಿ ಏನು ಬದಲಾಗಿದೆ ಎಂದು ಹುಡುಕಿ.';
 
   @override
   String get gameDifferenceTitle => 'ವ್ಯತ್ಯಾಸ ಹುಡುಕಿ';
@@ -132,19 +135,22 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಕಾರ್ಡ್ ತಿರುಗಿಸಲು ಅದನ್ನು ಒತ್ತಿ. ನಂತರ ಇನ್ನೊಂದು ಕಾರ್ಡ್ ಒತ್ತಿ. ಎರಡೂ ಚಿತ್ರಗಳು ಒಂದೇ ಆಗಿದ್ದರೆ ಅವು ತೆರೆದೇ ಇರುತ್ತವೆ. ನಿಧಾನವಾಗಿ ಆಡಿ. ಆತುರವಿಲ್ಲ.';
 
   @override
-  String get gameMatchingShort => 'ಒಂದೇ ರೀತಿಯ ಜೋಡಿಗಳನ್ನು ಹುಡುಕಲು ಕಾರ್ಡ್‌ಗಳನ್ನು ತಿರುಗಿಸಿ.';
+  String get gameMatchingShort =>
+      'ಒಂದೇ ರೀತಿಯ ಜೋಡಿಗಳನ್ನು ಹುಡುಕಲು ಕಾರ್ಡ್‌ಗಳನ್ನು ತಿರುಗಿಸಿ.';
 
   @override
   String get gameMatchingTitle => 'ಜೋಡಿ ಕಾರ್ಡ್‌ಗಳು';
 
   @override
-  String get gameNotFoundMessage => 'ದಯವಿಟ್ಟು ಹಿಂದೆ ಹೋಗಿ ಪಟ್ಟಿಯಿಂದ ಆಟವನ್ನು ಆರಿಸಿ.';
+  String get gameNotFoundMessage =>
+      'ದಯವಿಟ್ಟು ಹಿಂದೆ ಹೋಗಿ ಪಟ್ಟಿಯಿಂದ ಆಟವನ್ನು ಆರಿಸಿ.';
 
   @override
   String get gameNotFoundTitle => 'ಆಟ ಸಿಗಲಿಲ್ಲ';
 
   @override
-  String get gameNotMedical => 'ಆಟಗಳು ಆನಂದ ಮತ್ತು ಸರಳ ಅಭ್ಯಾಸಕ್ಕಾಗಿ. ಇವು ವೈದ್ಯಕೀಯ ಪರೀಕ್ಷೆಯಲ್ಲ.';
+  String get gameNotMedical =>
+      'ಆಟಗಳು ಆನಂದ ಮತ್ತು ಸರಳ ಅಭ್ಯಾಸಕ್ಕಾಗಿ. ಇವು ವೈದ್ಯಕೀಯ ಪರೀಕ್ಷೆಯಲ್ಲ.';
 
   @override
   String get gameNotSaved => 'ಈ ಆಟವನ್ನು ಈಗ ಉಳಿಸಲು ಆಗಲಿಲ್ಲ.';
@@ -153,7 +159,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get gamePlayAgain => 'ಮತ್ತೆ ಆಡಿ';
 
   @override
-  String get gamePlayedAllToday => 'ಇಂದಿನ ಎಲ್ಲಾ ಆಟಗಳನ್ನು ಆಡಿದ್ದೀರಿ. ನಾಳೆ ಮತ್ತೆ ಆಡಬಹುದು.';
+  String get gamePlayedAllToday =>
+      'ಇಂದಿನ ಎಲ್ಲಾ ಆಟಗಳನ್ನು ಆಡಿದ್ದೀರಿ. ನಾಳೆ ಮತ್ತೆ ಆಡಬಹುದು.';
 
   @override
   String get gamePlayedLessThanMinute => 'ನೀವು ಒಂದು ನಿಮಿಷಕ್ಕಿಂತ ಕಡಿಮೆ ಆಡಿದಿರಿ.';
@@ -170,7 +177,8 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get gameRestWell => 'ಚೆನ್ನಾಗಿ ವಿಶ್ರಾಂತಿ ಪಡೆಯಿರಿ. ಇನ್ನೊಮ್ಮೆ ಮತ್ತೆ ಆಡಬಹುದು.';
+  String get gameRestWell =>
+      'ಚೆನ್ನಾಗಿ ವಿಶ್ರಾಂತಿ ಪಡೆಯಿರಿ. ಇನ್ನೊಮ್ಮೆ ಮತ್ತೆ ಆಡಬಹುದು.';
 
   @override
   String get gameSequenceInstructions =>
@@ -203,7 +211,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get gamesAllDoneToday => 'ಇಂದಿಗೆ ಎಲ್ಲಾ ಮುಗಿಯಿತು';
 
   @override
-  String get gamesAllPlayed => 'ಇಂದಿನ ಎಲ್ಲಾ ಆಟಗಳನ್ನು ಆಡಿದ್ದೀರಿ. ಈಗ ವಿಶ್ರಾಂತಿ ಸಮಯ.';
+  String get gamesAllPlayed =>
+      'ಇಂದಿನ ಎಲ್ಲಾ ಆಟಗಳನ್ನು ಆಡಿದ್ದೀರಿ. ಈಗ ವಿಶ್ರಾಂತಿ ಸಮಯ.';
 
   @override
   String gamesCanPlayMore(int count) {
@@ -225,7 +234,8 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get gamesNotMedical => 'ಈ ಆಟಗಳು ಆನಂದ ಮತ್ತು ಸರಳ ಅಭ್ಯಾಸಕ್ಕಾಗಿ. ಇವು ವೈದ್ಯಕೀಯ ಪರೀಕ್ಷೆಯಲ್ಲ.';
+  String get gamesNotMedical =>
+      'ಈ ಆಟಗಳು ಆನಂದ ಮತ್ತು ಸರಳ ಅಭ್ಯಾಸಕ್ಕಾಗಿ. ಇವು ವೈದ್ಯಕೀಯ ಪರೀಕ್ಷೆಯಲ್ಲ.';
 
   @override
   String gamesPlayGame(String game) {
@@ -244,7 +254,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get gamesRecent => 'ಇತ್ತೀಚಿನ ಆಟಗಳು';
 
   @override
-  String get gamesRestTomorrow => 'ಉತ್ತಮ ಪ್ರಯತ್ನ. ಈಗ ವಿಶ್ರಾಂತಿ — ನಾಳೆ ಮತ್ತೆ ಆಡಬಹುದು.';
+  String get gamesRestTomorrow =>
+      'ಉತ್ತಮ ಪ್ರಯತ್ನ. ಈಗ ವಿಶ್ರಾಂತಿ — ನಾಳೆ ಮತ್ತೆ ಆಡಬಹುದು.';
 
   @override
   String get gamesShort => 'ಆಟಗಳು';
@@ -315,14 +326,16 @@ class AppLocalizationsKn extends AppLocalizations {
   String get helpMyContact => 'ನನ್ನ ಸಂಪರ್ಕ';
 
   @override
-  String get helpNoNumber => 'ಇನ್ನೂ ತುರ್ತು ಫೋನ್ ಸಂಖ್ಯೆ ಉಳಿಸಿಲ್ಲ. ಒಂದನ್ನು ಸೇರಿಸಲು ನಿಮ್ಮ ಆರೈಕೆದಾರರನ್ನು ಕೇಳಿ.';
+  String get helpNoNumber =>
+      'ಇನ್ನೂ ತುರ್ತು ಫೋನ್ ಸಂಖ್ಯೆ ಉಳಿಸಿಲ್ಲ. ಒಂದನ್ನು ಸೇರಿಸಲು ನಿಮ್ಮ ಆರೈಕೆದಾರರನ್ನು ಕೇಳಿ.';
 
   @override
   String get helpQueued =>
       'ಫೋನ್ ಆನ್‌ಲೈನ್ ಆದ ತಕ್ಷಣ ನಿಮ್ಮ ಸಂದೇಶ ಆರೈಕೆದಾರರಿಗೆ ತಲುಪುತ್ತದೆ. ತುರ್ತಾದರೆ ದಯವಿಟ್ಟು ಕರೆ ಗುಂಡಿಯನ್ನು ಬಳಸಿ.';
 
   @override
-  String get helpSendFailed => 'ಈಗ ಸಂದೇಶ ಕಳುಹಿಸಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಕರೆ ಗುಂಡಿಯನ್ನು ಬಳಸಿ.';
+  String get helpSendFailed =>
+      'ಈಗ ಸಂದೇಶ ಕಳುಹಿಸಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಕರೆ ಗುಂಡಿಯನ್ನು ಬಳಸಿ.';
 
   @override
   String get helpSent => 'ನಿಮ್ಮ ಆರೈಕೆದಾರರಿಗೆ ತಿಳಿಸಲಾಗಿದೆ. ಸಹಾಯ ಬರುತ್ತಿದೆ.';
@@ -349,7 +362,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get helpTitle => 'ಸಹಾಯ ಮತ್ತು ತುರ್ತು';
 
   @override
-  String get helpUnreachable => 'ಆ್ಯಪ್‌ನಿಂದ ನಿಮ್ಮ ಆರೈಕೆದಾರರನ್ನು ಸಂಪರ್ಕಿಸಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಕರೆ ಗುಂಡಿಯನ್ನು ಬಳಸಿ.';
+  String get helpUnreachable =>
+      'ಆ್ಯಪ್‌ನಿಂದ ನಿಮ್ಮ ಆರೈಕೆದಾರರನ್ನು ಸಂಪರ್ಕಿಸಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಕರೆ ಗುಂಡಿಯನ್ನು ಬಳಸಿ.';
 
   @override
   String helpYesCall(String number) {
@@ -453,22 +467,26 @@ class AppLocalizationsKn extends AppLocalizations {
   String get journalLoadErrorTitle => 'ನಿಮ್ಮ ದಿನಚರಿ ಪುಸ್ತಕ ತೆರೆಯಲು ಆಗಲಿಲ್ಲ';
 
   @override
-  String get journalMicPermission => 'ಧ್ವನಿ ಟಿಪ್ಪಣಿ ದಾಖಲಿಸಲು ದಯವಿಟ್ಟು ಮೈಕ್ರೊಫೋನ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ.';
+  String get journalMicPermission =>
+      'ಧ್ವನಿ ಟಿಪ್ಪಣಿ ದಾಖಲಿಸಲು ದಯವಿಟ್ಟು ಮೈಕ್ರೊಫೋನ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ.';
 
   @override
-  String get journalNotReadyMessage => 'ನಿಮ್ಮ ಆರೈಕೆದಾರರು ಪ್ರೊಫೈಲ್ ಸಿದ್ಧಪಡಿಸಿದ ನಂತರ ನಿಮ್ಮ ದಿನಚರಿ ಪುಸ್ತಕ ಲಭ್ಯವಾಗುತ್ತದೆ.';
+  String get journalNotReadyMessage =>
+      'ನಿಮ್ಮ ಆರೈಕೆದಾರರು ಪ್ರೊಫೈಲ್ ಸಿದ್ಧಪಡಿಸಿದ ನಂತರ ನಿಮ್ಮ ದಿನಚರಿ ಪುಸ್ತಕ ಲಭ್ಯವಾಗುತ್ತದೆ.';
 
   @override
   String get journalNotReadyTitle => 'ದಿನಚರಿ ಪುಸ್ತಕ ಇನ್ನೂ ಸಿದ್ಧವಾಗಿಲ್ಲ';
 
   @override
-  String get journalNothingToSave => 'ಮೊದಲು ಏನನ್ನಾದರೂ ಬರೆಯಿರಿ, ಫೋಟೋ ಸೇರಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಧ್ವನಿ ದಾಖಲಿಸಿ.';
+  String get journalNothingToSave =>
+      'ಮೊದಲು ಏನನ್ನಾದರೂ ಬರೆಯಿರಿ, ಫೋಟೋ ಸೇರಿಸಿ ಅಥವಾ ನಿಮ್ಮ ಧ್ವನಿ ದಾಖಲಿಸಿ.';
 
   @override
   String get journalPhotoAdded => 'ಫೋಟೋ ಸೇರಿಸಲಾಗಿದೆ';
 
   @override
-  String get journalPhotoError => 'ಫೋಟೋಗಳನ್ನು ತೆರೆಯಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಆ್ಯಪ್ ಅನುಮತಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.';
+  String get journalPhotoError =>
+      'ಫೋಟೋಗಳನ್ನು ತೆರೆಯಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಆ್ಯಪ್ ಅನುಮತಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.';
 
   @override
   String get journalPlayError => 'ಈ ಧ್ವನಿ ಟಿಪ್ಪಣಿಯನ್ನು ಕೇಳಿಸಲು ಆಗಲಿಲ್ಲ.';
@@ -482,7 +500,8 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get journalQueuedUpload => 'ಉಳಿಸಲಾಗಿದೆ. ಫೋನ್ ಮತ್ತೆ ಆನ್‌ಲೈನ್ ಆದಾಗ ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.';
+  String get journalQueuedUpload =>
+      'ಉಳಿಸಲಾಗಿದೆ. ಫೋನ್ ಮತ್ತೆ ಆನ್‌ಲೈನ್ ಆದಾಗ ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.';
 
   @override
   String get journalRecordSaveError => 'ದಾಖಲೆಯನ್ನು ಉಳಿಸಲು ಆಗಲಿಲ್ಲ.';
@@ -500,7 +519,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get journalRemoveError => 'ಈ ಬರಹವನ್ನು ತೆಗೆಯಲು ಆಗಲಿಲ್ಲ.';
 
   @override
-  String get journalRemoveMessage => 'ಇದನ್ನು ನಿಮ್ಮ ದಿನಚರಿ ಪುಸ್ತಕದಿಂದ ತೆಗೆಯಲಾಗುತ್ತದೆ.';
+  String get journalRemoveMessage =>
+      'ಇದನ್ನು ನಿಮ್ಮ ದಿನಚರಿ ಪುಸ್ತಕದಿಂದ ತೆಗೆಯಲಾಗುತ್ತದೆ.';
 
   @override
   String get journalRemovePhoto => 'ಫೋಟೋ ತೆಗೆಯಿರಿ';
@@ -515,7 +535,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get journalRemoved => 'ಬರಹವನ್ನು ತೆಗೆಯಲಾಗಿದೆ.';
 
   @override
-  String get journalSaveError => 'ಇದನ್ನು ಉಳಿಸಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+  String get journalSaveError =>
+      'ಇದನ್ನು ಉಳಿಸಲು ಆಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
 
   @override
   String get journalSaved => 'ನಿಮ್ಮ ದಿನಚರಿ ಪುಸ್ತಕದಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.';
@@ -545,7 +566,8 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get journalVoiceElsewhere => 'ಈ ಧ್ವನಿ ಟಿಪ್ಪಣಿ ಬೇರೆ ಫೋನ್‌ನಲ್ಲಿ ಉಳಿದಿದೆ.';
+  String get journalVoiceElsewhere =>
+      'ಈ ಧ್ವನಿ ಟಿಪ್ಪಣಿ ಬೇರೆ ಫೋನ್‌ನಲ್ಲಿ ಉಳಿದಿದೆ.';
 
   @override
   String get keepIt => 'ಇರಲಿ';
@@ -554,7 +576,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get language => 'ಭಾಷೆ';
 
   @override
-  String get languageSyncLater => 'ಈ ಫೋನ್‌ನಲ್ಲಿ ಭಾಷೆ ಬದಲಾಗಿದೆ. ನಂತರ ಸಿಂಕ್ ಆಗುತ್ತದೆ.';
+  String get languageSyncLater =>
+      'ಈ ಫೋನ್‌ನಲ್ಲಿ ಭಾಷೆ ಬದಲಾಗಿದೆ. ನಂತರ ಸಿಂಕ್ ಆಗುತ್ತದೆ.';
 
   @override
   String get levelEasy => 'ಸುಲಭ';
@@ -605,7 +628,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get matchingTapAnother => 'ಇನ್ನೊಂದು ಕಾರ್ಡ್ ಒತ್ತಿ.';
 
   @override
-  String get memoryAlbumEmptyMessage => 'ನಿಮ್ಮ ಇತರ ಕುಟುಂಬದ ನೆನಪುಗಳನ್ನು ನೋಡಲು ಮೇಲಿನ \"ಎಲ್ಲಾ ಆಲ್ಬಮ್‌ಗಳು\" ಒತ್ತಿ.';
+  String get memoryAlbumEmptyMessage =>
+      'ನಿಮ್ಮ ಇತರ ಕುಟುಂಬದ ನೆನಪುಗಳನ್ನು ನೋಡಲು ಮೇಲಿನ \"ಎಲ್ಲಾ ಆಲ್ಬಮ್‌ಗಳು\" ಒತ್ತಿ.';
 
   @override
   String get memoryAlbumEmptyTitle => 'ಈ ಆಲ್ಬಮ್‌ನಲ್ಲಿ ಇನ್ನೂ ಫೋಟೋಗಳಿಲ್ಲ';
@@ -614,7 +638,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get memoryAllAlbums => 'ಎಲ್ಲಾ ಆಲ್ಬಮ್‌ಗಳು';
 
   @override
-  String get memoryEmptyMessage => 'ಕುಟುಂಬದ ಫೋಟೋಗಳು, ಪರಿಚಿತ ಸ್ಥಳಗಳು ಮತ್ತು ಕಥೆಗಳನ್ನು ಸೇರಿಸಲು ನಿಮ್ಮ ಆರೈಕೆದಾರರನ್ನು ಕೇಳಿ.';
+  String get memoryEmptyMessage =>
+      'ಕುಟುಂಬದ ಫೋಟೋಗಳು, ಪರಿಚಿತ ಸ್ಥಳಗಳು ಮತ್ತು ಕಥೆಗಳನ್ನು ಸೇರಿಸಲು ನಿಮ್ಮ ಆರೈಕೆದಾರರನ್ನು ಕೇಳಿ.';
 
   @override
   String get memoryEmptyTitle => 'ನಿಮ್ಮ ನೆನಪಿನ ಹಾದಿ ಖಾಲಿಯಾಗಿದೆ';
@@ -641,7 +666,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get memoryLoadErrorTitle => 'ನೆನಪುಗಳನ್ನು ತೆರೆಯಲು ಆಗಲಿಲ್ಲ';
 
   @override
-  String get memoryNoAlbumsMessage => 'ಆರೈಕೆದಾರರು ಕುಟುಂಬದ ಫೋಟೋಗಳು ಮತ್ತು ಕಥೆಗಳನ್ನು ಸೇರಿಸಿದ ನಂತರ ಅವು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.';
+  String get memoryNoAlbumsMessage =>
+      'ಆರೈಕೆದಾರರು ಕುಟುಂಬದ ಫೋಟೋಗಳು ಮತ್ತು ಕಥೆಗಳನ್ನು ಸೇರಿಸಿದ ನಂತರ ಅವು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.';
 
   @override
   String get memoryNoAlbumsTitle => 'ಇನ್ನೂ ಯಾವುದೇ ನೆನಪಿನ ಆಲ್ಬಮ್ ಸಿದ್ಧವಾಗಿಲ್ಲ';
@@ -682,7 +708,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get peopleCategoryEmptyTitle => 'ಈ ಗುಂಪಿನಲ್ಲಿ ಯಾರೂ ಇಲ್ಲ';
 
   @override
-  String get peopleEmptyMessage => 'ನಿಮ್ಮ ಕುಟುಂಬ ಮತ್ತು ಸ್ನೇಹಿತರ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಲು ನಿಮ್ಮ ಆರೈಕೆದಾರರನ್ನು ಕೇಳಿ.';
+  String get peopleEmptyMessage =>
+      'ನಿಮ್ಮ ಕುಟುಂಬ ಮತ್ತು ಸ್ನೇಹಿತರ ಫೋಟೋಗಳನ್ನು ಸೇರಿಸಲು ನಿಮ್ಮ ಆರೈಕೆದಾರರನ್ನು ಕೇಳಿ.';
 
   @override
   String get peopleEmptyTitle => 'ಇನ್ನೂ ಪರಿಚಿತ ಜನರಿಲ್ಲ';
@@ -715,7 +742,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get peoplePlayIntro => 'ಧ್ವನಿ ಪರಿಚಯ ಕೇಳಿ';
 
   @override
-  String get peopleSpeech => 'ನನ್ನ ಜನರು. ಯಾವುದೇ ಫೋಟೋವನ್ನು ಒತ್ತಿದರೆ ಅವರ ಹೆಸರು ಮತ್ತು ಅವರು ನಿಮಗೆ ಯಾರು ಎಂದು ಕೇಳಿಸುತ್ತದೆ.';
+  String get peopleSpeech =>
+      'ನನ್ನ ಜನರು. ಯಾವುದೇ ಫೋಟೋವನ್ನು ಒತ್ತಿದರೆ ಅವರ ಹೆಸರು ಮತ್ತು ಅವರು ನಿಮಗೆ ಯಾರು ಎಂದು ಕೇಳಿಸುತ್ತದೆ.';
 
   @override
   String peopleTapPhotoHint(String name, String relationship) {
@@ -729,6 +757,25 @@ class AppLocalizationsKn extends AppLocalizations {
   String peopleThisIs(String name, String relationship) {
     return 'ಇವರು $name, ನಿಮ್ಮ $relationship.';
   }
+
+  @override
+  String get photoGettingReady => 'ಚಿತ್ರಗಳನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ…';
+
+  @override
+  String get photoHintShown => 'ಹೊಳೆಯುವ ವೃತ್ತದೊಳಗೆ ನೋಡಿ.';
+
+  @override
+  String photoLevel(int level) {
+    return 'ಚಿತ್ರದ ಮಟ್ಟ: 10 ರಲ್ಲಿ $level';
+  }
+
+  @override
+  String photoPictureSemantics(String picture) {
+    return '$picture. ಬದಲಾದ ಜಾಗವನ್ನು ಒತ್ತಿ.';
+  }
+
+  @override
+  String get photoShowHint => 'ಸುಳಿವು ತೋರಿಸಿ';
 
   @override
   String get previous => 'ಹಿಂದಿನದು';
@@ -748,10 +795,12 @@ class AppLocalizationsKn extends AppLocalizations {
   String get readAloud => 'ಓದಿ ಹೇಳಿ';
 
   @override
-  String get readAloudHint => 'ಕಾರ್ಡ್‌ಗಳು, ಜ್ಞಾಪನೆಗಳು ಮತ್ತು ಸೂಚನೆಗಳನ್ನು ಓದಿ ಹೇಳುತ್ತದೆ';
+  String get readAloudHint =>
+      'ಕಾರ್ಡ್‌ಗಳು, ಜ್ಞಾಪನೆಗಳು ಮತ್ತು ಸೂಚನೆಗಳನ್ನು ಓದಿ ಹೇಳುತ್ತದೆ';
 
   @override
-  String get readAloudOff => 'ಓದಿ ಹೇಳುವುದು ಆಫ್ ಆಗಿದೆ. ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಅದನ್ನು ಆನ್ ಮಾಡಬಹುದು.';
+  String get readAloudOff =>
+      'ಓದಿ ಹೇಳುವುದು ಆಫ್ ಆಗಿದೆ. ಪ್ರೊಫೈಲ್‌ನಲ್ಲಿ ಅದನ್ನು ಆನ್ ಮಾಡಬಹುದು.';
 
   @override
   String get readAloudOn => 'ಓದಿ ಹೇಳುವುದು ಆನ್ ಆಗಿದೆ.';
@@ -768,7 +817,8 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get reminderSnoozeSpeech => 'ಸರಿ. 15 ನಿಮಿಷಗಳ ನಂತರ ಮತ್ತೆ ನೆನಪಿಸುತ್ತೇನೆ.';
+  String get reminderSnoozeSpeech =>
+      'ಸರಿ. 15 ನಿಮಿಷಗಳ ನಂತರ ಮತ್ತೆ ನೆನಪಿಸುತ್ತೇನೆ.';
 
   @override
   String reminderSpeech(String text) {
@@ -803,7 +853,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get remindersMovedLater => 'ನಂತರಕ್ಕೆ ಮುಂದೂಡಲಾಗಿದೆ';
 
   @override
-  String get remindersNoneMessage => 'ನಿಮ್ಮ ಆರೈಕೆದಾರರು ನಿಮಗಾಗಿ ಇಲ್ಲಿ ಜ್ಞಾಪನೆಗಳನ್ನು ಹೊಂದಿಸಬಹುದು.';
+  String get remindersNoneMessage =>
+      'ನಿಮ್ಮ ಆರೈಕೆದಾರರು ನಿಮಗಾಗಿ ಇಲ್ಲಿ ಜ್ಞಾಪನೆಗಳನ್ನು ಹೊಂದಿಸಬಹುದು.';
 
   @override
   String get remindersNoneTitle => 'ಇನ್ನೂ ಜ್ಞಾಪನೆಗಳಿಲ್ಲ';
@@ -859,7 +910,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get safeShareSwitch => 'ನನ್ನ ಸ್ಥಳ ಹಂಚಿಕೊಳ್ಳಿ';
 
   @override
-  String get safeShareSwitchHint => 'ನೀವು ಸುರಕ್ಷಿತ ಪ್ರದೇಶದಿಂದ ಹೊರಹೋದರೆ ಕುಟುಂಬಕ್ಕೆ ತಿಳಿಸುತ್ತದೆ';
+  String get safeShareSwitchHint =>
+      'ನೀವು ಸುರಕ್ಷಿತ ಪ್ರದೇಶದಿಂದ ಹೊರಹೋದರೆ ಕುಟುಂಬಕ್ಕೆ ತಿಳಿಸುತ್ತದೆ';
 
   @override
   String get safeSharingActive =>
@@ -904,7 +956,8 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get scheduleNoneMessage => 'ನಿಮ್ಮ ಆರೈಕೆದಾರರು ನಿಮ್ಮ ದೈನಂದಿನ ಚಟುವಟಿಕೆಗಳನ್ನು ಇಲ್ಲಿ ಸೇರಿಸಬಹುದು.';
+  String get scheduleNoneMessage =>
+      'ನಿಮ್ಮ ಆರೈಕೆದಾರರು ನಿಮ್ಮ ದೈನಂದಿನ ಚಟುವಟಿಕೆಗಳನ್ನು ಇಲ್ಲಿ ಸೇರಿಸಬಹುದು.';
 
   @override
   String get scheduleNoneTitle => 'ಇನ್ನೂ ವೇಳಾಪಟ್ಟಿ ಇಲ್ಲ';
@@ -945,7 +998,8 @@ class AppLocalizationsKn extends AppLocalizations {
   String get sequenceListen => 'ಹಂತಗಳನ್ನು ಕೇಳಿ';
 
   @override
-  String get sequenceLookAtSteps => 'ಈ ಹಂತಗಳನ್ನು ನೋಡಿ. ಎಷ್ಟು ಸಮಯ ಬೇಕಾದರೂ ತೆಗೆದುಕೊಳ್ಳಿ.';
+  String get sequenceLookAtSteps =>
+      'ಈ ಹಂತಗಳನ್ನು ನೋಡಿ. ಎಷ್ಟು ಸಮಯ ಬೇಕಾದರೂ ತೆಗೆದುಕೊಳ್ಳಿ.';
 
   @override
   String get sequenceNotQuite => 'ಸರಿಯಲ್ಲ. ಮುಂದಿನ ಹಂತ ಯಾವುದು?';
@@ -1083,7 +1137,8 @@ class AppLocalizationsKn extends AppLocalizations {
   }
 
   @override
-  String get syncOffline => 'ಆಫ್‌ಲೈನ್. ನಿಮ್ಮ ಬದಲಾವಣೆಗಳು ಈ ಫೋನ್‌ನಲ್ಲಿ ಉಳಿದಿವೆ ಮತ್ತು ಮತ್ತೆ ಆನ್‌ಲೈನ್ ಆದಾಗ ಸಿಂಕ್ ಆಗುತ್ತವೆ.';
+  String get syncOffline =>
+      'ಆಫ್‌ಲೈನ್. ನಿಮ್ಮ ಬದಲಾವಣೆಗಳು ಈ ಫೋನ್‌ನಲ್ಲಿ ಉಳಿದಿವೆ ಮತ್ತು ಮತ್ತೆ ಆನ್‌ಲೈನ್ ಆದಾಗ ಸಿಂಕ್ ಆಗುತ್ತವೆ.';
 
   @override
   String get syncSaved => 'ಎಲ್ಲಾ ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ.';
@@ -1093,7 +1148,8 @@ class AppLocalizationsKn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ಫೈಲ್‌ಗಳು ಇನ್ನೂ ಅಪ್‌ಲೋಡ್‌ಗೆ ಕಾಯುತ್ತಿವೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲಾಗುವುದು.',
+      other:
+          '$count ಫೈಲ್‌ಗಳು ಇನ್ನೂ ಅಪ್‌ಲೋಡ್‌ಗೆ ಕಾಯುತ್ತಿವೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲಾಗುವುದು.',
       one: '1 ಫೈಲ್ ಇನ್ನೂ ಅಪ್‌ಲೋಡ್‌ಗೆ ಕಾಯುತ್ತಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲಾಗುವುದು.',
     );
     return '$_temp0';

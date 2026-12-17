@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/features/cognitive_games/domain/game_catalog.dart';
-import 'package:dementia_care/features/cognitive_games/find_difference/find_difference_game.dart';
+import 'package:dementia_care/features/cognitive_games/find_difference/photo_difference_game.dart';
 import 'package:dementia_care/features/cognitive_games/matching_cards/matching_cards_game.dart';
 import 'package:dementia_care/features/cognitive_games/presentation/game_shell.dart';
 import 'package:dementia_care/features/cognitive_games/sequence_game/sequence_game.dart';
@@ -55,7 +55,7 @@ class GamePlayScreen extends StatelessWidget {
         final rng = random == null ? null : Random(random!.nextInt(1 << 31));
         return switch (game.id) {
           GameIds.matchingCards => MatchingCardsGame(controller: controller, difficulty: difficulty, random: rng),
-          GameIds.findDifference => FindDifferenceGame(controller: controller, difficulty: difficulty, random: rng),
+          GameIds.findDifference => AdaptiveFindDifference(controller: controller, difficulty: difficulty, random: rng),
           _ => SequenceGame(controller: controller, difficulty: difficulty, random: rng),
         };
       },

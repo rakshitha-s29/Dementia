@@ -1,0 +1,791 @@
+{
+ "version": 1,
+ "puzzles": [
+  {
+   "id": "sd10",
+   "width": 409,
+   "height": 547,
+   "alignShift": [
+    1,
+    0
+   ],
+   "sceneClutter": 0.064,
+   "differences": [
+    {
+     "x": 0.0836,
+     "y": 0.1125,
+     "r": 0.0689,
+     "changedArea": 0.00396,
+     "contrast": 0.262,
+     "clutter": 0.12,
+     "bothSides": true,
+     "hardness": 0.248
+    },
+    {
+     "x": 0.776,
+     "y": 0.1817,
+     "r": 0.0571,
+     "changedArea": 0.00193,
+     "contrast": 0.148,
+     "clutter": 0.074,
+     "bothSides": true,
+     "hardness": 0.355
+    },
+    {
+     "x": 0.4012,
+     "y": 0.2848,
+     "r": 0.0588,
+     "changedArea": 0.00321,
+     "contrast": 0.245,
+     "clutter": 0.055,
+     "bothSides": true,
+     "hardness": 0.181
+    },
+    {
+     "x": 0.8968,
+     "y": 0.4082,
+     "r": 0.0709,
+     "changedArea": 0.00628,
+     "contrast": 0.325,
+     "clutter": 0.048,
+     "bothSides": true,
+     "hardness": 0.069
+    },
+    {
+     "x": 0.2355,
+     "y": 0.4341,
+     "r": 0.0747,
+     "changedArea": 0.00662,
+     "contrast": 0.234,
+     "clutter": 0.034,
+     "bothSides": true,
+     "hardness": 0.086
+    },
+    {
+     "x": 0.7735,
+     "y": 0.9528,
+     "r": 0.0611,
+     "changedArea": 0.00076,
+     "contrast": 0.06,
+     "clutter": 0.072,
+     "bothSides": true,
+     "hardness": 0.68
+    }
+   ],
+   "difficulty": 0.385
+  },
+  {
+   "id": "sd11",
+   "width": 409,
+   "height": 547,
+   "alignShift": [
+    1,
+    0
+   ],
+   "sceneClutter": 0.141,
+   "differences": [
+    {
+     "x": 0.5819,
+     "y": 0.0659,
+     "r": 0.0466,
+     "changedArea": 0.00096,
+     "contrast": 0.109,
+     "clutter": 0.196,
+     "bothSides": true,
+     "hardness": 0.675
+    },
+    {
+     "x": 0.3697,
+     "y": 0.3297,
+     "r": 0.0459,
+     "changedArea": 0.00165,
+     "contrast": 0.181,
+     "clutter": 0.18,
+     "bothSides": true,
+     "hardness": 0.454
+    },
+    {
+     "x": 0.8776,
+     "y": 0.5304,
+     "r": 0.0418,
+     "changedArea": 0.00096,
+     "contrast": 0.176,
+     "clutter": 0.078,
+     "bothSides": true,
+     "hardness": 0.452
+    },
+    {
+     "x": 0.0994,
+     "y": 0.6032,
+     "r": 0.0746,
+     "changedArea": 0.00487,
+     "contrast": 0.179,
+     "clutter": 0.097,
+     "bothSides": true,
+     "hardness": 0.227
+    },
+    {
+     "x": 0.8673,
+     "y": 0.8072,
+     "r": 0.0749,
+     "changedArea": 0.00508,
+     "contrast": 0.325,
+     "clutter": 0.113,
+     "bothSides": true,
+     "hardness": 0.176
+    }
+   ],
+   "difficulty": 0.528
+  },
+  {
+   "id": "sd09",
+   "width": 409,
+   "height": 547,
+   "alignShift": [
+    1,
+    0
+   ],
+   "sceneClutter": 0.103,
+   "differences": [
+    {
+     "x": 0.6083,
+     "y": 0.0233,
+     "r": 0.0672,
+     "changedArea": 0.00164,
+     "contrast": 0.107,
+     "clutter": 0.136,
+     "bothSides": true,
+     "hardness": 0.562
+    },
+    {
+     "x": 0.9139,
+     "y": 0.0203,
+     "r": 0.063,
+     "changedArea": 0.00048,
+     "contrast": 0.046,
+     "clutter": 0.142,
+     "bothSides": true,
+     "hardness": 0.857
+    },
+    {
+     "x": 0.0945,
+     "y": 0.06,
+     "r": 0.0691,
+     "changedArea": 0.00255,
+     "contrast": 0.177,
+     "clutter": 0.068,
+     "bothSides": true,
+     "hardness": 0.277
+    },
+    {
+     "x": 0.7368,
+     "y": 0.3623,
+     "r": 0.075,
+     "changedArea": 0.00219,
+     "contrast": 0.115,
+     "clutter": 0.058,
+     "bothSides": true,
+     "hardness": 0.394
+    },
+    {
+     "x": 0.1608,
+     "y": 0.6299,
+     "r": 0.0637,
+     "changedArea": 0.00149,
+     "contrast": 0.098,
+     "clutter": 0.084,
+     "bothSides": true,
+     "hardness": 0.564
+    },
+    {
+     "x": 0.3559,
+     "y": 0.842,
+     "r": 0.0683,
+     "changedArea": 0.0026,
+     "contrast": 0.151,
+     "clutter": 0.087,
+     "bothSides": true,
+     "hardness": 0.315
+    }
+   ],
+   "difficulty": 0.536
+  },
+  {
+   "id": "sd15",
+   "width": 409,
+   "height": 547,
+   "alignShift": [
+    1,
+    0
+   ],
+   "sceneClutter": 0.135,
+   "differences": [
+    {
+     "x": 0.2948,
+     "y": 0.0412,
+     "r": 0.0782,
+     "changedArea": 0.00812,
+     "contrast": 0.302,
+     "clutter": 0.112,
+     "bothSides": true,
+     "hardness": 0.123
+    },
+    {
+     "x": 0.8876,
+     "y": 0.1259,
+     "r": 0.0443,
+     "changedArea": 0.0008,
+     "contrast": 0.085,
+     "clutter": 0.129,
+     "bothSides": true,
+     "hardness": 0.702
+    },
+    {
+     "x": 0.5958,
+     "y": 0.422,
+     "r": 0.0642,
+     "changedArea": 0.00238,
+     "contrast": 0.123,
+     "clutter": 0.117,
+     "bothSides": true,
+     "hardness": 0.459
+    },
+    {
+     "x": 0.3514,
+     "y": 0.5718,
+     "r": 0.036,
+     "changedArea": 0.00056,
+     "contrast": 0.124,
+     "clutter": 0.112,
+     "bothSides": true,
+     "hardness": 0.622
+    },
+    {
+     "x": 0.3586,
+     "y": 0.9336,
+     "r": 0.109,
+     "changedArea": 0.00381,
+     "contrast": 0.097,
+     "clutter": 0.139,
+     "bothSides": true,
+     "hardness": 0.498
+    }
+   ],
+   "difficulty": 0.55
+  },
+  {
+   "id": "sd16",
+   "width": 409,
+   "height": 547,
+   "alignShift": [
+    1,
+    0
+   ],
+   "sceneClutter": 0.121,
+   "differences": [
+    {
+     "x": 0.4444,
+     "y": 0.0366,
+     "r": 0.0387,
+     "changedArea": 0.00022,
+     "contrast": 0.045,
+     "clutter": 0.088,
+     "bothSides": true,
+     "hardness": 0.811
+    },
+    {
+     "x": 0.7593,
+     "y": 0.1484,
+     "r": 0.069,
+     "changedArea": 0.00129,
+     "contrast": 0.098,
+     "clutter": 0.062,
+     "bothSides": true,
+     "hardness": 0.563
+    },
+    {
+     "x": 0.5878,
+     "y": 0.1463,
+     "r": 0.0584,
+     "changedArea": 0.00312,
+     "contrast": 0.29,
+     "clutter": 0.069,
+     "bothSides": true,
+     "hardness": 0.19
+    },
+    {
+     "x": 0.8631,
+     "y": 0.4297,
+     "r": 0.0754,
+     "changedArea": 0.00459,
+     "contrast": 0.174,
+     "clutter": 0.107,
+     "bothSides": true,
+     "hardness": 0.268
+    },
+    {
+     "x": 0.0323,
+     "y": 0.6401,
+     "r": 0.1038,
+     "changedArea": 0.01059,
+     "contrast": 0.322,
+     "clutter": 0.103,
+     "bothSides": true,
+     "hardness": 0.09
+    },
+    {
+     "x": 0.7861,
+     "y": 0.6177,
+     "r": 0.0439,
+     "changedArea": 0.0013,
+     "contrast": 0.208,
+     "clutter": 0.124,
+     "bothSides": true,
+     "hardness": 0.442
+    }
+   ],
+   "difficulty": 0.551
+  },
+  {
+   "id": "sd14",
+   "width": 409,
+   "height": 547,
+   "alignShift": [
+    1,
+    0
+   ],
+   "sceneClutter": 0.115,
+   "differences": [
+    {
+     "x": 0.8207,
+     "y": 0.1046,
+     "r": 0.0508,
+     "changedArea": 0.00052,
+     "contrast": 0.064,
+     "clutter": 0.033,
+     "bothSides": true,
+     "hardness": 0.682
+    },
+    {
+     "x": 0.6483,
+     "y": 0.1698,
+     "r": 0.0602,
+     "changedArea": 0.00024,
+     "contrast": 0.047,
+     "clutter": 0.071,
+     "bothSides": true,
+     "hardness": 0.773
+    },
+    {
+     "x": 0.0614,
+     "y": 0.3077,
+     "r": 0.0506,
+     "changedArea": 0.00064,
+     "contrast": 0.083,
+     "clutter": 0.092,
+     "bothSides": true,
+     "hardness": 0.674
+    },
+    {
+     "x": 0.4497,
+     "y": 0.5153,
+     "r": 0.0602,
+     "changedArea": 0.00162,
+     "contrast": 0.131,
+     "clutter": 0.129,
+     "bothSides": true,
+     "hardness": 0.52
+    },
+    {
+     "x": 0.7965,
+     "y": 0.7955,
+     "r": 0.2201,
+     "changedArea": 0.01152,
+     "contrast": 0.079,
+     "clutter": 0.105,
+     "bothSides": true,
+     "hardness": 0.36
+    }
+   ],
+   "difficulty": 0.561
+  },
+  {
+   "id": "sd17",
+   "width": 409,
+   "height": 547,
+   "alignShift": [
+    1,
+    0
+   ],
+   "sceneClutter": 0.157,
+   "differences": [
+    {
+     "x": 0.7338,
+     "y": 0.0462,
+     "r": 0.0977,
+     "changedArea": 0.00572,
+     "contrast": 0.144,
+     "clutter": 0.114,
+     "bothSides": true,
+     "hardness": 0.276
+    },
+    {
+     "x": 0.8769,
+     "y": 0.4026,
+     "r": 0.107,
+     "changedArea": 0.00556,
+     "contrast": 0.137,
+     "clutter": 0.233,
+     "bothSides": true,
+     "hardness": 0.384
+    },
+    {
+     "x": 0.3819,
+     "y": 0.509,
+     "r": 0.0506,
+     "changedArea": 0.0016,
+     "contrast": 0.167,
+     "clutter": 0.166,
+     "bothSides": true,
+     "hardness": 0.491
+    },
+    {
+     "x": 0.2103,
+     "y": 0.9372,
+     "r": 0.1088,
+     "changedArea": 0.00412,
+     "contrast": 0.1,
+     "clutter": 0.141,
+     "bothSides": true,
+     "hardness": 0.469
+    },
+    {
+     "x": 0.9216,
+     "y": 0.9348,
+     "r": 0.0739,
+     "changedArea": 0.00012,
+     "contrast": 0.036,
+     "clutter": 0.137,
+     "bothSides": true,
+     "hardness": 0.91
+    }
+   ],
+   "difficulty": 0.604
+  },
+  {
+   "id": "sd19",
+   "width": 409,
+   "height": 547,
+   "alignShift": [
+    1,
+    0
+   ],
+   "sceneClutter": 0.171,
+   "differences": [
+    {
+     "x": 0.2828,
+     "y": 0.288,
+     "r": 0.079,
+     "changedArea": 0.00277,
+     "contrast": 0.125,
+     "clutter": 0.036,
+     "bothSides": true,
+     "hardness": 0.328
+    },
+    {
+     "x": 0.8998,
+     "y": 0.2996,
+     "r": 0.0887,
+     "changedArea": 0.00015,
+     "contrast": 0.021,
+     "clutter": 0.042,
+     "bothSides": true,
+     "hardness": 0.795
+    },
+    {
+     "x": 0.439,
+     "y": 0.5604,
+     "r": 0.0606,
+     "changedArea": 0.00182,
+     "contrast": 0.144,
+     "clutter": 0.209,
+     "bothSides": true,
+     "hardness": 0.499
+    },
+    {
+     "x": 0.7604,
+     "y": 0.6509,
+     "r": 0.0486,
+     "changedArea": 0.00075,
+     "contrast": 0.112,
+     "clutter": 0.255,
+     "bothSides": true,
+     "hardness": 0.72
+    },
+    {
+     "x": 0.1219,
+     "y": 0.8066,
+     "r": 0.1351,
+     "changedArea": 0.00412,
+     "contrast": 0.078,
+     "clutter": 0.286,
+     "bothSides": true,
+     "hardness": 0.59
+    }
+   ],
+   "difficulty": 0.67
+  },
+  {
+   "id": "sd12",
+   "width": 409,
+   "height": 547,
+   "alignShift": [
+    1,
+    0
+   ],
+   "sceneClutter": 0.185,
+   "differences": [
+    {
+     "x": 0.4895,
+     "y": 0.3142,
+     "r": 0.0779,
+     "changedArea": 0.00533,
+     "contrast": 0.188,
+     "clutter": 0.191,
+     "bothSides": true,
+     "hardness": 0.295
+    },
+    {
+     "x": 0.687,
+     "y": 0.305,
+     "r": 0.0303,
+     "changedArea": 0.00043,
+     "contrast": 0.134,
+     "clutter": 0.177,
+     "bothSides": true,
+     "hardness": 0.701
+    },
+    {
+     "x": 0.1156,
+     "y": 0.4245,
+     "r": 0.1302,
+     "changedArea": 0.01176,
+     "contrast": 0.142,
+     "clutter": 0.187,
+     "bothSides": true,
+     "hardness": 0.281
+    },
+    {
+     "x": 0.5456,
+     "y": 0.5521,
+     "r": 0.0408,
+     "changedArea": 0.00117,
+     "contrast": 0.202,
+     "clutter": 0.236,
+     "bothSides": true,
+     "hardness": 0.542
+    },
+    {
+     "x": 0.2139,
+     "y": 0.836,
+     "r": 0.0357,
+     "changedArea": 0.00051,
+     "contrast": 0.106,
+     "clutter": 0.297,
+     "bothSides": true,
+     "hardness": 0.794
+    }
+   ],
+   "difficulty": 0.703
+  },
+  {
+   "id": "sd20",
+   "width": 409,
+   "height": 547,
+   "alignShift": [
+    1,
+    0
+   ],
+   "sceneClutter": 0.189,
+   "differences": [
+    {
+     "x": 0.2373,
+     "y": 0.1064,
+     "r": 0.0621,
+     "changedArea": 0.00149,
+     "contrast": 0.1,
+     "clutter": 0.129,
+     "bothSides": true,
+     "hardness": 0.617
+    },
+    {
+     "x": 0.9617,
+     "y": 0.2805,
+     "r": 0.0389,
+     "changedArea": 0.00046,
+     "contrast": 0.101,
+     "clutter": 0.092,
+     "bothSides": true,
+     "hardness": 0.674
+    },
+    {
+     "x": 0.0397,
+     "y": 0.6411,
+     "r": 0.0918,
+     "changedArea": 0.00684,
+     "contrast": 0.192,
+     "clutter": 0.104,
+     "bothSides": true,
+     "hardness": 0.159
+    },
+    {
+     "x": 0.6605,
+     "y": 0.7748,
+     "r": 0.1121,
+     "changedArea": 0.00662,
+     "contrast": 0.202,
+     "clutter": 0.167,
+     "bothSides": true,
+     "hardness": 0.239
+    },
+    {
+     "x": 0.8968,
+     "y": 0.9389,
+     "r": 0.0772,
+     "changedArea": 0.00141,
+     "contrast": 0.066,
+     "clutter": 0.117,
+     "bothSides": true,
+     "hardness": 0.679
+    }
+   ],
+   "difficulty": 0.713
+  },
+  {
+   "id": "sd18",
+   "width": 409,
+   "height": 547,
+   "alignShift": [
+    1,
+    0
+   ],
+   "sceneClutter": 0.183,
+   "differences": [
+    {
+     "x": 0.4332,
+     "y": 0.2296,
+     "r": 0.0688,
+     "changedArea": 0.00169,
+     "contrast": 0.077,
+     "clutter": 0.105,
+     "bothSides": true,
+     "hardness": 0.59
+    },
+    {
+     "x": 0.7999,
+     "y": 0.3364,
+     "r": 0.0628,
+     "changedArea": 0.00239,
+     "contrast": 0.135,
+     "clutter": 0.196,
+     "bothSides": true,
+     "hardness": 0.479
+    },
+    {
+     "x": 0.8019,
+     "y": 0.6441,
+     "r": 0.0419,
+     "changedArea": 6e-05,
+     "contrast": 0.053,
+     "clutter": 0.213,
+     "bothSides": true,
+     "hardness": 0.94
+    },
+    {
+     "x": 0.1302,
+     "y": 0.8082,
+     "r": 0.029,
+     "changedArea": 0.00016,
+     "contrast": 0.079,
+     "clutter": 0.25,
+     "bothSides": true,
+     "hardness": 0.894
+    },
+    {
+     "x": 0.5805,
+     "y": 0.9083,
+     "r": 0.0538,
+     "changedArea": 0.00173,
+     "contrast": 0.139,
+     "clutter": 0.177,
+     "bothSides": true,
+     "hardness": 0.495
+    }
+   ],
+   "difficulty": 0.751
+  },
+  {
+   "id": "sd13",
+   "width": 409,
+   "height": 547,
+   "alignShift": [
+    1,
+    0
+   ],
+   "sceneClutter": 0.197,
+   "differences": [
+    {
+     "x": 0.9607,
+     "y": 0.3331,
+     "r": 0.0792,
+     "changedArea": 0.0006,
+     "contrast": 0.055,
+     "clutter": 0.108,
+     "bothSides": true,
+     "hardness": 0.752
+    },
+    {
+     "x": 0.3002,
+     "y": 0.4473,
+     "r": 0.032,
+     "changedArea": 0.00052,
+     "contrast": 0.133,
+     "clutter": 0.264,
+     "bothSides": true,
+     "hardness": 0.726
+    },
+    {
+     "x": 0.5795,
+     "y": 0.4822,
+     "r": 0.0739,
+     "changedArea": 0.002,
+     "contrast": 0.092,
+     "clutter": 0.228,
+     "bothSides": true,
+     "hardness": 0.63
+    },
+    {
+     "x": 0.7917,
+     "y": 0.5085,
+     "r": 0.1077,
+     "changedArea": 0.00279,
+     "contrast": 0.094,
+     "clutter": 0.225,
+     "bothSides": true,
+     "hardness": 0.57
+    },
+    {
+     "x": 0.2573,
+     "y": 0.5385,
+     "r": 0.0652,
+     "changedArea": 0.00155,
+     "contrast": 0.105,
+     "clutter": 0.29,
+     "bothSides": true,
+     "hardness": 0.673
+    }
+   ],
+   "difficulty": 0.769
+  }
+ ]
+}

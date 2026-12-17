@@ -464,6 +464,25 @@
       }
     }
   },
+  "photoGettingReady": "Getting the pictures ready…",
+  "photoHintShown": "Look inside the glowing circle.",
+  "photoLevel": "Picture level {level} of 10",
+  "@photoLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "photoPictureSemantics": "{picture}. Tap where something changed.",
+  "@photoPictureSemantics": {
+    "placeholders": {
+      "picture": {
+        "type": "String"
+      }
+    }
+  },
+  "photoShowHint": "Show Me a Hint",
   "previous": "Previous",
   "profileSpeech": "Your profile, {name}. Here you can make the text bigger, use stronger colours, turn reading aloud on or off, and choose your language.",
   "@profileSpeech": {

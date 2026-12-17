@@ -50,6 +50,8 @@ dependencies:
 
   # Photo picker for patient journal entries
   image_picker: ^1.2.4
+  # Reads picked files as bytes on the web (blob: URLs), for uploads.
+  cross_file: ^0.3.5+5
 
   # Voice note recording for My Journal
   record: ^7.2.0
@@ -83,3 +85,8 @@ flutter:
   uses-material-design: true
   # Generates AppLocalizations from lib/l10n/*.arb (English + Kannada).
   generate: true
+  assets:
+    # Find the Difference photo pack: puzzles.json is committed; the pictures
+    # in images/ are not (see tool/spot_difference/analyze_pack.py).
+    - assets/spot_difference/
+    - assets/spot_difference/images/

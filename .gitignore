@@ -45,3 +45,8 @@ google-services.json
 GoogleService-Info.plist
 firebase_options.dart
 **/firebase-adminsdk*.json
+
+# Find the Difference photos: third-party pictures are not redistributed.
+# Rebuild locally with tool/spot_difference/analyze_pack.py.
+assets/spot_difference/images/*
+!assets/spot_difference/images/.gitkeep

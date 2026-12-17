@@ -44,7 +44,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get change => 'Change';
 
   @override
-  String get checkConnection => 'Please check the internet connection and try again.';
+  String get checkConnection =>
+      'Please check the internet connection and try again.';
 
   @override
   String get close => 'Close';
@@ -83,10 +84,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get differencePicture2 => 'Picture 2 — what changed?';
 
   @override
-  String get differenceSame => 'That one is the same in both pictures. Keep looking.';
+  String get differenceSame =>
+      'That one is the same in both pictures. Keep looking.';
 
   @override
-  String get differenceStart => 'Tap the things that are different in the second picture.';
+  String get differenceStart =>
+      'Tap the things that are different in the second picture.';
 
   @override
   String get friend => 'Friend';
@@ -98,7 +101,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameBackToGames => 'Back to Games';
 
   @override
-  String get gameBreakBody => 'That is perfectly fine. What would you like to do?';
+  String get gameBreakBody =>
+      'That is perfectly fine. What would you like to do?';
 
   @override
   String get gameBreakTitle => 'Taking a Break';
@@ -138,13 +142,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameMatchingTitle => 'Matching Cards';
 
   @override
-  String get gameNotFoundMessage => 'Please go back and choose a game from the list.';
+  String get gameNotFoundMessage =>
+      'Please go back and choose a game from the list.';
 
   @override
   String get gameNotFoundTitle => 'Game Not Found';
 
   @override
-  String get gameNotMedical => 'Games are for enjoyment and gentle practice. They are not a medical test.';
+  String get gameNotMedical =>
+      'Games are for enjoyment and gentle practice. They are not a medical test.';
 
   @override
   String get gameNotSaved => 'This game could not be saved right now.';
@@ -153,7 +159,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gamePlayAgain => 'Play Again';
 
   @override
-  String get gamePlayedAllToday => 'You have played all of today’s games. You can play again tomorrow.';
+  String get gamePlayedAllToday =>
+      'You have played all of today’s games. You can play again tomorrow.';
 
   @override
   String get gamePlayedLessThanMinute => 'You played for less than a minute.';
@@ -203,7 +210,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gamesAllDoneToday => 'All done for today';
 
   @override
-  String get gamesAllPlayed => 'You have played all of today\'s games. Time to rest.';
+  String get gamesAllPlayed =>
+      'You have played all of today\'s games. Time to rest.';
 
   @override
   String gamesCanPlayMore(int count) {
@@ -225,7 +233,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get gamesNotMedical => 'These games are for enjoyment and gentle practice. They are not a medical test.';
+  String get gamesNotMedical =>
+      'These games are for enjoyment and gentle practice. They are not a medical test.';
 
   @override
   String gamesPlayGame(String game) {
@@ -244,7 +253,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gamesRecent => 'Recent Games';
 
   @override
-  String get gamesRestTomorrow => 'Lovely effort. Time to rest — you can play again tomorrow.';
+  String get gamesRestTomorrow =>
+      'Lovely effort. Time to rest — you can play again tomorrow.';
 
   @override
   String get gamesShort => 'Games';
@@ -315,20 +325,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpMyContact => 'My Contact';
 
   @override
-  String get helpNoNumber => 'No emergency phone number has been saved yet. Ask your caregiver to add one.';
+  String get helpNoNumber =>
+      'No emergency phone number has been saved yet. Ask your caregiver to add one.';
 
   @override
   String get helpQueued =>
       'Your message will reach your caregiver once the phone is online. If it is urgent, please use the Call button.';
 
   @override
-  String get helpSendFailed => 'Could not send the message right now. Please use the Call button.';
+  String get helpSendFailed =>
+      'Could not send the message right now. Please use the Call button.';
 
   @override
   String get helpSent => 'Your caregiver has been told. Help is on the way.';
 
   @override
-  String get helpSpeechNoContact => 'You are safe. Tap Tell My Caregiver to send a message for help.';
+  String get helpSpeechNoContact =>
+      'You are safe. Tap Tell My Caregiver to send a message for help.';
 
   @override
   String helpSpeechWithContact(String name) {
@@ -348,7 +361,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get helpTitle => 'Help & Emergency';
 
   @override
-  String get helpUnreachable => 'Could not reach your caregiver from the app. Please use the Call button.';
+  String get helpUnreachable =>
+      'Could not reach your caregiver from the app. Please use the Call button.';
 
   @override
   String helpYesCall(String number) {
@@ -430,7 +444,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalChoosePhoto => 'Choose from My Photos';
 
   @override
-  String get journalEmptyMessage => 'Write your first thought below. Only you and your caregiver can see it.';
+  String get journalEmptyMessage =>
+      'Write your first thought below. Only you and your caregiver can see it.';
 
   @override
   String get journalEmptyTitle => 'Your Journal Is Empty';
@@ -451,7 +466,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalLoadErrorTitle => 'Could Not Load Your Journal';
 
   @override
-  String get journalMicPermission => 'Please allow the microphone to record a voice note.';
+  String get journalMicPermission =>
+      'Please allow the microphone to record a voice note.';
 
   @override
   String get journalNotReadyMessage =>
@@ -461,13 +477,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalNotReadyTitle => 'Journal Not Ready Yet';
 
   @override
-  String get journalNothingToSave => 'Write something, add a photo, or record your voice first.';
+  String get journalNothingToSave =>
+      'Write something, add a photo, or record your voice first.';
 
   @override
   String get journalPhotoAdded => 'Photo added';
 
   @override
-  String get journalPhotoError => 'Could not open photos. Please check the app permissions.';
+  String get journalPhotoError =>
+      'Could not open photos. Please check the app permissions.';
 
   @override
   String get journalPlayError => 'Could not play this voice note.';
@@ -481,13 +499,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get journalQueuedUpload => 'Saved. It will upload to your family when the phone is back online.';
+  String get journalQueuedUpload =>
+      'Saved. It will upload to your family when the phone is back online.';
 
   @override
   String get journalRecordSaveError => 'Could not save the recording.';
 
   @override
-  String get journalRecordStartError => 'Could not start recording on this device.';
+  String get journalRecordStartError =>
+      'Could not start recording on this device.';
 
   @override
   String get journalRecordVoice => 'Record your voice';
@@ -544,7 +564,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get journalVoiceElsewhere => 'This voice note is saved on another phone.';
+  String get journalVoiceElsewhere =>
+      'This voice note is saved on another phone.';
 
   @override
   String get keepIt => 'Keep It';
@@ -553,7 +574,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
-  String get languageSyncLater => 'Language changed on this phone. It will sync later.';
+  String get languageSyncLater =>
+      'Language changed on this phone. It will sync later.';
 
   @override
   String get levelEasy => 'Easy';
@@ -604,7 +626,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get matchingTapAnother => 'Tap another card.';
 
   @override
-  String get memoryAlbumEmptyMessage => 'Tap All Albums above to view your other family memories.';
+  String get memoryAlbumEmptyMessage =>
+      'Tap All Albums above to view your other family memories.';
 
   @override
   String get memoryAlbumEmptyTitle => 'No Photos in This Album Yet';
@@ -613,7 +636,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get memoryAllAlbums => 'All Albums';
 
   @override
-  String get memoryEmptyMessage => 'Ask your caregiver to add and approve family photos, familiar places, and stories.';
+  String get memoryEmptyMessage =>
+      'Ask your caregiver to add and approve family photos, familiar places, and stories.';
 
   @override
   String get memoryEmptyTitle => 'Your Memory Lane Is Empty';
@@ -682,7 +706,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peopleCategoryEmptyTitle => 'No One in This Category';
 
   @override
-  String get peopleEmptyMessage => 'Ask your caregiver to add photos of your family and friends.';
+  String get peopleEmptyMessage =>
+      'Ask your caregiver to add photos of your family and friends.';
 
   @override
   String get peopleEmptyTitle => 'No Familiar People Yet';
@@ -715,7 +740,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get peoplePlayIntro => 'Play Voice Introduction';
 
   @override
-  String get peopleSpeech => 'My People. Tap any photograph to hear their name and how you know them.';
+  String get peopleSpeech =>
+      'My People. Tap any photograph to hear their name and how you know them.';
 
   @override
   String peopleTapPhotoHint(String name, String relationship) {
@@ -729,6 +755,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String peopleThisIs(String name, String relationship) {
     return 'This is $name, your $relationship.';
   }
+
+  @override
+  String get photoGettingReady => 'Getting the pictures ready…';
+
+  @override
+  String get photoHintShown => 'Look inside the glowing circle.';
+
+  @override
+  String photoLevel(int level) {
+    return 'Picture level $level of 10';
+  }
+
+  @override
+  String photoPictureSemantics(String picture) {
+    return '$picture. Tap where something changed.';
+  }
+
+  @override
+  String get photoShowHint => 'Show Me a Hint';
 
   @override
   String get previous => 'Previous';
@@ -751,7 +796,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readAloudHint => 'Speak cards, reminders and instructions';
 
   @override
-  String get readAloudOff => 'Read aloud is turned off. You can turn it on in Profile.';
+  String get readAloudOff =>
+      'Read aloud is turned off. You can turn it on in Profile.';
 
   @override
   String get readAloudOn => 'Read aloud is on.';
@@ -768,7 +814,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get reminderSnoozeSpeech => 'Okay. I will remind you again in 15 minutes.';
+  String get reminderSnoozeSpeech =>
+      'Okay. I will remind you again in 15 minutes.';
 
   @override
   String reminderSpeech(String text) {
@@ -803,7 +850,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get remindersMovedLater => 'Moved to later';
 
   @override
-  String get remindersNoneMessage => 'Your caregiver can set gentle reminders for you here.';
+  String get remindersNoneMessage =>
+      'Your caregiver can set gentle reminders for you here.';
 
   @override
   String get remindersNoneTitle => 'No Reminders Yet';
@@ -849,7 +897,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get safeLocationOff => 'Location is turned off for this app. A caregiver can help turn it on in Settings.';
+  String get safeLocationOff =>
+      'Location is turned off for this app. A caregiver can help turn it on in Settings.';
 
   @override
   String get safeOneMoreStep => 'One More Step';
@@ -858,10 +907,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get safeShareSwitch => 'Share My Location';
 
   @override
-  String get safeShareSwitchHint => 'Lets your family know if you leave your safe area';
+  String get safeShareSwitchHint =>
+      'Lets your family know if you leave your safe area';
 
   @override
-  String get safeSharingActive => 'Sharing your location with your family. You can stop this in Profile.';
+  String get safeSharingActive =>
+      'Sharing your location with your family. You can stop this in Profile.';
 
   @override
   String get safeStayingSafe => 'Staying Safe';
@@ -902,7 +953,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get scheduleNoneMessage => 'Your caregiver can add your daily activities here.';
+  String get scheduleNoneMessage =>
+      'Your caregiver can add your daily activities here.';
 
   @override
   String get scheduleNoneTitle => 'No Schedule Yet';
@@ -943,7 +995,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sequenceListen => 'Listen to the Steps';
 
   @override
-  String get sequenceLookAtSteps => 'Look at these steps. Take as long as you like.';
+  String get sequenceLookAtSteps =>
+      'Look at these steps. Take as long as you like.';
 
   @override
   String get sequenceNotQuite => 'Not quite. Which step comes next?';
@@ -1081,7 +1134,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get syncOffline => 'Offline. Your changes are saved on this phone and will sync when you are back online.';
+  String get syncOffline =>
+      'Offline. Your changes are saved on this phone and will sync when you are back online.';
 
   @override
   String get syncSaved => 'All changes saved.';
