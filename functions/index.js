@@ -182,3 +182,6 @@ exports.synthesizeSpeech = onCall(async (request) => {
   const { audioContent } = await response.json();
   return { audio: audioContent, mimeType: "audio/mpeg" };
 });
+
+// caregiverAssistant: the caregiver's AI chat (see assistant.js).
+exports.caregiverAssistant = require("./assistant").caregiverAssistant;
