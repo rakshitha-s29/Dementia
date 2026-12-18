@@ -149,7 +149,7 @@ class _CardTile extends StatelessWidget {
                 ? Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(card.item.icon, size: 44, color: card.item.color),
+                      Icon(card.item.icon, size: 44, color: AppColors.readableOn(card.item.color)),
                       const SizedBox(height: 4),
                       FittedBox(
                         child: Padding(

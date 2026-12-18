@@ -398,7 +398,7 @@ class _DailyBars extends StatelessWidget {
     final top = [...days.map(value), line ?? 0].fold<double>(minMax, (a, b) => b > a ? b : a);
     final interval = (top / 4).ceilToDouble();
     final maxY = interval * 4;
-    TextStyle axisStyle() => TextStyle(fontSize: 11, color: AppColors.textSecondary);
+    TextStyle axisStyle() => TextStyle(fontSize: 13, color: AppColors.textSecondary);
     return SizedBox(
       height: 160,
       child: Padding(
@@ -422,7 +422,7 @@ class _DailyBars extends StatelessWidget {
                       label: HorizontalLineLabel(
                         show: true,
                         alignment: Alignment.topRight,
-                        style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
                         labelResolver: (_) => 'usual',
                       ),
                     ),

@@ -158,7 +158,7 @@ class _SceneGrid extends StatelessWidget {
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      Icon(cell.item.icon, size: 42, color: cell.color),
+                      Icon(cell.item.icon, size: 42, color: AppColors.readableOn(cell.color)),
                       if (isFound)
                         Positioned(
                           top: 2,

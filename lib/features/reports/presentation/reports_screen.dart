@@ -374,7 +374,7 @@ FlGridData _grid(double interval) => FlGridData(
 
 Widget _axisText(String text) => Padding(
       padding: const EdgeInsets.only(top: 4),
-      child: Text(text, style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+      child: Text(text, style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
     );
 
 double _niceMax(num value) => value <= 4 ? 4 : (value / 2).ceil() * 2 + 0.0;

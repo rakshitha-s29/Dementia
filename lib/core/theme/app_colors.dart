@@ -45,8 +45,12 @@ class AppColors {
 
   // Sleep traffic light: green, yellow, orange, red. Always shown with an icon
   // and words too, so the level never depends on colour alone.
+  //
+  // Use these for icons, bars, borders and tints only — never for text. They
+  // reach at least 3:1 on the cream background (enough for graphics); words
+  // next to them use [textPrimary].
   static Color get sleepGreen => _pick(0xFF15803D, 0xFF4ADE80);
-  static Color get sleepYellow => _pick(0xFFB58900, 0xFFFACC15);
+  static Color get sleepYellow => _pick(0xFF9A7400, 0xFFFACC15);
   static Color get sleepOrange => _pick(0xFFE0610E, 0xFFFB923C);
   static Color get sleepRed => _pick(0xFFC62828, 0xFFF87171);
 
@@ -54,4 +58,28 @@ class AppColors {
   static Color get highContrastBackground => _pick(0xFFFFFFFF, 0xFF000000);
   static Color get highContrastText => _pick(0xFF000000, 0xFFFFFFFF);
   static Color get highContrastPrimary => _pick(0xFF0E3F38, 0xFF9FE3D4);
+
+  /// [color] nudged just enough to stand out on [background] (default:
+  /// [surface]) with at least [minContrast]:1 — darker in light mode, lighter
+  /// in dark mode. Used for fixed "real world" colours such as the game
+  /// pictures (a brown tea cup, a yellow key) so they stay visible in both
+  /// themes. Colours that already pass are returned unchanged.
+  static Color readableOn(Color color, {Color? background, double minContrast = 3.0}) {
+    final bg = background ?? surface;
+    final target = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+    var result = color;
+    for (var t = 0.1; contrast(result, bg) < minContrast && t <= 1.0; t += 0.1) {
+      result = Color.lerp(color, target, t)!;
+    }
+    return result;
+  }
+
+  /// WCAG contrast ratio between two colours (1 to 21).
+  static double contrast(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    final hi = la > lb ? la : lb;
+    final lo = la > lb ? lb : la;
+    return (hi + 0.05) / (lo + 0.05);
+  }
 }

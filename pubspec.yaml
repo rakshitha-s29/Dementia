@@ -1,7 +1,7 @@
 name: dementia_care
 description: AI-Powered Cognitive Games and Memory Assistance Application for Elderly Dementia Patients.
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.2.1+3
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -80,6 +80,7 @@ dependencies:
   latlong2: ^0.10.1
   health: ^14.0.0
   speech_to_text: ^7.5.0
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:
@@ -95,3 +96,17 @@ flutter:
     # in images/ are not (see tool/spot_difference/analyze_pack.py).
     - assets/spot_difference/
     - assets/spot_difference/images/
+  # Atkinson Hyperlegible (SIL OFL, assets/fonts/OFL.txt): designed for low
+  # vision, with distinct I/l/1 and O/0. Kannada falls back to the phone's
+  # own Kannada font.
+  fonts:
+    - family: AtkinsonHyperlegible
+      fonts:
+        - asset: assets/fonts/AtkinsonHyperlegible-Regular.ttf
+        - asset: assets/fonts/AtkinsonHyperlegible-Italic.ttf
+          style: italic
+        - asset: assets/fonts/AtkinsonHyperlegible-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/AtkinsonHyperlegible-BoldItalic.ttf
+          weight: 700
+          style: italic

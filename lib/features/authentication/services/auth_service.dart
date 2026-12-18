@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:dementia_care/core/constants/firestore_collections.dart';
 import 'package:dementia_care/core/services/patient_pairing_store.dart';
 import 'package:dementia_care/features/authentication/services/memorable_credentials.dart';
@@ -198,7 +199,9 @@ class FirebaseAuthService implements AuthService, AccountAccessService {
       ..setCustomParameters({'prompt': 'select_account'});
     final UserCredential credential;
     try {
-      credential = kIsWeb ? await _auth.signInWithPopup(provider) : await _auth.signInWithProvider(provider);
+      credential = kIsWeb
+          ? await _auth.signInWithPopup(provider)
+          : await _auth.signInWithCredential(await _nativeGoogleCredential());
     } on FirebaseAuthException catch (e) {
       throw AuthFailure(_mapGoogleError(e));
     }
@@ -264,6 +267,38 @@ class FirebaseAuthService implements AuthService, AccountAccessService {
       await _auth.sendPasswordResetEmail(email: address);
     } on FirebaseAuthException catch (e) {
       throw AuthFailure(_mapFirebaseAuthError(e));
+    }
+  }
+
+  /// Web client ID of dementia-77259 (Firebase → Authentication → Google).
+  /// Not a secret: it tells Google which project the sign-in token is for.
+  static const _googleWebClientId = '736070216758-qg31emubp8didcbfvo2blkrmbrjnnl47.apps.googleusercontent.com';
+
+  static Future<void>? _googleInit;
+
+  /// Shows the phone's own Google account picker and turns the chosen
+  /// account into a Firebase credential.
+  ///
+  /// The browser-based flow (`signInWithProvider`) bounced through a web page
+  /// that lost its state on some phones ("missing initial state"); the native
+  /// picker never leaves the app.
+  Future<AuthCredential> _nativeGoogleCredential() async {
+    final google = GoogleSignIn.instance;
+    try {
+      await (_googleInit ??= google.initialize(serverClientId: _googleWebClientId));
+      // Forget the last choice so the picker always asks which account.
+      await google.signOut();
+      final account = await google.authenticate(scopeHint: const ['email']);
+      final idToken = account.authentication.idToken;
+      if (idToken == null) throw const AuthFailure('Google did not return an account. Please try again.');
+      return GoogleAuthProvider.credential(idToken: idToken);
+    } on GoogleSignInException catch (e) {
+      throw AuthFailure(switch (e.code) {
+        GoogleSignInExceptionCode.canceled => 'Google sign-in was cancelled.',
+        GoogleSignInExceptionCode.clientConfigurationError || GoogleSignInExceptionCode.providerConfigurationError =>
+          'Google sign-in is not set up for this copy of the app. Ask for an updated app.',
+        _ => 'Google sign-in did not work (${e.description ?? e.code.name}). Check the internet and try again.',
+      });
     }
   }
 
@@ -555,6 +590,13 @@ class FirebaseAuthService implements AuthService, AccountAccessService {
   @override
   Future<void> signOut() async {
     await _auth.signOut();
+    if (!kIsWeb && _googleInit != null) {
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (_) {
+        // Firebase is already signed out; the Google picker just remembers.
+      }
+    }
   }
 
   Future<FirebaseApp> _getProvisionerApp() async {
