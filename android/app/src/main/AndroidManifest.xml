@@ -76,6 +76,10 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Speech to text for the caregiver assistant. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
         <!-- Check whether Health Connect is installed. -->
         <package android:name="com.google.android.apps.healthdata" />
         <intent>

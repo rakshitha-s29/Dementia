@@ -2,6 +2,9 @@ import 'package:go_router/go_router.dart';
 import 'package:dementia_care/features/health_data/data/health_repository.dart';
 import 'package:dementia_care/features/health_data/data/health_source.dart';
 import 'package:dementia_care/features/health_data/data/health_sync.dart';
+import 'package:dementia_care/features/assistant/data/assistant_service.dart';
+import 'package:dementia_care/features/assistant/data/assistant_chat_store.dart';
+import 'package:dementia_care/features/assistant/presentation/assistant_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/app/router.dart';
@@ -45,6 +48,9 @@ class DementiaCareApp extends StatefulWidget {
     this.backgroundScheduler,
     this.healthRepository,
     this.healthSource,
+    this.assistantService,
+    this.speechInput,
+    this.assistantChatStore,
   });
 
   /// Optional controller injection to simplify unit and widget testing.
@@ -83,6 +89,11 @@ class DementiaCareApp extends StatefulWidget {
   final HealthRepository? healthRepository;
   final HealthSource? healthSource;
 
+  /// Optional assistant injections for widget tests.
+  final AssistantService? assistantService;
+  final SpeechInput? speechInput;
+  final AssistantChatStore? assistantChatStore;
+
   @override
   State<DementiaCareApp> createState() => _DementiaCareAppState();
 }
@@ -117,6 +128,9 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
   late final SafeZoneRepository? _safeZoneRepository;
   late final HealthRepository? _healthRepository;
   late final HealthSync _healthSync;
+  late final AssistantService _assistant = FirebaseAssistantService();
+  late final AssistantChatStore _assistantChats = FirestoreAssistantChatStore();
+  final _assistantSessions = AssistantSessions();
   SyncService? _syncService;
   late final GoRouter _router;
   late final bool _ownsController;
@@ -190,6 +204,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
     }
     _syncService?.dispose();
     _healthSync.dispose();
+    _assistantSessions.dispose();
     super.dispose();
   }
 
@@ -212,6 +227,12 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
         Provider<RecommendationService?>.value(value: _recommendationService),
         Provider<SafeZoneRepository?>.value(value: _safeZoneRepository),
         Provider<HealthRepository?>.value(value: _healthRepository),
+        Provider<AssistantService?>.value(value: widget.assistantService ?? (FirebaseBootstrap.isInitialized ? _assistant : null)),
+        Provider<SpeechInput?>.value(value: widget.speechInput),
+        Provider<AssistantChatStore?>.value(
+          value: widget.assistantChatStore ?? (FirebaseBootstrap.isInitialized ? _assistantChats : null),
+        ),
+        Provider<AssistantSessions>.value(value: _assistantSessions),
         ChangeNotifierProvider<HealthSync?>.value(value: _healthSync),
         ChangeNotifierProvider<SyncService?>.value(value: _syncService),
         Provider<LocationSource>.value(value: widget.locationSource ?? const GeolocatorLocationSource()),

@@ -1,4 +1,5 @@
 import 'package:dementia_care/shared/widgets/dark_mode_toggle.dart';
+import 'package:dementia_care/features/assistant/presentation/assistant_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/services/push_notification_service.dart';
@@ -94,6 +95,7 @@ class _CaregiverDashboardScreenState extends State<CaregiverDashboardScreen> {
             Expanded(child: _buildTab(patients, selected, uid)),
           ],
         ),
+        floatingActionButton: selected == null ? null : AskSmritiButton(patient: selected),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _tab,
           onDestinationSelected: (i) => setState(() => _tab = i),

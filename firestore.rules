@@ -272,6 +272,18 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Caregiver conversations with the Smriti assistant: private to the
+    // caregiver who had them, and only about a patient they care for.
+    match /assistantChats/{chatId} {
+      allow read, delete: if isSignedIn() && resource.data.caregiverUid == request.auth.uid;
+      allow create, update: if isSignedIn() &&
+        request.resource.data.caregiverUid == request.auth.uid &&
+        isLinkedCaregiver(request.resource.data.patientId) &&
+        (resource == null || resource.data.caregiverUid == request.auth.uid) &&
+        request.resource.data.messages is list &&
+        request.resource.data.messages.size() <= 100;
+    }
+
     // Daily sleep and activity from Health Connect, written only by the
     // patient's own phone as {patientId}_{yyyy-MM-dd}.
     match /healthDaily/{dayId} {
