@@ -1,8 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:dementia_care/shared/widgets/dark_mode_toggle.dart';
+import 'package:dementia_care/shared/widgets/cogne_logo.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:dementia_care/core/constants/app_constants.dart';
 import 'package:dementia_care/core/constants/app_routes.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
@@ -47,27 +47,7 @@ class RoleEntryScreen extends StatelessWidget {
                             borderRadius:
                                 BorderRadius.circular(AppSpacing.cardRadius),
                           ),
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.favorite_rounded,
-                                size: 48,
-                                color: AppColors.primary,
-                              ),
-                              const SizedBox(height: AppSpacing.sm),
-                              Text(
-                                AppConstants.appName,
-                                style: textTheme.headlineMedium,
-                                textAlign: TextAlign.center,
-                              ),
-                              const SizedBox(height: AppSpacing.xs),
-                              Text(
-                                AppConstants.appTagline,
-                                style: textTheme.bodyLarge,
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
+                          child: const CogneWordmark(),
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         Text(

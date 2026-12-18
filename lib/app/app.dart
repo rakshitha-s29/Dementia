@@ -7,6 +7,9 @@ import 'package:dementia_care/features/health_data/data/health_sync.dart';
 import 'package:dementia_care/features/assistant/data/assistant_service.dart';
 import 'package:dementia_care/features/assistant/data/assistant_chat_store.dart';
 import 'package:dementia_care/features/assistant/presentation/assistant_controller.dart';
+import 'package:dementia_care/features/nfc_tags/data/nfc_device.dart';
+import 'package:dementia_care/features/nfc_tags/data/nfc_repository.dart';
+import 'package:dementia_care/features/profile/data/profile_repository.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/app/router.dart';
@@ -54,6 +57,9 @@ class DementiaCareApp extends StatefulWidget {
     this.assistantService,
     this.speechInput,
     this.assistantChatStore,
+    this.profileRepository,
+    this.nfcRepository,
+    this.nfcDevice,
   });
 
   /// Optional controller injection to simplify unit and widget testing.
@@ -100,6 +106,11 @@ class DementiaCareApp extends StatefulWidget {
   final SpeechInput? speechInput;
   final AssistantChatStore? assistantChatStore;
 
+  /// Optional profile and NFC injections for widget tests.
+  final ProfileRepository? profileRepository;
+  final NfcRepository? nfcRepository;
+  final NfcDevice? nfcDevice;
+
   @override
   State<DementiaCareApp> createState() => _DementiaCareAppState();
 }
@@ -139,6 +150,9 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
   late final AssistantService _assistant = FirebaseAssistantService();
   late final AssistantChatStore _assistantChats = FirestoreAssistantChatStore();
   final _assistantSessions = AssistantSessions();
+  late final ProfileRepository _profiles = FirestoreProfileRepository();
+  late final NfcRepository _nfcTags = FirestoreNfcRepository();
+  final NfcDevice _nfcDevice = PhoneNfcDevice();
   SyncService? _syncService;
   late final GoRouter _router;
   late final bool _ownsController;
@@ -244,6 +258,11 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
           value: widget.assistantChatStore ?? (FirebaseBootstrap.isInitialized ? _assistantChats : null),
         ),
         Provider<AssistantSessions>.value(value: _assistantSessions),
+        Provider<ProfileRepository?>.value(
+          value: widget.profileRepository ?? (FirebaseBootstrap.isInitialized ? _profiles : null),
+        ),
+        Provider<NfcRepository?>.value(value: widget.nfcRepository ?? (FirebaseBootstrap.isInitialized ? _nfcTags : null)),
+        Provider<NfcDevice?>.value(value: widget.nfcDevice ?? _nfcDevice),
         ChangeNotifierProvider<HealthSync?>.value(value: _healthSync),
         ChangeNotifierProvider<SyncService?>.value(value: _syncService),
         Provider<LocationSource>.value(value: widget.locationSource ?? const GeolocatorLocationSource()),

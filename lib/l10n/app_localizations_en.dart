@@ -1297,4 +1297,173 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get healthMoreLater => 'Not now';
+
+  @override
+  String get genderLabel => 'Gender';
+
+  @override
+  String get genderFemale => 'Female';
+
+  @override
+  String get genderMale => 'Male';
+
+  @override
+  String get genderOther => 'Other';
+
+  @override
+  String get genderNotSaid => 'Prefer not to say';
+
+  @override
+  String get aboutMeTitle => 'About Me';
+
+  @override
+  String get aboutMeIntro =>
+      'Things that help others know and care for me. Fill in only what you like.';
+
+  @override
+  String get aboutMeEdit => 'Edit About Me';
+
+  @override
+  String get aboutMeEmpty =>
+      'Nothing added yet. Tap Edit to tell people about yourself.';
+
+  @override
+  String get aboutMeSaved => 'Saved.';
+
+  @override
+  String get aboutMeSave => 'Save';
+
+  @override
+  String get aboutMeCancel => 'Cancel';
+
+  @override
+  String get aboutHometown => 'Where I grew up';
+
+  @override
+  String get aboutLanguages => 'Languages I speak';
+
+  @override
+  String get aboutWork => 'Work I did';
+
+  @override
+  String get aboutFamily => 'People who matter to me';
+
+  @override
+  String get aboutInterests => 'Things I enjoy';
+
+  @override
+  String get aboutMusic => 'Music I love';
+
+  @override
+  String get aboutFood => 'Food and drink I like';
+
+  @override
+  String get aboutRoutine => 'My daily routine';
+
+  @override
+  String get aboutCalms => 'What helps when I\'m upset';
+
+  @override
+  String get aboutUpsets => 'What worries or upsets me';
+
+  @override
+  String get aboutFaith => 'Faith and festivals';
+
+  @override
+  String get aboutOther => 'Anything else';
+
+  @override
+  String get addOnsTitle => 'Add-ons';
+
+  @override
+  String get addOnsIntro =>
+      'Extra features that use a device, like a watch or tags. Turn on only what you have.';
+
+  @override
+  String get addOnWatchTitle => 'Watch or band';
+
+  @override
+  String get addOnWatchDesc => 'Sleep and steps from your watch';
+
+  @override
+  String get addOnNfcTitle => 'Tap tags';
+
+  @override
+  String get addOnNfcDesc =>
+      'Touch your phone to a tag for medicine, messages, music or help';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get nfcReady => 'Ready. Hold your phone near a tag.';
+
+  @override
+  String get nfcOff => 'NFC is off. Turn it on in your phone\'s settings.';
+
+  @override
+  String get nfcUnsupported => 'This phone can\'t read tags.';
+
+  @override
+  String nfcTagsSetUp(int count) {
+    return '$count tags set up';
+  }
+
+  @override
+  String get nfcUnknownTag =>
+      'This tag isn\'t set up yet. Ask your family to set it up.';
+
+  @override
+  String get nfcMedTitle => 'Medicine';
+
+  @override
+  String nfcMedTake(String name) {
+    return 'Time for $name';
+  }
+
+  @override
+  String get nfcMedTookIt => 'I Took It';
+
+  @override
+  String get nfcMedNotNow => 'Not Now';
+
+  @override
+  String get nfcMedLogged => 'Well done. I\'ve noted it.';
+
+  @override
+  String nfcMedAlreadyTaken(String time) {
+    return 'You already took this at $time. Please don\'t take it again now.';
+  }
+
+  @override
+  String get nfcVoiceTitle => 'A message for you';
+
+  @override
+  String get nfcPlay => 'Play Again';
+
+  @override
+  String get nfcTextTitle => 'A note for you';
+
+  @override
+  String get nfcReadAloud => 'Read Aloud';
+
+  @override
+  String get nfcMusicTitle => 'Your music';
+
+  @override
+  String get nfcOpenMusic => 'Play Music';
+
+  @override
+  String get nfcEmergencyTitle => 'If you need help';
+
+  @override
+  String nfcCallName(String name) {
+    return 'Call $name';
+  }
+
+  @override
+  String get nfcCall112 => 'Call 112';
+
+  @override
+  String get nfcClose => 'Close';
 }

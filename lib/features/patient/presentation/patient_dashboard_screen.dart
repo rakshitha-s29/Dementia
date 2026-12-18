@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:dementia_care/features/health_data/presentation/patient_health_card.dart';
 import 'package:dementia_care/features/health_data/presentation/patient_sleep_card.dart';
+import 'package:dementia_care/features/nfc_tags/presentation/patient_nfc_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/constants/app_routes.dart';
@@ -91,6 +92,7 @@ class PatientDashboardScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.md),
               const PatientSafeZoneCard(),
               const HealthAutoSync(),
+              const NfcTapListener(),
               const PatientSleepCard(),
               LayoutBuilder(
                 builder: (context, constraints) {

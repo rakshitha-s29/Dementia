@@ -1,4 +1,9 @@
 import 'package:go_router/go_router.dart';
+import 'package:dementia_care/features/caregiver/presentation/tabs/caregiver_add_ons_card.dart';
+import 'package:dementia_care/features/profile/data/profile_repository.dart';
+import 'package:dementia_care/features/profile/domain/about_me.dart';
+import 'package:dementia_care/features/profile/presentation/about_me_card.dart';
+import 'package:dementia_care/l10n/l10n.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/constants/app_routes.dart';
@@ -72,6 +77,18 @@ class PatientsTab extends StatelessWidget {
               ),
             ),
           if (selected != null) _SelectedPatientCard(patient: selected!, repo: repo),
+          if (selected != null && context.watch<ProfileRepository?>() != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.md),
+              child: AboutMeCard(
+                patient: selected!,
+                title: 'About ${selected!.preferredName}',
+                onSave: (gender, about) => context
+                    .read<ProfileRepository?>()!
+                    .saveAboutMe(selected!.patientId, gender: gender, aboutMe: about),
+              ),
+            ),
+          if (selected != null) CaregiverAddOnsCard(patient: selected!),
           if (selected != null) PatientLoginCard(patient: selected!),
           if (selected != null) _CareTeamCard(patient: selected!),
         ],
@@ -98,6 +115,8 @@ class _SelectedPatientCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (patient.gender != null && patient.gender!.isNotEmpty)
+            Text('Gender: ${genderLabel(context.l10n, patient.gender)}', style: textTheme.bodyLarge),
           Text('Emergency contact: $contact', style: textTheme.bodyLarge),
           Text('Language: ${patient.preferredLanguage == 'kn' ? 'Kannada' : 'English'}', style: textTheme.bodyLarge),
           const SizedBox(height: AppSpacing.sm),

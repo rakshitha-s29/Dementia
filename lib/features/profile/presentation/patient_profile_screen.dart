@@ -1,5 +1,10 @@
 import 'package:dementia_care/shared/widgets/dark_mode_toggle.dart';
 import 'package:dementia_care/features/health_data/presentation/patient_health_card.dart';
+import 'package:dementia_care/features/nfc_tags/presentation/patient_nfc_card.dart';
+import 'package:dementia_care/features/profile/data/profile_repository.dart';
+import 'package:dementia_care/features/profile/domain/about_me.dart';
+import 'package:dementia_care/features/profile/presentation/about_me_card.dart';
+import 'package:dementia_care/shared/models/models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:dementia_care/core/services/offline_write.dart';
@@ -60,8 +65,18 @@ class PatientProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = context.watch<SessionController>();
+    final profiles = context.watch<ProfileRepository?>();
+    final patientId = session.activePatientId;
+    // Live profile, so About Me edits (here or by a caregiver) show at once.
+    return StreamBuilder<PatientProfile?>(
+      stream: profiles == null || patientId == null ? null : profiles.watchPatient(patientId),
+      builder: (context, snap) => _build(context, session, snap.data ?? session.activePatient, profiles),
+    );
+  }
+
+  Widget _build(BuildContext context, SessionController session, PatientProfile? patient, ProfileRepository? profiles) {
     final textTheme = Theme.of(context).textTheme;
-    final patient = session.activePatient;
+    final l = context.l10n;
     final name = patient?.preferredName ?? session.currentUser?.displayName ?? context.l10n.friend;
 
     return Scaffold(
@@ -101,6 +116,8 @@ class PatientProfileScreen extends StatelessWidget {
                             Text(patient.fullName, style: textTheme.bodyLarge),
                           if (patient?.age != null)
                             Text(context.l10n.ageValue(patient!.age!), style: textTheme.bodyLarge),
+                          if (genderLabel(l, patient?.gender).isNotEmpty)
+                            Text(genderLabel(l, patient?.gender), style: textTheme.bodyLarge),
                         ],
                       ),
                     ),
@@ -108,7 +125,20 @@ class PatientProfileScreen extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            if (patient != null && profiles != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              AboutMeCard(
+                patient: patient,
+                onSave: (gender, about) => profiles.saveAboutMe(patient.patientId, gender: gender, aboutMe: about),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.lg),
+            _SectionHeading(icon: Icons.extension_rounded, title: l.addOnsTitle, intro: l.addOnsIntro),
+            const PatientHealthCard(),
+            const SizedBox(height: AppSpacing.sm),
+            const PatientNfcCard(),
+            const SizedBox(height: AppSpacing.lg),
+            _SectionHeading(icon: Icons.settings_rounded, title: l.settingsTitle),
             Text(context.l10n.textSize, style: textTheme.titleLarge),
             const SizedBox(height: AppSpacing.xs),
             SegmentedButton<double>(
@@ -158,8 +188,6 @@ class PatientProfileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
-            const PatientHealthCard(),
-            const SizedBox(height: AppSpacing.md),
             Text(context.l10n.language, style: textTheme.titleLarge),
             const SizedBox(height: AppSpacing.xs),
             SegmentedButton<String>(
@@ -179,6 +207,35 @@ class PatientProfileScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.icon, required this.title, this.intro});
+
+  final IconData icon;
+  final String title;
+  final String? intro;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 28, color: AppColors.primary),
+              const SizedBox(width: AppSpacing.xs),
+              Text(title, style: textTheme.headlineSmall),
+            ],
+          ),
+          if (intro != null) Text(intro!, style: textTheme.bodyLarge),
+        ],
       ),
     );
   }

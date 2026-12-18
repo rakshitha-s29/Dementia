@@ -34,7 +34,7 @@ const MAX_TURNS = 24;
 const GEMINI_API_KEY = defineSecret("GEMINI_API_KEY");
 const MAX_TEXT = 2000;
 
-const SYSTEM = `You are "Smriti", a warm, calm assistant inside SmritiCare, an app for families caring for a person living with dementia. You talk with the CAREGIVER (not the patient).
+const SYSTEM = `You are "Smriti", a warm, calm assistant inside cogne, an app for families caring for a person living with dementia. You talk with the CAREGIVER (not the patient).
 
 How to talk:
 - Sound like a kind, experienced friend: short, plain, encouraging. Usually 2-5 short sentences or a few bullets. No jargon.
@@ -209,6 +209,13 @@ async function patientContext(db, patientId, patient, now, tz) {
     c.careNotes && `care notes: ${clip(c.careNotes, 200)}`,
   ].filter(Boolean);
   if (clinical.length) lines.push(`Clinical (from the doctor): ${clinical.join("; ")}.`);
+  if (patient.gender) lines.push(`Gender: ${patient.gender}.`);
+  const about = patient.aboutMe && typeof patient.aboutMe === "object" ? patient.aboutMe : {};
+  const aboutLines = Object.entries(about)
+    .filter(([, v]) => typeof v === "string" && v.trim())
+    .slice(0, 12)
+    .map(([k, v]) => `- ${k}: ${clip(v, 200)}`);
+  if (aboutLines.length) lines.push(`About ${name} (from family, like "This is me"):\n${aboutLines.join("\n")}`);
   if (patient.emergencyContactName || patient.emergencyContactPhone) {
     lines.push(`Emergency contact: ${patient.emergencyContactName || ""} ${patient.emergencyContactPhone || ""}`.trim());
   }

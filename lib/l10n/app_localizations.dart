@@ -2296,6 +2296,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get healthMoreLater;
+
+  /// No description provided for @genderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get genderLabel;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get genderFemale;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get genderMale;
+
+  /// No description provided for @genderOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get genderOther;
+
+  /// No description provided for @genderNotSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer not to say'**
+  String get genderNotSaid;
+
+  /// No description provided for @aboutMeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About Me'**
+  String get aboutMeTitle;
+
+  /// No description provided for @aboutMeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Things that help others know and care for me. Fill in only what you like.'**
+  String get aboutMeIntro;
+
+  /// No description provided for @aboutMeEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit About Me'**
+  String get aboutMeEdit;
+
+  /// No description provided for @aboutMeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing added yet. Tap Edit to tell people about yourself.'**
+  String get aboutMeEmpty;
+
+  /// No description provided for @aboutMeSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get aboutMeSaved;
+
+  /// No description provided for @aboutMeSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get aboutMeSave;
+
+  /// No description provided for @aboutMeCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get aboutMeCancel;
+
+  /// No description provided for @aboutHometown.
+  ///
+  /// In en, this message translates to:
+  /// **'Where I grew up'**
+  String get aboutHometown;
+
+  /// No description provided for @aboutLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages I speak'**
+  String get aboutLanguages;
+
+  /// No description provided for @aboutWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work I did'**
+  String get aboutWork;
+
+  /// No description provided for @aboutFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'People who matter to me'**
+  String get aboutFamily;
+
+  /// No description provided for @aboutInterests.
+  ///
+  /// In en, this message translates to:
+  /// **'Things I enjoy'**
+  String get aboutInterests;
+
+  /// No description provided for @aboutMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music I love'**
+  String get aboutMusic;
+
+  /// No description provided for @aboutFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food and drink I like'**
+  String get aboutFood;
+
+  /// No description provided for @aboutRoutine.
+  ///
+  /// In en, this message translates to:
+  /// **'My daily routine'**
+  String get aboutRoutine;
+
+  /// No description provided for @aboutCalms.
+  ///
+  /// In en, this message translates to:
+  /// **'What helps when I\'m upset'**
+  String get aboutCalms;
+
+  /// No description provided for @aboutUpsets.
+  ///
+  /// In en, this message translates to:
+  /// **'What worries or upsets me'**
+  String get aboutUpsets;
+
+  /// No description provided for @aboutFaith.
+  ///
+  /// In en, this message translates to:
+  /// **'Faith and festivals'**
+  String get aboutFaith;
+
+  /// No description provided for @aboutOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else'**
+  String get aboutOther;
+
+  /// No description provided for @addOnsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-ons'**
+  String get addOnsTitle;
+
+  /// No description provided for @addOnsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra features that use a device, like a watch or tags. Turn on only what you have.'**
+  String get addOnsIntro;
+
+  /// No description provided for @addOnWatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch or band'**
+  String get addOnWatchTitle;
+
+  /// No description provided for @addOnWatchDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep and steps from your watch'**
+  String get addOnWatchDesc;
+
+  /// No description provided for @addOnNfcTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap tags'**
+  String get addOnNfcTitle;
+
+  /// No description provided for @addOnNfcDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch your phone to a tag for medicine, messages, music or help'**
+  String get addOnNfcDesc;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @nfcReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready. Hold your phone near a tag.'**
+  String get nfcReady;
+
+  /// No description provided for @nfcOff.
+  ///
+  /// In en, this message translates to:
+  /// **'NFC is off. Turn it on in your phone\'s settings.'**
+  String get nfcOff;
+
+  /// No description provided for @nfcUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone can\'t read tags.'**
+  String get nfcUnsupported;
+
+  /// No description provided for @nfcTagsSetUp.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} tags set up'**
+  String nfcTagsSetUp(int count);
+
+  /// No description provided for @nfcUnknownTag.
+  ///
+  /// In en, this message translates to:
+  /// **'This tag isn\'t set up yet. Ask your family to set it up.'**
+  String get nfcUnknownTag;
+
+  /// No description provided for @nfcMedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine'**
+  String get nfcMedTitle;
+
+  /// No description provided for @nfcMedTake.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for {name}'**
+  String nfcMedTake(String name);
+
+  /// No description provided for @nfcMedTookIt.
+  ///
+  /// In en, this message translates to:
+  /// **'I Took It'**
+  String get nfcMedTookIt;
+
+  /// No description provided for @nfcMedNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Now'**
+  String get nfcMedNotNow;
+
+  /// No description provided for @nfcMedLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done. I\'ve noted it.'**
+  String get nfcMedLogged;
+
+  /// No description provided for @nfcMedAlreadyTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'You already took this at {time}. Please don\'t take it again now.'**
+  String nfcMedAlreadyTaken(String time);
+
+  /// No description provided for @nfcVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A message for you'**
+  String get nfcVoiceTitle;
+
+  /// No description provided for @nfcPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Again'**
+  String get nfcPlay;
+
+  /// No description provided for @nfcTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A note for you'**
+  String get nfcTextTitle;
+
+  /// No description provided for @nfcReadAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Aloud'**
+  String get nfcReadAloud;
+
+  /// No description provided for @nfcMusicTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your music'**
+  String get nfcMusicTitle;
+
+  /// No description provided for @nfcOpenMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Play Music'**
+  String get nfcOpenMusic;
+
+  /// No description provided for @nfcEmergencyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'If you need help'**
+  String get nfcEmergencyTitle;
+
+  /// No description provided for @nfcCallName.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}'**
+  String nfcCallName(String name);
+
+  /// No description provided for @nfcCall112.
+  ///
+  /// In en, this message translates to:
+  /// **'Call 112'**
+  String get nfcCall112;
+
+  /// No description provided for @nfcClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get nfcClose;
 }
 
 class _AppLocalizationsDelegate

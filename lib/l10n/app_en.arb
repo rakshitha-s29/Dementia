@@ -746,9 +746,24 @@
   "healthStopped": "Sharing stopped. To remove access fully, open Health Connect settings.",
   "sleepCardTitle": "How you are doing",
   "sleepLastNight": "You slept {duration} last night",
-  "@sleepLastNight": {"placeholders":{"duration":{"type":"String"}}},
+  "@sleepLastNight": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "sleepDuration": "{hours} h {minutes} min",
-  "@sleepDuration": {"placeholders":{"hours":{"type":"int"},"minutes":{"type":"int"}}},
+  "@sleepDuration": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
   "sleepLevelGood": "Good sleep",
   "sleepLevelSlightlyLow": "A little less sleep than usual",
   "sleepLevelLow": "Less sleep than usual",
@@ -756,12 +771,98 @@
   "sleepTipGood": "Well done. Keep to your usual bedtime.",
   "sleepTipLow": "Take a short rest today, and go to bed at your usual time.",
   "sleepUsual": "You usually sleep {duration}",
-  "@sleepUsual": {"placeholders":{"duration":{"type":"String"}}},
+  "@sleepUsual": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
   "sleepWeek": "Your sleep this week",
   "sleepNoNightYet": "Last night's sleep has not arrived yet. Open your band's app to update it.",
   "sleepReadAloud": "Read my sleep aloud",
   "healthMoreTitle": "Share more from your band",
   "healthMoreBody": "Your band can also share heart rate, blood oxygen, calories and more, and update every hour by itself.",
   "healthMoreAllow": "Allow",
-  "healthMoreLater": "Not now"
+  "healthMoreLater": "Not now",
+  "genderLabel": "Gender",
+  "genderFemale": "Female",
+  "genderMale": "Male",
+  "genderOther": "Other",
+  "genderNotSaid": "Prefer not to say",
+  "aboutMeTitle": "About Me",
+  "aboutMeIntro": "Things that help others know and care for me. Fill in only what you like.",
+  "aboutMeEdit": "Edit About Me",
+  "aboutMeEmpty": "Nothing added yet. Tap Edit to tell people about yourself.",
+  "aboutMeSaved": "Saved.",
+  "aboutMeSave": "Save",
+  "aboutMeCancel": "Cancel",
+  "aboutHometown": "Where I grew up",
+  "aboutLanguages": "Languages I speak",
+  "aboutWork": "Work I did",
+  "aboutFamily": "People who matter to me",
+  "aboutInterests": "Things I enjoy",
+  "aboutMusic": "Music I love",
+  "aboutFood": "Food and drink I like",
+  "aboutRoutine": "My daily routine",
+  "aboutCalms": "What helps when I'm upset",
+  "aboutUpsets": "What worries or upsets me",
+  "aboutFaith": "Faith and festivals",
+  "aboutOther": "Anything else",
+  "addOnsTitle": "Add-ons",
+  "addOnsIntro": "Extra features that use a device, like a watch or tags. Turn on only what you have.",
+  "addOnWatchTitle": "Watch or band",
+  "addOnWatchDesc": "Sleep and steps from your watch",
+  "addOnNfcTitle": "Tap tags",
+  "addOnNfcDesc": "Touch your phone to a tag for medicine, messages, music or help",
+  "settingsTitle": "Settings",
+  "nfcReady": "Ready. Hold your phone near a tag.",
+  "nfcOff": "NFC is off. Turn it on in your phone's settings.",
+  "nfcUnsupported": "This phone can't read tags.",
+  "nfcTagsSetUp": "{count} tags set up",
+  "@nfcTagsSetUp": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nfcUnknownTag": "This tag isn't set up yet. Ask your family to set it up.",
+  "nfcMedTitle": "Medicine",
+  "nfcMedTake": "Time for {name}",
+  "@nfcMedTake": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nfcMedTookIt": "I Took It",
+  "nfcMedNotNow": "Not Now",
+  "nfcMedLogged": "Well done. I've noted it.",
+  "nfcMedAlreadyTaken": "You already took this at {time}. Please don't take it again now.",
+  "@nfcMedAlreadyTaken": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "nfcVoiceTitle": "A message for you",
+  "nfcPlay": "Play Again",
+  "nfcTextTitle": "A note for you",
+  "nfcReadAloud": "Read Aloud",
+  "nfcMusicTitle": "Your music",
+  "nfcOpenMusic": "Play Music",
+  "nfcEmergencyTitle": "If you need help",
+  "nfcCallName": "Call {name}",
+  "@nfcCallName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "nfcCall112": "Call 112",
+  "nfcClose": "Close"
 }

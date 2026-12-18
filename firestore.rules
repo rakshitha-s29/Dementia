@@ -95,7 +95,7 @@ service cloud.firestore {
         (
           resource.data.patientUid == request.auth.uid &&
           request.resource.data.diff(resource.data).affectedKeys()
-            .hasOnly(['preferredLanguage', 'updatedAt'])
+            .hasOnly(['preferredLanguage', 'gender', 'aboutMe', 'updatedAt'])
         )
       );
 
@@ -269,6 +269,26 @@ service cloud.firestore {
         isLinkedCaregiver(resource.data.patientId);
       allow create: if isPatientOwner(request.resource.data.patientId) &&
         request.resource.data.pointId == pointId;
+      allow update, delete: if false;
+    }
+
+    // NFC tap tags: set up by caregivers; the patient reads them.
+    match /nfcTags/{tagId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId);
+      allow create, update: if isLinkedCaregiver(request.resource.data.patientId) &&
+        request.resource.data.category in ['medicine', 'voice', 'text', 'music', 'emergency'];
+      allow delete: if isLinkedCaregiver(resource.data.patientId);
+    }
+
+    // Each tap of a tag (medicine "taken" included). Written by the patient's
+    // phone; never changed afterwards.
+    match /nfcScans/{scanId} {
+      allow read: if isPatientOwner(resource.data.patientId) ||
+        isLinkedCaregiver(resource.data.patientId);
+      allow create: if (isPatientOwner(request.resource.data.patientId) ||
+          isLinkedCaregiver(request.resource.data.patientId)) &&
+        request.resource.data.action in ['opened', 'taken', 'skipped'];
       allow update, delete: if false;
     }
 

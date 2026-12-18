@@ -482,11 +482,16 @@ void main() {
     expect(find.text('Ramesh'), findsOneWidget);
     expect(find.text('Age 78'), findsOneWidget);
 
+    // Settings sit below About Me and Add-ons now.
+    await tester.ensureVisible(find.text('Read Aloud'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Read Aloud'));
     await tester.pumpAndSettle();
     expect(h.session.ttsEnabled, isFalse);
     expect(h.tts.stopCalls, 1);
 
+    await tester.ensureVisible(find.text('ಕನ್ನಡ'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('ಕನ್ನಡ'));
     await tester.pumpAndSettle();
     expect(h.session.languageCode, 'kn');

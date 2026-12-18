@@ -44,7 +44,7 @@ abstract class PatientMediaService {
   Future<String> uploadCuratedFile({
     required String patientId,
     required String localPath,
-    required String area, // 'memories' | 'people'
+    required String area, // 'memories' | 'people' | 'nfc'
     required String contentType,
   });
 }
@@ -102,8 +102,8 @@ class FirebasePatientMediaService implements PatientMediaService {
     required String area,
     required String contentType,
   }) {
-    if (area != 'memories' && area != 'people') {
-      throw ArgumentError.value(area, 'area', 'must be memories or people');
+    if (area != 'memories' && area != 'people' && area != 'nfc') {
+      throw ArgumentError.value(area, 'area', 'must be memories, people or nfc');
     }
     return _upload(
       localPath: localPath,

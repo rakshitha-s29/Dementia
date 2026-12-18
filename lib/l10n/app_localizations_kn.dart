@@ -1301,4 +1301,173 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get healthMoreLater => 'ಈಗ ಬೇಡ';
+
+  @override
+  String get genderLabel => 'ಲಿಂಗ';
+
+  @override
+  String get genderFemale => 'ಮಹಿಳೆ';
+
+  @override
+  String get genderMale => 'ಪುರುಷ';
+
+  @override
+  String get genderOther => 'ಇತರೆ';
+
+  @override
+  String get genderNotSaid => 'ಹೇಳಲು ಇಷ್ಟವಿಲ್ಲ';
+
+  @override
+  String get aboutMeTitle => 'ನನ್ನ ಬಗ್ಗೆ';
+
+  @override
+  String get aboutMeIntro =>
+      'ಇತರರು ನನ್ನನ್ನು ಅರಿತು ಆರೈಕೆ ಮಾಡಲು ಸಹಾಯವಾಗುವ ವಿಷಯಗಳು. ಇಷ್ಟವಾದುದನ್ನು ಮಾತ್ರ ತುಂಬಿರಿ.';
+
+  @override
+  String get aboutMeEdit => 'ನನ್ನ ಬಗ್ಗೆ ಬದಲಿಸಿ';
+
+  @override
+  String get aboutMeEmpty =>
+      'ಇನ್ನೂ ಏನೂ ಸೇರಿಸಿಲ್ಲ. ನಿಮ್ಮ ಬಗ್ಗೆ ಹೇಳಲು ಬದಲಿಸಿ ಒತ್ತಿ.';
+
+  @override
+  String get aboutMeSaved => 'ಉಳಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get aboutMeSave => 'ಉಳಿಸಿ';
+
+  @override
+  String get aboutMeCancel => 'ರದ್ದು';
+
+  @override
+  String get aboutHometown => 'ನಾನು ಬೆಳೆದ ಊರು';
+
+  @override
+  String get aboutLanguages => 'ನಾನು ಮಾತನಾಡುವ ಭಾಷೆಗಳು';
+
+  @override
+  String get aboutWork => 'ನಾನು ಮಾಡಿದ ಕೆಲಸ';
+
+  @override
+  String get aboutFamily => 'ನನಗೆ ಮುಖ್ಯವಾದವರು';
+
+  @override
+  String get aboutInterests => 'ನನಗೆ ಇಷ್ಟವಾದ ಕೆಲಸಗಳು';
+
+  @override
+  String get aboutMusic => 'ನನಗೆ ಇಷ್ಟವಾದ ಸಂಗೀತ';
+
+  @override
+  String get aboutFood => 'ನನಗೆ ಇಷ್ಟವಾದ ಊಟ ಮತ್ತು ಪಾನೀಯ';
+
+  @override
+  String get aboutRoutine => 'ನನ್ನ ದಿನಚರಿ';
+
+  @override
+  String get aboutCalms => 'ನಾನು ಬೇಸರದಲ್ಲಿದ್ದಾಗ ಸಹಾಯವಾಗುವುದು';
+
+  @override
+  String get aboutUpsets => 'ನನಗೆ ಚಿಂತೆ ಅಥವಾ ಬೇಸರ ತರುವುದು';
+
+  @override
+  String get aboutFaith => 'ನಂಬಿಕೆ ಮತ್ತು ಹಬ್ಬಗಳು';
+
+  @override
+  String get aboutOther => 'ಇನ್ನೇನಾದರೂ';
+
+  @override
+  String get addOnsTitle => 'ಹೆಚ್ಚುವರಿ ಸೌಲಭ್ಯಗಳು';
+
+  @override
+  String get addOnsIntro =>
+      'ವಾಚ್ ಅಥವಾ ಟ್ಯಾಗ್‌ನಂತಹ ಸಾಧನ ಬಳಸುವ ಸೌಲಭ್ಯಗಳು. ನಿಮ್ಮ ಬಳಿ ಇರುವುದನ್ನು ಮಾತ್ರ ಆನ್ ಮಾಡಿ.';
+
+  @override
+  String get addOnWatchTitle => 'ವಾಚ್ ಅಥವಾ ಬ್ಯಾಂಡ್';
+
+  @override
+  String get addOnWatchDesc => 'ನಿಮ್ಮ ವಾಚ್‌ನಿಂದ ನಿದ್ರೆ ಮತ್ತು ಹೆಜ್ಜೆಗಳು';
+
+  @override
+  String get addOnNfcTitle => 'ಟ್ಯಾಗ್ ಸ್ಪರ್ಶ';
+
+  @override
+  String get addOnNfcDesc =>
+      'ಔಷಧ, ಸಂದೇಶ, ಸಂಗೀತ ಅಥವಾ ಸಹಾಯಕ್ಕಾಗಿ ಫೋನನ್ನು ಟ್ಯಾಗ್‌ಗೆ ತಾಗಿಸಿ';
+
+  @override
+  String get settingsTitle => 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು';
+
+  @override
+  String get nfcReady => 'ಸಿದ್ಧ. ಫೋನನ್ನು ಟ್ಯಾಗ್ ಹತ್ತಿರ ಹಿಡಿಯಿರಿ.';
+
+  @override
+  String get nfcOff => 'NFC ಆಫ್ ಆಗಿದೆ. ಫೋನ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಆನ್ ಮಾಡಿ.';
+
+  @override
+  String get nfcUnsupported => 'ಈ ಫೋನ್ ಟ್ಯಾಗ್ ಓದಲಾರದು.';
+
+  @override
+  String nfcTagsSetUp(int count) {
+    return '$count ಟ್ಯಾಗ್‌ಗಳು ಸಿದ್ಧ';
+  }
+
+  @override
+  String get nfcUnknownTag =>
+      'ಈ ಟ್ಯಾಗ್ ಇನ್ನೂ ಸಿದ್ಧವಾಗಿಲ್ಲ. ನಿಮ್ಮ ಕುಟುಂಬದವರನ್ನು ಕೇಳಿ.';
+
+  @override
+  String get nfcMedTitle => 'ಔಷಧ';
+
+  @override
+  String nfcMedTake(String name) {
+    return '$name ತೆಗೆದುಕೊಳ್ಳುವ ಸಮಯ';
+  }
+
+  @override
+  String get nfcMedTookIt => 'ತೆಗೆದುಕೊಂಡೆ';
+
+  @override
+  String get nfcMedNotNow => 'ಈಗ ಬೇಡ';
+
+  @override
+  String get nfcMedLogged => 'ಒಳ್ಳೆಯದು. ನಾನು ಗುರುತಿಸಿಕೊಂಡೆ.';
+
+  @override
+  String nfcMedAlreadyTaken(String time) {
+    return 'ನೀವು ಇದನ್ನು ಈಗಾಗಲೇ $time ಕ್ಕೆ ತೆಗೆದುಕೊಂಡಿದ್ದೀರಿ. ದಯವಿಟ್ಟು ಈಗ ಮತ್ತೆ ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ.';
+  }
+
+  @override
+  String get nfcVoiceTitle => 'ನಿಮಗಾಗಿ ಒಂದು ಸಂದೇಶ';
+
+  @override
+  String get nfcPlay => 'ಮತ್ತೆ ಕೇಳಿ';
+
+  @override
+  String get nfcTextTitle => 'ನಿಮಗಾಗಿ ಒಂದು ಟಿಪ್ಪಣಿ';
+
+  @override
+  String get nfcReadAloud => 'ಓದಿ ಹೇಳಿ';
+
+  @override
+  String get nfcMusicTitle => 'ನಿಮ್ಮ ಸಂಗೀತ';
+
+  @override
+  String get nfcOpenMusic => 'ಸಂಗೀತ ಹಾಕಿ';
+
+  @override
+  String get nfcEmergencyTitle => 'ಸಹಾಯ ಬೇಕಾದರೆ';
+
+  @override
+  String nfcCallName(String name) {
+    return '$name ಗೆ ಕರೆ ಮಾಡಿ';
+  }
+
+  @override
+  String get nfcCall112 => '112 ಗೆ ಕರೆ ಮಾಡಿ';
+
+  @override
+  String get nfcClose => 'ಮುಚ್ಚಿ';
 }

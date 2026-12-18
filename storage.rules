@@ -36,6 +36,13 @@ service firebase.storage {
         request.resource.size < 15 * 1024 * 1024;
     }
 
+    // Voice messages for NFC tap tags (recorded by a caregiver)
+    match /patients/{patientId}/nfc/{allPaths=**} {
+      allow read: if isPatientOwner(patientId) || isLinkedCaregiver(patientId);
+      allow write: if isLinkedCaregiver(patientId) &&
+        (request.resource == null || request.resource.size < 15 * 1024 * 1024);
+    }
+
     // Patient journal photos and voice notes
     // (Read and write are separate: a read has no request.resource, so a
     // shared size check made every read fail — including the getDownloadURL

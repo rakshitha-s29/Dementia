@@ -52,7 +52,7 @@ exports.sendAlertPush = onDocumentCreated("notifications/{notificationId}", asyn
   const response = await getMessaging().sendEachForMulticast({
     tokens,
     notification: {
-      title: String(alert.title || "SmritiCare").slice(0, 100),
+      title: String(alert.title || "cogne").slice(0, 100),
       body: String(alert.body || "").slice(0, 300),
     },
     data: {

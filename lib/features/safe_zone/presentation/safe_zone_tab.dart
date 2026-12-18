@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:dementia_care/core/constants/app_constants.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
@@ -595,7 +596,7 @@ class _LimitsNotice extends StatelessWidget {
         border: Border.all(color: AppColors.warmAmber.withValues(alpha: 0.35)),
       ),
       child: const Text(
-        'While SmritiCare is open on the patient\'s phone, the map updates within a minute or two as they move. '
+        'While ${AppConstants.appName} is open on the patient\'s phone, the map updates within a minute or two as they move. '
         'With the app closed, the phone checks about every 15 minutes, and Android can delay checks further when '
         'the phone is idle, in battery saver, switched off, or without signal. Alerts can arrive late or not at all. '
         'Do not rely on it in an emergency — call 112 and the patient directly.',

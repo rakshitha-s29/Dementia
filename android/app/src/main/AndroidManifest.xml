@@ -10,6 +10,9 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Lets periodic safe-zone checks resume after a reboot. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- cogne NFC tags (an add-on: phones without NFC can still install). -->
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
     <!-- Sleep and activity from Health Connect: read only, asked in the app
          when the patient taps Connect. -->
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
@@ -29,7 +32,7 @@
     <!-- Lets sleep and activity update every hour even when the app is closed. -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
     <application
-        android:label="dementia_care"
+        android:label="cogne"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <!-- Pushes from the sendAlertPush Cloud Function use this channel. -->
@@ -56,6 +59,12 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <!-- Tapping a cogne tag (cogne://tag/{id}) opens the app at that tag. -->
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="cogne" android:host="tag" />
             </intent-filter>
             <!-- Health Connect shows why the app asks for sleep and activity. -->
             <intent-filter>

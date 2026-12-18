@@ -24,6 +24,8 @@ class PatientProfile {
     this.clinicianSeverityCategory,
     this.maxAllowedDifficulty = 'advanced',
     this.clinicalInfo,
+    this.gender,
+    this.aboutMe = const {},
   });
 
   final String patientId;
@@ -47,6 +49,13 @@ class PatientProfile {
 
   /// Structured clinical information entered by an assigned professional.
   final ClinicalInfo? clinicalInfo;
+
+  /// female | male | other | notSaid (null: not set).
+  final String? gender;
+
+  /// "About me" answers by topic key (see aboutMeTopics), written by the
+  /// patient or a caregiver, like the Alzheimer's Society "This is me" form.
+  final Map<String, String> aboutMe;
 
 
   final DateTime createdAt;
@@ -73,6 +82,13 @@ class PatientProfile {
       clinicalInfo: map['clinicalInfo'] is Map
           ? ClinicalInfo.fromMap(Map<String, dynamic>.from(map['clinicalInfo'] as Map))
           : null,
+      gender: map['gender'] as String?,
+      aboutMe: map['aboutMe'] is Map
+          ? {
+              for (final e in (map['aboutMe'] as Map).entries)
+                if (e.value is String && (e.value as String).trim().isNotEmpty) e.key.toString(): e.value as String,
+            }
+          : const {},
       createdAt: FirestoreModelHelper.parseDateTime(map['createdAt']),
       updatedAt: FirestoreModelHelper.parseDateTime(map['updatedAt']),
     );
@@ -97,6 +113,8 @@ class PatientProfile {
       'clinicianSeverityCategory': clinicianSeverityCategory,
       'maxAllowedDifficulty': maxAllowedDifficulty,
       'clinicalInfo': clinicalInfo?.toMap(),
+      'gender': gender,
+      'aboutMe': aboutMe,
       'createdAt': Timestamp.fromDate(createdAt),
       'updatedAt': Timestamp.fromDate(updatedAt),
     };

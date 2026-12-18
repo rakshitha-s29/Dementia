@@ -2,8 +2,8 @@
 class AppConstants {
   AppConstants._();
 
-  static const String appName = 'SmritiCare';
-  static const String appTagline = 'Memory Assistance & Cognitive Engagement';
+  static const String appName = 'cogne';
+  static const String appTagline = 'Every memory, held with care.';
 
   static const String nonDiagnosticDisclaimer =
       'Cognitive games are designed for daily engagement and activity tracking only. '
