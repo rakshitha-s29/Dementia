@@ -186,6 +186,16 @@ class _ActivitySummary extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: FilledButton.tonalIcon(
+                        icon: const Icon(Icons.summarize_rounded),
+                        label: const Text('Prepare Weekly Report'),
+                        onPressed: () =>
+                            context.push(AppRoutes.caregiverWeeklyReportsPath(patient.patientId, patient.preferredName)),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
                     for (var i = 0; i < 7; i++)
                       Builder(builder: (context) {
                         final day = DateTime(now.year, now.month, now.day).subtract(Duration(days: i));

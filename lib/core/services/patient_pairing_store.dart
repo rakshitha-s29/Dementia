@@ -99,6 +99,14 @@ class PatientPairingStore {
 
   static const _healthSharingKey = 'pref_health_sharing';
 
+  /// The patient was already offered the readings added in December 2026
+  /// (heart rate, blood oxygen and more), so the offer isn't repeated.
+  Future<bool> readMoreReadingsOffered() async => (await _store.read(_moreReadingsKey)) == 'true';
+
+  Future<void> saveMoreReadingsOffered() => _store.write(_moreReadingsKey, 'true');
+
+  static const _moreReadingsKey = 'pref_health_more_readings_offered';
+
   Future<void> clearPairedPatient() async {
     await _store.delete(_pairedPatientKey);
   }

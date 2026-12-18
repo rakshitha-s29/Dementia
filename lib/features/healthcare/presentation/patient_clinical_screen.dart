@@ -9,6 +9,7 @@ import 'package:dementia_care/core/theme/app_colors.dart';
 import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/cognitive_games/data/game_repository.dart';
 import 'package:dementia_care/features/cognitive_games/domain/game_catalog.dart';
+import 'package:dementia_care/features/health_data/presentation/caregiver_health_card.dart';
 import 'package:dementia_care/features/healthcare/data/healthcare_repository.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/hub_ui.dart';
@@ -66,6 +67,7 @@ class PatientClinicalScreen extends StatelessWidget {
                     _Summary(patient: p),
                     _EmergencyContactCard(patient: p, dialer: dialer ?? _dial),
                     _ClinicalCard(patient: p, repo: repo),
+                    CaregiverHealthCard(patient: p, clock: clock, forDoctor: true),
                     _EngagementCard(patientId: p.patientId, now: (clock ?? DateTime.now)()),
                     Wrap(
                       spacing: AppSpacing.sm,
@@ -80,6 +82,12 @@ class PatientClinicalScreen extends StatelessWidget {
                           icon: const Icon(Icons.event_rounded),
                           label: const Text('Appointments'),
                           onPressed: () => context.push(AppRoutes.healthcareAppointmentsPath(p.patientId)),
+                        ),
+                        FilledButton.tonalIcon(
+                          icon: const Icon(Icons.summarize_rounded),
+                          label: const Text('Weekly Reports'),
+                          onPressed: () =>
+                              context.push(AppRoutes.healthcareWeeklyReportsPath(p.patientId, p.preferredName)),
                         ),
                       ],
                     ),

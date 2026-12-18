@@ -130,6 +130,12 @@ class _SelectedPatientCard extends StatelessWidget {
                 label: const Text('Appointments'),
                 onPressed: () => context.push(AppRoutes.caregiverAppointmentsPath(patient.patientId)),
               ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.summarize_rounded),
+                label: const Text('Weekly Reports'),
+                onPressed: () =>
+                    context.push(AppRoutes.caregiverWeeklyReportsPath(patient.patientId, patient.preferredName)),
+              ),
             ],
           ),
         ],

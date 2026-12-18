@@ -73,6 +73,36 @@ class _PatientHealthCardState extends State<PatientHealthCard> {
         final today = sync.today;
         final last = sync.lastSync;
         body = [
+          if (sync.offerMoreReadings)
+            Container(
+              margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                color: AppColors.primarySoft,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(l.healthMoreTitle, style: textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(l.healthMoreBody, style: textTheme.bodyLarge),
+                  const SizedBox(height: AppSpacing.xs),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      ElevatedButton.icon(
+                        icon: const Icon(Icons.favorite_rounded),
+                        label: Text(l.healthMoreAllow),
+                        onPressed: sync.busy ? null : () => sync.allowMoreReadings(patientId),
+                      ),
+                      TextButton(onPressed: sync.dismissMoreReadings, child: Text(l.healthMoreLater)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
           if (night != null) Text(l.healthLastNight(formatSleep(night.sleepMinutes)), style: textTheme.titleMedium),
           if (today != null && today.steps > 0)
             Text(l.healthStepsToday(NumberFormat.decimalPattern().format(today.steps)), style: textTheme.titleMedium),

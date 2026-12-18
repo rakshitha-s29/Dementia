@@ -1237,4 +1237,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get healthStopped =>
       'Sharing stopped. To remove access fully, open Health Connect settings.';
+
+  @override
+  String get sleepCardTitle => 'How you are doing';
+
+  @override
+  String sleepLastNight(String duration) {
+    return 'You slept $duration last night';
+  }
+
+  @override
+  String sleepDuration(int hours, int minutes) {
+    return '$hours h $minutes min';
+  }
+
+  @override
+  String get sleepLevelGood => 'Good sleep';
+
+  @override
+  String get sleepLevelSlightlyLow => 'A little less sleep than usual';
+
+  @override
+  String get sleepLevelLow => 'Less sleep than usual';
+
+  @override
+  String get sleepLevelVeryLow => 'Much less sleep than usual';
+
+  @override
+  String get sleepTipGood => 'Well done. Keep to your usual bedtime.';
+
+  @override
+  String get sleepTipLow =>
+      'Take a short rest today, and go to bed at your usual time.';
+
+  @override
+  String sleepUsual(String duration) {
+    return 'You usually sleep $duration';
+  }
+
+  @override
+  String get sleepWeek => 'Your sleep this week';
+
+  @override
+  String get sleepNoNightYet =>
+      'Last night\'s sleep has not arrived yet. Open your band\'s app to update it.';
+
+  @override
+  String get sleepReadAloud => 'Read my sleep aloud';
+
+  @override
+  String get healthMoreTitle => 'Share more from your band';
+
+  @override
+  String get healthMoreBody =>
+      'Your band can also share heart rate, blood oxygen, calories and more, and update every hour by itself.';
+
+  @override
+  String get healthMoreAllow => 'Allow';
+
+  @override
+  String get healthMoreLater => 'Not now';
 }

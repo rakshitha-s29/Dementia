@@ -6,10 +6,12 @@ import 'package:provider/provider.dart';
 import 'package:dementia_care/core/services/patient_pairing_store.dart';
 import 'package:dementia_care/core/services/session_controller.dart';
 import 'package:dementia_care/core/theme/app_theme.dart';
+import 'package:dementia_care/features/health_data/data/health_background.dart';
 import 'package:dementia_care/features/health_data/data/health_repository.dart';
 import 'package:dementia_care/features/health_data/data/health_source.dart';
 import 'package:dementia_care/features/health_data/data/health_sync.dart';
 import 'package:dementia_care/features/health_data/domain/daily_health.dart';
+import 'package:dementia_care/features/health_data/domain/health_metrics.dart';
 import 'package:dementia_care/features/health_data/presentation/caregiver_health_card.dart';
 import 'package:dementia_care/features/health_data/presentation/patient_health_card.dart';
 import 'package:dementia_care/l10n/app_localizations.dart';
@@ -129,7 +131,7 @@ void main() {
         _day('2026-12-17', steps: 300),
       ];
       final notes = healthNotes(days, name: 'Ramesh', now: _now);
-      expect(notes, contains('Ramesh slept under 5 hours last night.'));
+      expect(notes, contains('Ramesh slept 4 h 10 min last night: much less than usual (usual 7 h 30 min).'));
       expect(notes.any((n) => n.startsWith('Bedtime last night was about 4 hours later')), isTrue);
       expect(notes.any((n) => n.contains('walked much less than usual on 2026-12-16')), isTrue);
       expect(healthNotes(days.sublist(0, 5), name: 'Ramesh', now: _now), isEmpty);
@@ -177,6 +179,40 @@ void main() {
       expect(sync.error, 'notAllowed');
       expect(repo.saved, isEmpty);
     });
+
+    test('a phone connected before the newer readings is offered them once', () async {
+      final mem = _MemStore();
+      final store = PatientPairingStore(store: mem);
+      await store.saveHealthSharing(true);
+      final source = _FakeSource(samples: _night(), allReadings: false);
+      await source.requestAccess(); // connected long ago, sleep and steps only
+      source.allReadings = false;
+      final background = _FakeBackground();
+      final sync = HealthSync(
+        source: source,
+        repository: _FakeRepo(),
+        store: store,
+        clock: () => _now,
+        background: background,
+      );
+      await sync.load();
+      expect(sync.sharing, isTrue);
+      expect(background.enabled, isTrue, reason: 'hourly updates start for phones that connected earlier');
+      expect(sync.offerMoreReadings, isTrue);
+
+      await sync.allowMoreReadings('pat_1');
+      expect(source.requested, 2);
+      expect(sync.offerMoreReadings, isFalse);
+
+      // Even if some readings stay off (the band doesn't record them), it isn't asked again.
+      source.allReadings = false;
+      final later = HealthSync(source: source, repository: _FakeRepo(), store: store, clock: () => _now);
+      await later.load();
+      expect(later.offerMoreReadings, isFalse);
+
+      await sync.stop();
+      expect(background.enabled, isFalse);
+    });
   });
 
   group('screens', () {
@@ -211,7 +247,7 @@ void main() {
       final days = _summarize(_night(), steps: {'2026-12-17': 4200, '2026-12-16': 6100});
       final repo = _FakeRepo()..saved.addAll(days.where((d) => !d.isEmpty));
       await _pump(tester, CaregiverHealthCard(patient: _patient, clock: () => _now), repo: repo);
-      expect(find.text('Sleep & Activity'), findsOneWidget);
+      expect(find.text('Sleep, Activity & Vitals'), findsOneWidget);
       expect(find.text('7 h 40 min'), findsOneWidget);
       // The time format puts a narrow space before AM/PM; match around it.
       expect(find.textContaining(RegExp(r'10:30\sPM → 6:30\sAM · woke 1×')), findsOneWidget);
@@ -269,12 +305,16 @@ class _FakeSource implements HealthSource {
     this.steps = const {},
     this.allow = true,
     this.storeStatus = HealthStoreStatus.available,
+    this.allReadings = true,
   });
 
   final List<HealthSample> samples;
   final Map<String, int> steps;
   final bool allow;
   final HealthStoreStatus storeStatus;
+
+  /// False for a phone that connected before the newer readings existed.
+  bool allReadings;
   bool _granted = false;
   int requested = 0;
   int reads = 0;
@@ -289,11 +329,15 @@ class _FakeSource implements HealthSource {
   Future<bool> requestAccess() async {
     requested++;
     _granted = allow;
+    if (allow) allReadings = true;
     return allow;
   }
 
   @override
   Future<bool> hasAccess() async => _granted;
+
+  @override
+  Future<bool> hasAllAccess() async => _granted && allReadings;
 
   @override
   Future<List<HealthSample>> read(DateTime from, DateTime to) async {
@@ -327,4 +371,14 @@ class _MemStore implements KeyValueSecureStore {
 
   @override
   Future<void> delete(String key) async => _data.remove(key);
+}
+
+class _FakeBackground implements HealthBackgroundScheduler {
+  bool enabled = false;
+
+  @override
+  Future<void> enable() async => enabled = true;
+
+  @override
+  Future<void> disable() async => enabled = false;
 }

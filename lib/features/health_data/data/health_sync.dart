@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:dementia_care/core/services/patient_pairing_store.dart';
+import 'package:dementia_care/features/health_data/data/health_background.dart';
 import 'package:dementia_care/features/health_data/data/health_repository.dart';
 import 'package:dementia_care/features/health_data/data/health_source.dart';
 import 'package:dementia_care/features/health_data/domain/daily_health.dart';
@@ -13,17 +14,23 @@ class HealthSync extends ChangeNotifier {
     required PatientPairingStore store,
     DateTime Function()? clock,
     HealthSummarizer summarizer = const HealthSummarizer(),
+    HealthBackgroundScheduler? background,
   })  : _source = source,
         _repo = repository,
         _store = store,
         _clock = clock ?? DateTime.now,
-        _summarizer = summarizer;
+        _summarizer = summarizer,
+        _background = background;
 
   final HealthSource _source;
   final HealthRepository? _repo;
   final PatientPairingStore _store;
   final DateTime Function() _clock;
   final HealthSummarizer _summarizer;
+
+  /// Hourly updates while the app is closed; null in tests and the
+  /// background task itself.
+  final HealthBackgroundScheduler? _background;
 
   /// Days copied on each sync (today and the six before).
   static const days = 7;
@@ -65,7 +72,45 @@ class HealthSync extends ChangeNotifier {
     } catch (error) {
       debugPrint('Health sharing state unavailable: $error');
     }
+    // Phones that connected before background updates existed get them now.
+    if (_sharing) await _background?.enable();
+    // Phones that connected before heart rate, oxygen and the rest were added
+    // are offered them once.
+    try {
+      _offerMore = _sharing && !await _store.readMoreReadingsOffered() && !await _source.hasAllAccess();
+    } catch (error) {
+      debugPrint('Health permission check unavailable: $error');
+    }
     notifyListeners();
+  }
+
+  bool _offerMore = false;
+
+  /// Show the one-time "allow more readings" offer.
+  bool get offerMoreReadings => _offerMore;
+
+  /// Asks Health Connect again (it shows only what isn't allowed yet), then
+  /// syncs. The offer isn't shown again, whatever the answer.
+  Future<void> allowMoreReadings(String patientId) async {
+    _offerMore = false;
+    _busy = true;
+    notifyListeners();
+    try {
+      await _store.saveMoreReadingsOffered();
+      await _source.requestAccess();
+    } catch (error) {
+      debugPrint('Asking for more readings failed: $error');
+    } finally {
+      _busy = false;
+      notifyListeners();
+    }
+    await syncNow(patientId);
+  }
+
+  Future<void> dismissMoreReadings() async {
+    _offerMore = false;
+    notifyListeners();
+    await _store.saveMoreReadingsOffered();
   }
 
   Future<void> install() async {
@@ -85,7 +130,10 @@ class HealthSync extends ChangeNotifier {
         return false;
       }
       _sharing = true;
+      _offerMore = false;
       await _store.saveHealthSharing(true);
+      await _store.saveMoreReadingsOffered(); // a fresh connect asks for everything
+      await _background?.enable();
     } finally {
       _busy = false;
       notifyListeners();
@@ -97,6 +145,7 @@ class HealthSync extends ChangeNotifier {
   Future<void> stop() async {
     _sharing = false;
     await _store.saveHealthSharing(false);
+    await _background?.disable();
     notifyListeners();
   }
 

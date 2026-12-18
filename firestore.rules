@@ -297,6 +297,36 @@ service cloud.firestore {
       allow delete: if isPatientOwner(resource.data.patientId);
     }
 
+    // A caregiver's weekly report, one per patient per week:
+    // {patientId}_{monday yyyy-MM-dd}. Linked caregivers write it; assigned
+    // doctors read it only once shared, and may write only their reply.
+    function doctorReplyFields() {
+      return ['doctorComment', 'reviewedAt', 'reviewedByUid', 'reviewedByName'];
+    }
+
+    match /weeklyReports/{reportId} {
+      allow read: if isLinkedCaregiver(resource.data.patientId) ||
+        (isAssignedHealthcare(resource.data.patientId) && resource.data.sharedWithDoctor == true);
+      allow create: if isLinkedCaregiver(request.resource.data.patientId) &&
+        request.resource.data.weekStart is string &&
+        request.resource.data.weekStart.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        reportId == request.resource.data.patientId + '_' + request.resource.data.weekStart &&
+        request.resource.data.authorUid == request.auth.uid &&
+        !request.resource.data.keys().hasAny(doctorReplyFields());
+      allow update: if (
+          isLinkedCaregiver(resource.data.patientId) &&
+          request.resource.data.patientId == resource.data.patientId &&
+          request.resource.data.weekStart == resource.data.weekStart &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(doctorReplyFields())
+        ) || (
+          isAssignedHealthcare(resource.data.patientId) &&
+          resource.data.sharedWithDoctor == true &&
+          request.resource.data.reviewedByUid == request.auth.uid &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(doctorReplyFields())
+        );
+      allow delete: if isLinkedCaregiver(resource.data.patientId);
+    }
+
     match /locationEvents/{eventId} {
       allow read: if isPatientOwner(resource.data.patientId) ||
         isLinkedCaregiver(resource.data.patientId);

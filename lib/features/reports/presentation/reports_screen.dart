@@ -7,6 +7,7 @@ import 'package:dementia_care/core/theme/app_spacing.dart';
 import 'package:dementia_care/features/caregiver/data/caregiver_repository.dart';
 import 'package:dementia_care/features/cognitive_games/domain/game_catalog.dart';
 import 'package:dementia_care/features/reports/domain/engagement_report.dart';
+import 'package:dementia_care/features/reports/presentation/health_report_section.dart';
 import 'package:dementia_care/shared/models/models.dart';
 import 'package:dementia_care/shared/widgets/hub_ui.dart';
 import 'package:dementia_care/shared/widgets/non_diagnostic_notice.dart';
@@ -102,6 +103,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     currentLabel: currentLabel,
                     previousLabel: previousLabel,
                     showActiveDays: _period != ReportPeriod.day,
+                  ),
+                  HealthReportSection(
+                    patientId: pid,
+                    current: current,
+                    previous: previous,
+                    currentLabel: currentLabel,
+                    previousLabel: previousLabel,
                   ),
                   _GameTable(stats: report.gameStatsFor(current), periodLabel: currentLabel),
                   _FeedbackSummary(moods: a.moods, periodLabel: currentLabel),

@@ -1,4 +1,6 @@
 import 'package:go_router/go_router.dart';
+import 'package:dementia_care/features/health_data/data/health_background.dart';
+import 'package:dementia_care/features/weekly_reports/data/weekly_report_repository.dart';
 import 'package:dementia_care/features/health_data/data/health_repository.dart';
 import 'package:dementia_care/features/health_data/data/health_source.dart';
 import 'package:dementia_care/features/health_data/data/health_sync.dart';
@@ -48,6 +50,7 @@ class DementiaCareApp extends StatefulWidget {
     this.backgroundScheduler,
     this.healthRepository,
     this.healthSource,
+    this.weeklyReportRepository,
     this.assistantService,
     this.speechInput,
     this.assistantChatStore,
@@ -89,6 +92,9 @@ class DementiaCareApp extends StatefulWidget {
   final HealthRepository? healthRepository;
   final HealthSource? healthSource;
 
+  /// Optional weekly-report store for widget tests.
+  final WeeklyReportRepository? weeklyReportRepository;
+
   /// Optional assistant injections for widget tests.
   final AssistantService? assistantService;
   final SpeechInput? speechInput;
@@ -127,6 +133,8 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
   late final RecommendationService? _recommendationService;
   late final SafeZoneRepository? _safeZoneRepository;
   late final HealthRepository? _healthRepository;
+  late final WeeklyReportRepository? _weeklyReports =
+      widget.weeklyReportRepository ?? (FirebaseBootstrap.isInitialized ? FirestoreWeeklyReportRepository() : null);
   late final HealthSync _healthSync;
   late final AssistantService _assistant = FirebaseAssistantService();
   late final AssistantChatStore _assistantChats = FirestoreAssistantChatStore();
@@ -165,6 +173,8 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
       source: widget.healthSource ?? HealthConnectSource(),
       repository: _healthRepository,
       store: _sessionController.pairingStore,
+      // Tests inject a fake source and never schedule real background work.
+      background: widget.healthSource == null ? const WorkmanagerHealthScheduler() : null,
     );
     if (FirebaseBootstrap.isInitialized) {
       // Firestore caches data and queues document writes itself; the outbox
@@ -227,6 +237,7 @@ class _DementiaCareAppState extends State<DementiaCareApp> {
         Provider<RecommendationService?>.value(value: _recommendationService),
         Provider<SafeZoneRepository?>.value(value: _safeZoneRepository),
         Provider<HealthRepository?>.value(value: _healthRepository),
+        Provider<WeeklyReportRepository?>.value(value: _weeklyReports),
         Provider<AssistantService?>.value(value: widget.assistantService ?? (FirebaseBootstrap.isInitialized ? _assistant : null)),
         Provider<SpeechInput?>.value(value: widget.speechInput),
         Provider<AssistantChatStore?>.value(

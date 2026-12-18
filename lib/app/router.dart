@@ -20,6 +20,7 @@ import 'package:dementia_care/features/my_journal/presentation/my_journal_screen
 import 'package:dementia_care/features/my_people/presentation/my_people_screen.dart';
 import 'package:dementia_care/features/patient/presentation/patient_dashboard_screen.dart';
 import 'package:dementia_care/features/reports/presentation/reports_screen.dart';
+import 'package:dementia_care/features/weekly_reports/presentation/weekly_reports_screen.dart';
 import 'package:dementia_care/features/profile/presentation/patient_profile_screen.dart';
 import 'package:dementia_care/features/reminders/presentation/reminders_screen.dart';
 import 'package:dementia_care/features/schedule/presentation/daily_schedule_screen.dart';
@@ -143,6 +144,21 @@ class AppRouter {
           builder: (context, state) => ReportsScreen(
             patientId: state.pathParameters['patientId'] ?? '',
             patientName: state.uri.queryParameters['name'],
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.caregiverWeeklyReports,
+          builder: (context, state) => WeeklyReportsScreen(
+            patientId: state.pathParameters['patientId'] ?? '',
+            patientName: state.uri.queryParameters['name'],
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.healthcareWeeklyReports,
+          builder: (context, state) => WeeklyReportsScreen(
+            patientId: state.pathParameters['patientId'] ?? '',
+            patientName: state.uri.queryParameters['name'],
+            forDoctor: true,
           ),
         ),
         GoRoute(

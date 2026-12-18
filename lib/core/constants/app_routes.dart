@@ -26,12 +26,14 @@ class AppRoutes {
   static const String caregiverReports = '/caregiver/patients/:patientId/reports';
   static const String caregiverAppointments = '/caregiver/patients/:patientId/appointments';
   static const String caregiverActivityReports = '/caregiver/patients/:patientId/activity-reports';
+  static const String caregiverWeeklyReports = '/caregiver/patients/:patientId/weekly-reports';
 
   // Healthcare module routes
   static const String healthcareDashboard = '/healthcare';
   static const String healthcarePatient = '/healthcare/patients/:patientId';
   static const String healthcareReports = '/healthcare/patients/:patientId/reports';
   static const String healthcareAppointments = '/healthcare/patients/:patientId/appointments';
+  static const String healthcareWeeklyReports = '/healthcare/patients/:patientId/weekly-reports';
 
   static String caregiverMemoriesPath(String patientId) => '/caregiver/patients/$patientId/memories';
   static String caregiverPeoplePath(String patientId) => '/caregiver/patients/$patientId/people';
@@ -39,6 +41,10 @@ class AppRoutes {
   static String caregiverAppointmentsPath(String patientId) => '/caregiver/patients/$patientId/appointments';
   static String caregiverActivityReportsPath(String patientId, String name) =>
       '/caregiver/patients/$patientId/activity-reports?name=${Uri.encodeQueryComponent(name)}';
+  static String caregiverWeeklyReportsPath(String patientId, String name) =>
+      '/caregiver/patients/$patientId/weekly-reports?name=${Uri.encodeQueryComponent(name)}';
+  static String healthcareWeeklyReportsPath(String patientId, String name) =>
+      '/healthcare/patients/$patientId/weekly-reports?name=${Uri.encodeQueryComponent(name)}';
   static String healthcarePatientPath(String patientId) => '/healthcare/patients/$patientId';
   static String healthcareReportsPath(String patientId) => '/healthcare/patients/$patientId/reports';
   static String healthcareAppointmentsPath(String patientId) => '/healthcare/patients/$patientId/appointments';

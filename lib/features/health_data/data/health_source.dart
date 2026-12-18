@@ -27,6 +27,9 @@ abstract class HealthSource {
   /// True when at least sleep or steps can be read.
   Future<bool> hasAccess();
 
+  /// True when every reading SmritiCare asks for is allowed.
+  Future<bool> hasAllAccess();
+
   /// Readings between [from] and [to].
   Future<List<HealthSample>> read(DateTime from, DateTime to);
 
@@ -55,6 +58,14 @@ class HealthConnectSource implements HealthSource {
     HealthDataType.ACTIVE_ENERGY_BURNED: HealthKind.activeCalories,
     HealthDataType.DISTANCE_DELTA: HealthKind.distance,
     HealthDataType.RESTING_HEART_RATE: HealthKind.restingHeartRate,
+    HealthDataType.HEART_RATE: HealthKind.heartRate,
+    HealthDataType.BLOOD_OXYGEN: HealthKind.bloodOxygen,
+    HealthDataType.TOTAL_CALORIES_BURNED: HealthKind.totalCalories,
+    HealthDataType.RESPIRATORY_RATE: HealthKind.respiratoryRate,
+    HealthDataType.BLOOD_PRESSURE_SYSTOLIC: HealthKind.bloodPressureSystolic,
+    HealthDataType.BLOOD_PRESSURE_DIASTOLIC: HealthKind.bloodPressureDiastolic,
+    HealthDataType.WEIGHT: HealthKind.weight,
+    HealthDataType.WATER: HealthKind.water,
   };
 
   /// Everything SmritiCare asks to read (never write).
@@ -100,6 +111,15 @@ class HealthConnectSource implements HealthSource {
     } catch (error) {
       debugPrint('Health history permission not available: $error');
     }
+    // Lets the hourly background update read while the app is closed, so the
+    // night's sleep reaches the caregiver without the patient opening the app.
+    try {
+      if (ok && await _health.isHealthDataInBackgroundAvailable()) {
+        await _health.requestHealthDataInBackgroundAuthorization();
+      }
+    } catch (error) {
+      debugPrint('Background health permission not available: $error');
+    }
     return ok;
   }
 
@@ -111,6 +131,18 @@ class HealthConnectSource implements HealthSource {
       if (await _health.hasPermissions([t], permissions: [HealthDataAccess.READ]) == true) return true;
     }
     return false;
+  }
+
+  @override
+  Future<bool> hasAllAccess() async {
+    if (!_isAndroid) return false;
+    await _configure();
+    try {
+      return await _health.hasPermissions(types, permissions: [for (final _ in types) HealthDataAccess.READ]) == true;
+    } catch (error) {
+      debugPrint('Health permission check failed: $error');
+      return false;
+    }
   }
 
   @override

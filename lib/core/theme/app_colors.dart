@@ -43,6 +43,13 @@ class AppColors {
   static Color get calmSuccess => _pick(0xFF1F6E43, 0xFF72D29C);
   static Color get calmSuccessSoft => _pick(0xFFE2F5EA, 0xFF16301F);
 
+  // Sleep traffic light: green, yellow, orange, red. Always shown with an icon
+  // and words too, so the level never depends on colour alone.
+  static Color get sleepGreen => _pick(0xFF15803D, 0xFF4ADE80);
+  static Color get sleepYellow => _pick(0xFFB58900, 0xFFFACC15);
+  static Color get sleepOrange => _pick(0xFFE0610E, 0xFFFB923C);
+  static Color get sleepRed => _pick(0xFFC62828, 0xFFF87171);
+
   // High-contrast mode overrides
   static Color get highContrastBackground => _pick(0xFFFFFFFF, 0xFF000000);
   static Color get highContrastText => _pick(0xFF000000, 0xFFFFFFFF);

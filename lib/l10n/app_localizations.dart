@@ -2194,6 +2194,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sharing stopped. To remove access fully, open Health Connect settings.'**
   String get healthStopped;
+
+  /// No description provided for @sleepCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How you are doing'**
+  String get sleepCardTitle;
+
+  /// No description provided for @sleepLastNight.
+  ///
+  /// In en, this message translates to:
+  /// **'You slept {duration} last night'**
+  String sleepLastNight(String duration);
+
+  /// No description provided for @sleepDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes} min'**
+  String sleepDuration(int hours, int minutes);
+
+  /// No description provided for @sleepLevelGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Good sleep'**
+  String get sleepLevelGood;
+
+  /// No description provided for @sleepLevelSlightlyLow.
+  ///
+  /// In en, this message translates to:
+  /// **'A little less sleep than usual'**
+  String get sleepLevelSlightlyLow;
+
+  /// No description provided for @sleepLevelLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Less sleep than usual'**
+  String get sleepLevelLow;
+
+  /// No description provided for @sleepLevelVeryLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Much less sleep than usual'**
+  String get sleepLevelVeryLow;
+
+  /// No description provided for @sleepTipGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done. Keep to your usual bedtime.'**
+  String get sleepTipGood;
+
+  /// No description provided for @sleepTipLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a short rest today, and go to bed at your usual time.'**
+  String get sleepTipLow;
+
+  /// No description provided for @sleepUsual.
+  ///
+  /// In en, this message translates to:
+  /// **'You usually sleep {duration}'**
+  String sleepUsual(String duration);
+
+  /// No description provided for @sleepWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sleep this week'**
+  String get sleepWeek;
+
+  /// No description provided for @sleepNoNightYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Last night\'s sleep has not arrived yet. Open your band\'s app to update it.'**
+  String get sleepNoNightYet;
+
+  /// No description provided for @sleepReadAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read my sleep aloud'**
+  String get sleepReadAloud;
+
+  /// No description provided for @healthMoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share more from your band'**
+  String get healthMoreTitle;
+
+  /// No description provided for @healthMoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your band can also share heart rate, blood oxygen, calories and more, and update every hour by itself.'**
+  String get healthMoreBody;
+
+  /// No description provided for @healthMoreAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get healthMoreAllow;
+
+  /// No description provided for @healthMoreLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get healthMoreLater;
 }
 
 class _AppLocalizationsDelegate

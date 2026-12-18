@@ -1241,4 +1241,64 @@ class AppLocalizationsKn extends AppLocalizations {
   @override
   String get healthStopped =>
       'ಹಂಚಿಕೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ. ಪೂರ್ಣವಾಗಿ ತೆಗೆದುಹಾಕಲು Health Connect ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ.';
+
+  @override
+  String get sleepCardTitle => 'ನೀವು ಹೇಗಿದ್ದೀರಿ';
+
+  @override
+  String sleepLastNight(String duration) {
+    return 'ನೀವು ನಿನ್ನೆ ರಾತ್ರಿ $duration ನಿದ್ರಿಸಿದ್ದೀರಿ';
+  }
+
+  @override
+  String sleepDuration(int hours, int minutes) {
+    return '$hours ಗಂಟೆ $minutes ನಿಮಿಷ';
+  }
+
+  @override
+  String get sleepLevelGood => 'ಉತ್ತಮ ನಿದ್ರೆ';
+
+  @override
+  String get sleepLevelSlightlyLow => 'ಎಂದಿಗಿಂತ ಸ್ವಲ್ಪ ಕಡಿಮೆ ನಿದ್ರೆ';
+
+  @override
+  String get sleepLevelLow => 'ಎಂದಿಗಿಂತ ಕಡಿಮೆ ನಿದ್ರೆ';
+
+  @override
+  String get sleepLevelVeryLow => 'ಎಂದಿಗಿಂತ ತುಂಬಾ ಕಡಿಮೆ ನಿದ್ರೆ';
+
+  @override
+  String get sleepTipGood => 'ಚೆನ್ನಾಗಿದೆ. ನಿಮ್ಮ ಎಂದಿನ ಸಮಯಕ್ಕೆ ಮಲಗಿ.';
+
+  @override
+  String get sleepTipLow =>
+      'ಇಂದು ಸ್ವಲ್ಪ ವಿಶ್ರಾಂತಿ ಪಡೆಯಿರಿ, ಮತ್ತು ಎಂದಿನ ಸಮಯಕ್ಕೆ ಮಲಗಿ.';
+
+  @override
+  String sleepUsual(String duration) {
+    return 'ನೀವು ಸಾಮಾನ್ಯವಾಗಿ $duration ನಿದ್ರಿಸುತ್ತೀರಿ';
+  }
+
+  @override
+  String get sleepWeek => 'ಈ ವಾರದ ನಿಮ್ಮ ನಿದ್ರೆ';
+
+  @override
+  String get sleepNoNightYet =>
+      'ನಿನ್ನೆ ರಾತ್ರಿಯ ನಿದ್ರೆ ಇನ್ನೂ ಬಂದಿಲ್ಲ. ನವೀಕರಿಸಲು ನಿಮ್ಮ ಬ್ಯಾಂಡ್ ಆ್ಯಪ್ ತೆರೆಯಿರಿ.';
+
+  @override
+  String get sleepReadAloud => 'ನನ್ನ ನಿದ್ರೆಯನ್ನು ಓದಿ ಹೇಳಿ';
+
+  @override
+  String get healthMoreTitle => 'ನಿಮ್ಮ ಬ್ಯಾಂಡ್‌ನಿಂದ ಇನ್ನಷ್ಟು ಹಂಚಿಕೊಳ್ಳಿ';
+
+  @override
+  String get healthMoreBody =>
+      'ನಿಮ್ಮ ಬ್ಯಾಂಡ್ ಹೃದಯ ಬಡಿತ, ರಕ್ತದ ಆಮ್ಲಜನಕ, ಕ್ಯಾಲೊರಿಗಳು ಮತ್ತು ಇನ್ನಷ್ಟನ್ನು ಹಂಚಿಕೊಳ್ಳಬಹುದು, ಮತ್ತು ಪ್ರತಿ ಗಂಟೆ ತಾನಾಗಿಯೇ ನವೀಕರಿಸುತ್ತದೆ.';
+
+  @override
+  String get healthMoreAllow => 'ಅನುಮತಿಸಿ';
+
+  @override
+  String get healthMoreLater => 'ಈಗ ಬೇಡ';
 }

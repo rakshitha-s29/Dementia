@@ -25,6 +25,29 @@ enum HealthKind {
 
   /// Resting heart rate, beats per minute.
   restingHeartRate,
+
+  /// Heart rate through the day, beats per minute (many readings).
+  heartRate,
+
+  /// Blood oxygen (SpO₂), percent.
+  bloodOxygen,
+
+  /// Kilocalories burned in total (resting + active). Noise and many bands
+  /// save only this, not active calories.
+  totalCalories,
+
+  /// Breaths per minute.
+  respiratoryRate,
+
+  /// Blood pressure, mmHg.
+  bloodPressureSystolic,
+  bloodPressureDiastolic,
+
+  /// Body weight, kilograms.
+  weight,
+
+  /// Water drunk, litres.
+  water,
 }
 
 /// One reading from Health Connect / Apple Health, in plain Dart so the
@@ -66,6 +89,17 @@ class DailyHealth {
     this.activeCalories = 0,
     this.distanceMeters = 0,
     this.restingHeartRate,
+    this.heartRateAvg,
+    this.heartRateMin,
+    this.heartRateMax,
+    this.oxygenAvg,
+    this.oxygenMin,
+    this.totalCalories = 0,
+    this.respiratoryRate,
+    this.systolic,
+    this.diastolic,
+    this.weightKg,
+    this.waterMl = 0,
     this.sources = const [],
   });
 
@@ -94,14 +128,47 @@ class DailyHealth {
   final int distanceMeters;
   final int? restingHeartRate;
 
+  /// Heart rate over the day: average, lowest and highest reading.
+  final int? heartRateAvg;
+  final int? heartRateMin;
+  final int? heartRateMax;
+
+  /// Blood oxygen (SpO₂) over the day, percent.
+  final int? oxygenAvg;
+  final int? oxygenMin;
+
+  /// Total kilocalories burned (resting + active).
+  final int totalCalories;
+
+  /// Average breaths per minute.
+  final double? respiratoryRate;
+
+  /// Last blood-pressure reading of the day, mmHg.
+  final int? systolic;
+  final int? diastolic;
+
+  /// Last weight of the day.
+  final double? weightKg;
+
+  /// Water drunk, millilitres.
+  final int waterMl;
+
   /// Apps the readings came from.
   final List<String> sources;
 
   String get docId => '${patientId}_$date';
   bool get hasSleep => sleepMinutes > 0;
   bool get hasStages => deepMinutes + lightMinutes + remMinutes > 0;
-  bool get hasActivity => steps > 0 || activeMinutes > 0;
-  bool get isEmpty => !hasSleep && !hasActivity && restingHeartRate == null;
+  bool get hasActivity => steps > 0 || activeMinutes > 0 || totalCalories > 0;
+  bool get hasVitals =>
+      restingHeartRate != null ||
+      heartRateAvg != null ||
+      oxygenAvg != null ||
+      respiratoryRate != null ||
+      systolic != null ||
+      weightKg != null ||
+      waterMl > 0;
+  bool get isEmpty => !hasSleep && !hasActivity && !hasVitals;
 
   DateTime get day => DateTime.parse(date);
 
@@ -125,6 +192,17 @@ class DailyHealth {
       activeCalories: n(m['activeCalories']),
       distanceMeters: n(m['distanceMeters']),
       restingHeartRate: (m['restingHeartRate'] as num?)?.round(),
+      heartRateAvg: (m['heartRateAvg'] as num?)?.round(),
+      heartRateMin: (m['heartRateMin'] as num?)?.round(),
+      heartRateMax: (m['heartRateMax'] as num?)?.round(),
+      oxygenAvg: (m['oxygenAvg'] as num?)?.round(),
+      oxygenMin: (m['oxygenMin'] as num?)?.round(),
+      totalCalories: n(m['totalCalories']),
+      respiratoryRate: (m['respiratoryRate'] as num?)?.toDouble(),
+      systolic: (m['systolic'] as num?)?.round(),
+      diastolic: (m['diastolic'] as num?)?.round(),
+      weightKg: (m['weightKg'] as num?)?.toDouble(),
+      waterMl: n(m['waterMl']),
       sources: [for (final s in (m['sources'] as List?) ?? const []) s.toString()],
     );
   }
@@ -146,6 +224,17 @@ class DailyHealth {
         'activeCalories': activeCalories,
         'distanceMeters': distanceMeters,
         'restingHeartRate': restingHeartRate,
+        'heartRateAvg': heartRateAvg,
+        'heartRateMin': heartRateMin,
+        'heartRateMax': heartRateMax,
+        'oxygenAvg': oxygenAvg,
+        'oxygenMin': oxygenMin,
+        'totalCalories': totalCalories,
+        'respiratoryRate': respiratoryRate,
+        'systolic': systolic,
+        'diastolic': diastolic,
+        'weightKg': weightKg,
+        'waterMl': waterMl,
         'sources': sources,
       };
 }
@@ -179,7 +268,9 @@ class HealthSummarizer {
     }
     final byKind = <HealthKind, List<HealthSample>>{};
     for (final s in samples) {
-      if (!s.to.isAfter(s.from) && s.kind != HealthKind.restingHeartRate) continue;
+      // A sleep stage or workout of no length is a glitch; amounts and readings are kept.
+      if (!s.to.isAfter(s.from) && _spanKinds.contains(s.kind)) continue;
+      if (!_plausible(s)) continue;
       byKind.putIfAbsent(s.kind, () => []).add(s);
     }
     List<HealthSample> of(HealthKind k) => byKind[k] ?? const [];
@@ -244,6 +335,21 @@ class HealthSummarizer {
       final distance = _sumLargestSource(of(HealthKind.distance).where(onDay));
       final hr = of(HealthKind.restingHeartRate).where(onDay).toList()..sort((a, b) => a.from.compareTo(b.from));
 
+      // --- Vitals on this day.
+      final beats = of(HealthKind.heartRate).where(onDay).map((s) => s.value.toDouble()).toList();
+      final oxygen = of(HealthKind.bloodOxygen).where(onDay).map((s) => _percent(s.value)).toList();
+      final breaths = of(HealthKind.respiratoryRate).where(onDay).map((s) => s.value.toDouble()).toList();
+      HealthSample? latest(HealthKind k) {
+        final list = of(k).where(onDay).toList()..sort((a, b) => a.from.compareTo(b.from));
+        return list.isEmpty ? null : list.last;
+      }
+
+      final sys = latest(HealthKind.bloodPressureSystolic);
+      final dia = latest(HealthKind.bloodPressureDiastolic);
+      final weight = latest(HealthKind.weight);
+      final totalCalories = _sumLargestSource(of(HealthKind.totalCalories).where(onDay));
+      final water = _sumLargestSource(of(HealthKind.water).where(onDay));
+
       final sources = <String>{
         for (final list in byKind.values)
           for (final s in list)
@@ -268,10 +374,50 @@ class HealthSummarizer {
         activeCalories: calories.round(),
         distanceMeters: distance.round(),
         restingHeartRate: hr.isEmpty ? null : hr.last.value.round(),
+        heartRateAvg: _mean(beats)?.round(),
+        heartRateMin: beats.isEmpty ? null : beats.reduce((a, b) => a < b ? a : b).round(),
+        heartRateMax: beats.isEmpty ? null : beats.reduce((a, b) => a > b ? a : b).round(),
+        oxygenAvg: _mean(oxygen)?.round(),
+        oxygenMin: oxygen.isEmpty ? null : oxygen.reduce((a, b) => a < b ? a : b).round(),
+        totalCalories: totalCalories.round(),
+        respiratoryRate: _mean(breaths) == null ? null : (_mean(breaths)! * 10).round() / 10,
+        systolic: sys?.value.round(),
+        diastolic: dia?.value.round(),
+        weightKg: weight == null ? null : (weight.value * 10).round() / 10,
+        waterMl: (water * 1000).round(),
         sources: sources,
       ));
     }
     return out;
+  }
+
+  static const _spanKinds = {
+    HealthKind.sleepSession,
+    HealthKind.asleep,
+    HealthKind.deepSleep,
+    HealthKind.lightSleep,
+    HealthKind.remSleep,
+    HealthKind.awake,
+    HealthKind.workout,
+  };
+
+  static double? _mean(List<double> xs) => xs.isEmpty ? null : xs.reduce((a, b) => a + b) / xs.length;
+
+  /// Some apps save SpO₂ as 0.97, others as 97.
+  static double _percent(num v) => v <= 1 ? v * 100.0 : v.toDouble();
+
+  /// Drops readings no body produces (a band's glitch or a unit mix-up).
+  static bool _plausible(HealthSample s) {
+    final v = s.value;
+    return switch (s.kind) {
+      HealthKind.heartRate || HealthKind.restingHeartRate => v >= 25 && v <= 230,
+      HealthKind.bloodOxygen => _percent(v) >= 60 && _percent(v) <= 100,
+      HealthKind.respiratoryRate => v >= 4 && v <= 60,
+      HealthKind.bloodPressureSystolic => v >= 60 && v <= 260,
+      HealthKind.bloodPressureDiastolic => v >= 30 && v <= 160,
+      HealthKind.weight => v >= 20 && v <= 300,
+      _ => true,
+    };
   }
 
   static bool _within(HealthSample inner, HealthSample outer) =>
@@ -307,37 +453,4 @@ class HealthSummarizer {
     }
     return bySource.values.fold<num>(0, (a, b) => b > a ? b : a);
   }
-}
-
-/// Plain-language notes for the caregiver. Not medical advice.
-List<String> healthNotes(List<DailyHealth> days, {required String name, required DateTime now}) {
-  final withSleep = days.where((d) => d.hasSleep).toList();
-  final notes = <String>[];
-  if (withSleep.isNotEmpty) {
-    final last = withSleep.last;
-    if (last.sleepMinutes < 5 * 60) notes.add('$name slept under 5 hours last night.');
-    if (last.wakeUps >= 3) notes.add('$name woke up ${last.wakeUps} times during the night.');
-    final earlier = withSleep.sublist(0, withSleep.length - 1).where((d) => d.bedtime != null).toList();
-    if (last.bedtime != null && earlier.length >= 3) {
-      int minutesAfter6pm(DateTime t) => ((t.hour - 18) % 24) * 60 + t.minute;
-      final usual = earlier.map((d) => minutesAfter6pm(d.bedtime!)).reduce((a, b) => a + b) / earlier.length;
-      final shift = minutesAfter6pm(last.bedtime!) - usual;
-      if (shift.abs() >= 120) {
-        notes.add('Bedtime last night was about ${(shift.abs() / 60).round()} hours '
-            '${shift > 0 ? 'later' : 'earlier'} than usual.');
-      }
-    }
-  }
-  // Compare the last full day (not today, which is still going) with the days before it.
-  final full = days.where((d) => d.steps > 0 && d.date != dayKey(now)).toList();
-  if (full.length >= 4) {
-    final last = full.last;
-    final before = full.sublist(0, full.length - 1);
-    final avg = before.map((d) => d.steps).reduce((a, b) => a + b) / before.length;
-    if (avg >= 1000 && last.steps < avg * 0.4) {
-      notes.add(
-          '$name walked much less than usual on ${last.date} (${last.steps} steps; usually about ${avg.round()}).');
-    }
-  }
-  return notes;
 }

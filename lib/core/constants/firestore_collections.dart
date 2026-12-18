@@ -39,4 +39,8 @@ class FirestoreCollections {
   /// One sleep-and-activity summary per patient per day, from the patient's
   /// phone (Health Connect). `{patientId}_{yyyy-MM-dd}`.
   static const String healthDaily = 'healthDaily';
+
+  /// A caregiver's report on one week, `{patientId}_{monday yyyy-MM-dd}`.
+  /// Assigned doctors read it only once it is shared with them.
+  static const String weeklyReports = 'weeklyReports';
 }
